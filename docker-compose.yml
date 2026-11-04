@@ -1,0 +1,20 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=America/Lima
+      - TZ=America/Lima
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      # n8n está detrás del tunel: confia en 1 proxy (evita el warning de express-rate-limit)
+      - N8N_PROXY_HOPS=${N8N_PROXY_HOPS:-1}
+      # URL publica del tunel. Se define en .env y se actualiza cuando cambie
+      - N8N_WEBHOOK_URL=${N8N_PUBLIC_URL:-http://localhost:5678/}
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:

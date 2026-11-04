@@ -1,0 +1,182 @@
+# ROADMAP — Automatización de recordatorios para peluquería (n8n + Telegram)
+
+- **Última actualización:** 2026-11-04
+- **Estado:** Fase 1 completada. Fase 1.5 en curso.
+- **Entorno:** n8n 2.46.6 en Docker, zona horaria `America/Lima`, Data Table `clientes`.
+- **Objetivo:** recordar a cada cliente su próximo servicio, captar su respuesta y agendar la cita.
+
+## Leyenda
+
+- `[x]` Hecho
+- `[ ]` Pendiente
+- `[ ] (en curso)` Trabajándose ahora
+
+---
+
+## Estado actual
+
+- n8n corriendo en Docker con volumen persistente `n8n_data`.
+- Bot de Telegram creado y credencial `Telegram account` configurada.
+- Data Table `clientes` con 5 filas (2 reales de prueba + 3 casos de ejemplo).
+- Workflow **"Segunda"**: `Schedule Trigger → Get row(s) → Filtrar vencidos (Code) → Send a text message → Update row(s)`.
+- Validado: envía 2 mensajes (vencido y vence hoy) y omite el ya recordado.
+- Pendiente crítico: el CTA "Responde SI" no tiene quién lo escuche.
+
+---
+
+## Fase 1 — MVP de envío
+
+- [x] Docker Compose con `N8N_WEBHOOK_URL`, `N8N_PROXY_HOPS`, puerto en `127.0.0.1`.
+- [x] Credencial de Telegram (token solo en Credentials).
+- [x] Data Table `clientes` con columnas: `nombre`, `chat_id`, `telefono`, `activo`, `frecuencia_dias`, `proximo_recordatorio`, `ultimo_recordatorio`, `ultimo_servicio`.
+- [x] Tres casos de prueba con el mismo `chat_id`.
+- [x] Schedule Trigger diario 09:00 America/Lima.
+- [x] Code node que normaliza fechas a `yyyy-MM-dd` y filtra vencidos.
+- [x] Envío de mensaje por Telegram.
+- [x] Update de `ultimo_recordatorio` y `proximo_recordatorio`.
+- [x] Prueba end-to-end: 2 mensajes enviados, 1 omitido.
+- [x] Corrección del nodo Update (referencias al Code node y `activo` sin sobrescribir).
+
+---
+
+## Fase 1.5 — Robustez (en curso)
+
+### 1.5.1 Modelo de datos
+
+- [x] Crear tabla `envios` para trazabilidad (id `3n86UxSky56uR8Ai`):
+  - `cliente_id` (string)
+  - `chat_id` (string)
+  - `tipo` (string: `recordatorio`, `confirmacion`, `resumen`)
+  - `canal` (string: `telegram`)
+  - `estado` (string: `ok`, `error`)
+  - `mensaje_id` (string)
+  - `error` (string)
+  - `execution_id` (string)
+  - `enviado_at` (date)
+- [x] Agregar columna `acepta_recordatorios` (boolean) a `clientes`.
+- [x] Agregar columna `es_prueba` (boolean) a `clientes`.
+- [x] Crear tabla `config` (id `UBnYDjVVQij7aoQV`) con `dueno_chat_id`, `nombre_negocio`, `hora_resumen`.
+
+**Recursos creados**
+- `clientes`: `6cstAztCCZ2dwlr5`
+- `envios`: `3n86UxSky56uR8Ai`
+- `config`: `UBnYDjVVQij7aoQV`
+
+### 1.5.2 Workflow
+
+- [x] Validación previa: `chat_id` no vacío, `frecuencia_dias > 0`, `acepta_recordatorios = true`.
+- [x] Registrar envíos exitosos en `envios`.
+- [ ] Registrar errores en `envios` (rama de error del nodo Telegram).
+- [x] Enviar resumen al dueño al terminar el lote (solo enviados, sin duplicados).
+- [ ] Idempotencia: no enviar dos veces el mismo cliente/tipo/día aunque se ejecute de nuevo.
+- [ ] Activar **Retry On Fail** en el nodo Telegram (3 intentos, 5 s).
+- [ ] Configurar **Error Workflow** y alerta por Telegram al dueño.
+- [ ] Sacar el texto del mensaje a plantilla configurable.
+- [ ] Excluir `es_prueba = true` de los envíos reales (o enviarlos a un chat de pruebas).
+
+### 1.5.3 Casos de prueba preparados (2026-11-04)
+
+| id | Caso | Esperado |
+|---|---|---|
+| 1 | Cliente Demo, sin frecuencia | Omitido |
+| 2 | Fabiana, sin frecuencia | Omitido |
+| 3 | Vencido 30 días | Envía, próximo = +30 |
+| 4 | Vence hoy 21 días | Envía, próximo = +21 |
+| 5 | Ya enviado hoy | Omitido |
+| 6 | Opt-out (`acepta_recordatorios = false`) | Omitido |
+| 7 | Frecuencia 0 | Omitido |
+| 8 | Sin `chat_id` | Omitido |
+
+### 1.5.4 Operación
+
+- [ ] Documentar backup y restore del volumen `n8n_data`.
+- [ ] Actualizar `readme.md` con el procedimiento final.
+- [ ] Definir criterio de aceptación de la fase 1.5.
+- [ ] Resetear los casos de prueba para repetir validaciones.
+
+**Criterio de aceptación:** ejecutar dos veces el workflow el mismo día no duplica mensajes; cada envío queda registrado en `envios`; un error de Telegram no rompe la ejecución y genera alerta; un cliente con `acepta_recordatorios = false` no recibe nada.
+
+---
+
+## Fase 2 — Conversación entrante (CTA real)
+
+- [ ] Implementar respuesta al "SI" con **Send and Wait for Response** e inline buttons (Sí / No / Más tarde) o Telegram Trigger + Callback Query.
+- [ ] Tabla `conversaciones` (`chat_id`, `estado`, `contexto`, `updated_at`).
+- [ ] Máquina de estados: `esperando_respuesta → eligiendo_horario → confirmado / cancelado`.
+- [ ] Al confirmar: registrar cita y notificar al dueño/barbero.
+- [ ] Responder `answerCallbackQuery` para quitar el spinner.
+- [ ] Timeout: si no responde en X horas, marcar como no interesado.
+- [ ] Manejar respuestas tardías después del timeout.
+- [ ] Requisito: URL HTTPS estable (VPS o túnel con dominio propio).
+
+**Criterio de aceptación:** el cliente responde "SI" y el flujo avanza hasta una cita confirmada o cancelada, sin intervención manual.
+
+---
+
+## Fase 3 — Agenda real
+
+- [ ] Tabla `citas` (`cliente_id`, `fecha_hora`, `servicio`, `profesional`, `estado`).
+- [ ] Consultar disponibilidad antes de confirmar; evitar doble reserva.
+- [ ] Integrar Google Calendar o Cal.com (opcional).
+- [ ] Recordatorio 24 h antes y 2 h antes.
+- [ ] Flujos de reprogramar y cancelar.
+- [ ] Estado `no_asistio` para medir ausencias.
+- [ ] Tabla `servicios` (duración, precio, frecuencia sugerida).
+
+**Criterio de aceptación:** una respuesta del cliente genera una cita sin choques de horario y con recordatorios previos.
+
+---
+
+## Fase 4 — CRM y campañas
+
+- [ ] Reactivación de clientes sin servicio hace 60/90 días.
+- [ ] Mensaje de cumpleaños.
+- [ ] Seguimiento post-servicio y solicitud de reseña.
+- [ ] Frecuencia distinta por tipo de servicio.
+- [ ] Segmentación por servicio o profesional.
+- [ ] Historial de servicios por cliente.
+
+**Criterio de aceptación:** campañas segmentadas ejecutadas sin duplicados y con métricas de respuesta.
+
+---
+
+## Fase 5 — Producción 24/7 y multicanal
+
+- [ ] VPS pequeño + dominio + Caddy/Let's Encrypt, o n8n Cloud.
+- [ ] Postgres en lugar de SQLite si hay varios workflows o volumen.
+- [ ] Backups automáticos de base y volumen.
+- [ ] Monitoreo de disponibilidad y alertas de caída.
+- [ ] Gestión de secretos y rotación de tokens.
+- [ ] Evaluar WhatsApp Cloud API (Meta) o Twilio como canal principal en Perú.
+- [ ] Opt-in, plantillas aprobadas y cumplimiento para WhatsApp.
+- [ ] Modo queue con workers si crece el volumen.
+
+**Criterio de aceptación:** el sistema opera sin la PC encendida, con URL estable y respaldo recuperable.
+
+---
+
+## Fase 6 — Analítica e IA
+
+- [ ] Panel de KPIs: enviados, tasa de respuesta, citas generadas, no-show, retención.
+- [ ] Clasificación de respuestas libres con IA.
+- [ ] Sugerencia de horarios según historial.
+- [ ] Multi-sede y roles (dueño, recepcionista, barbero).
+
+**Criterio de aceptación:** decisiones del negocio basadas en métricas y respuestas clasificadas automáticamente.
+
+---
+
+## Orden recomendado
+
+1. Fase 1.5 — robustez.
+2. Fase 2 — conversación (CTA con botones).
+3. Fase 3 — agenda.
+4. Fase 5 — producción, en paralelo cuando se necesite 24/7.
+5. Fase 4 y Fase 6 — con uso real.
+
+## Decisiones pendientes
+
+- [ ] Canal final: Telegram (aprendizaje) vs WhatsApp (clientes reales).
+- [ ] Hosting 24/7: VPS propio vs n8n Cloud.
+- [ ] Fuente de datos definitiva: Data Table vs Google Sheets.
+- [ ] Nivel de automatización de la agenda: manual (dueño confirma) vs automática.
