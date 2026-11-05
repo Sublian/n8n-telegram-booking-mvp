@@ -53,32 +53,6 @@
     },
     {
       "parameters": {
-        "chatId": "={{ $json.chat_id }}",
-        "text": "=Hola {{ $json.nombre }}, han pasado {{ $json.frecuencia_dias }} dias desde tu ultimo servicio. Te esperamos en la peluqueria. Responde SI para agendar tu proxima cita.",
-        "additionalFields": {}
-      },
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
-      "position": [
-        656,
-        -240
-      ],
-      "id": "edc3d90a-982d-42ef-95ea-d01d7e252207",
-      "name": "Send a text message",
-      "webhookId": "be6d8762-77b4-42cf-b695-4d17215727ad",
-      "credentials": {
-        "telegramApi": {
-          "id": "Hct9fXTqmHucg0Z7",
-          "name": "Telegram account"
-        }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000,
-      "onError": "continueErrorOutput"
-    },
-    {
-      "parameters": {
         "operation": "update",
         "dataTableId": {
           "__rl": true,
@@ -90,7 +64,6 @@
         "filters": {
           "conditions": [
             {
-              "keyName": "id",
               "keyValue": "={{ $('Filtrar vencidos').item.json.id }}"
             }
           ]
@@ -365,28 +338,6 @@
     },
     {
       "parameters": {
-        "chatId": "000000000",
-        "text": "={{ $json.texto }}",
-        "additionalFields": {}
-      },
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
-      "position": [
-        384,
-        48
-      ],
-      "id": "b959c973-2e7a-4f02-956d-876f351d038f",
-      "name": "Send a text message1",
-      "webhookId": "aa3ef341-a09b-4b47-87ca-49357d374ffb",
-      "credentials": {
-        "telegramApi": {
-          "id": "Hct9fXTqmHucg0Z7",
-          "name": "Telegram account"
-        }
-      }
-    },
-    {
-      "parameters": {
         "dataTableId": {
           "__rl": true,
           "value": "3n86UxSky56uR8Ai",
@@ -510,13 +461,14 @@
               "removed": false
             }
           ]
-        }
+        },
+        "options": {}
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
         656,
-        -20
+        -16
       ],
       "id": "mUlCleDYMNyMLSm6",
       "name": "Registrar error"
@@ -530,14 +482,63 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        876,
-        -20
+        880,
+        -16
       ],
       "id": "NIMwxGd9eUQK7yYn",
       "name": "Alertar error",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 5000,
+      "webhookId": "40c43631-406e-4da8-ab95-89161131dae9",
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "=Hola {{ $json.nombre }}, han pasado {{ $json.frecuencia_dias }} dias desde tu ultimo servicio. Te esperamos en la peluqueria. Responde SI para agendar tu proxima cita.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        656,
+        -240
+      ],
+      "id": "edc3d90a-982d-42ef-95ea-d01d7e252207",
+      "name": "Enviar notificacion",
+      "webhookId": "be6d8762-77b4-42cf-b695-4d17215727ad",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "000000000",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        48
+      ],
+      "id": "b959c973-2e7a-4f02-956d-876f351d038f",
+      "name": "Enviar resumen",
+      "webhookId": "aa3ef341-a09b-4b47-87ca-49357d374ffb",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -569,29 +570,11 @@
         ]
       ]
     },
-    "Send a text message": {
-      "main": [
-        [
-          {
-            "node": "Insert row",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Registrar error",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Filtrar vencidos": {
       "main": [
         [
           {
-            "node": "Send a text message",
+            "node": "Enviar notificacion",
             "type": "main",
             "index": 0
           }
@@ -624,7 +607,7 @@
       "main": [
         [
           {
-            "node": "Send a text message1",
+            "node": "Enviar resumen",
             "type": "main",
             "index": 0
           }
@@ -636,6 +619,24 @@
         [
           {
             "node": "Alertar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar notificacion": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar error",
             "type": "main",
             "index": 0
           }
@@ -654,6 +655,5 @@
   "pinData": {},
   "meta": {
     "templateCredsSetupCompleted": true
-  },
-  "versionId": "f12b6dbe-85d0-4619-aba7-25a187f542d8"
+  }
 }

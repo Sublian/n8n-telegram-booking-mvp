@@ -51,6 +51,12 @@ Flujo diario
         └── error → Insert error (log) → Alertar al dueño
     → Code: resumen (solo envíos exitosos)
     → Telegram: resumen al dueño
+
+Registro de clientes
+  Telegram Trigger (message)
+    → Code: extrae chat_id y nombre (solo /start)
+    → Data table: upsert en clientes por chat_id
+    → Telegram: bienvenida
 ```
 
 ## Modelo de datos
@@ -265,6 +271,21 @@ Casos preparados (fecha de referencia 2026-11-04):
 
 Resultado esperado: 2 mensajes, 2 filas `ok` en `envios`, 1 fila `error` y un resumen al dueño con solo los 2 enviados.
 
+## Agregar un cliente nuevo (tercero)
+
+Telegram no permite que un bot escriba primero: la persona debe iniciar la conversación.
+
+1. La persona abre el bot (`@SublianBot` en este entorno) y envía `/start`.
+2. El workflow **"Registro de clientes"** toma `chat.id` y el nombre, y hace **upsert** en `clientes` por `chat_id`:
+   - `activo = true`
+   - `acepta_recordatorios = true`
+   - `es_prueba = false`
+   - `frecuencia_dias`, `proximo_recordatorio` y `ultimo_recordatorio` quedan en null hasta que el salón registre el primer servicio.
+3. El cliente recibe una respuesta de bienvenida.
+4. El workflow debe estar **publicado** y el túnel activo para recibir el `/start`.
+
+Si la persona ya existía, el upsert actualiza su nombre y mantiene su historial (no borra frecuencia ni fechas).
+
 ## Troubleshooting
 
 - **`bad webhook: An HTTPS URL must be provided`**: estás usando `localhost`. Levanta el túnel y actualiza `N8N_PUBLIC_URL`.
@@ -309,7 +330,8 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
 ├── readme.md               # este documento
 ├── ROADMAP.md              # fases, checkboxes y criterios de aceptación
 └── workflows/
-    └── segunda.json        # export del workflow principal
+    ├── segunda.json        # export del workflow de recordatorios
+    └── registro-clientes.json  # alta de clientes por /start
 ```
 
 ## Roadmap

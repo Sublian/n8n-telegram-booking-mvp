@@ -20,6 +20,7 @@
 - Data Table `clientes` con 5 filas (2 reales de prueba + 3 casos de ejemplo).
 - Workflow **"Segunda"**: `Schedule Trigger → Get row(s) → Filtrar vencidos (Code) → Send a text message → Update row(s)`.
 - Validado: envía 2 mensajes (vencido y vence hoy) y omite el ya recordado.
+- Workflow "Registro de clientes" creado: `Telegram Trigger → Preparar registro → Registrar cliente (upsert) → Responder registro`.
 - Pendiente crítico: el CTA "Responde SI" no tiene quién lo escuche.
 
 ---
@@ -103,6 +104,8 @@
 
 ## Fase 2 — Conversación entrante (CTA real)
 
+- [x] Auto-registro de clientes con `/start` (Telegram Trigger → upsert en `clientes` → bienvenida).
+- [ ] Publicar el trigger y convivir con la regla de un solo webhook por bot.
 - [ ] Implementar respuesta al "SI" con **Send and Wait for Response** e inline buttons (Sí / No / Más tarde) o Telegram Trigger + Callback Query.
 - [ ] Tabla `conversaciones` (`chat_id`, `estado`, `contexto`, `updated_at`).
 - [ ] Máquina de estados: `esperando_respuesta → eligiendo_horario → confirmado / cancelado`.
