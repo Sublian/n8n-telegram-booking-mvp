@@ -1,122 +1,313 @@
-Sí, es totalmente posible y es una excelente forma de aprender. Puedes ejecutar n8n en Docker en tu computadora, con acceso normal a Internet; el contenedor podrá consultar la API de Telegram y enviar mensajes sin necesidad de exponer tu PC a Internet. [docs.n8n](https://docs.n8n.io/deploy/host-n8n/install-options/install-with-docker)
+# Recordatorios para peluquería — n8n + Telegram
 
-## Cómo funciona con Telegram
+Automatización que recuerda a cada cliente su próximo servicio, deja trazabilidad de cada envío y notifica al dueño del negocio. Corre en Docker, en local, y puede probarse "como productiva" con un túnel de Cloudflare.
 
-Para **enviar mensajes**, n8n solo necesita salida a Internet hacia la API de Telegram; no requiere abrir puertos ni tener dominio.
+## Meta
 
-Para **recibir mensajes** con el **Telegram Trigger**, n8n puede usar *polling*: el contenedor consulta periódicamente a Telegram si hay mensajes nuevos. Esto es ideal para un MVP local porque no necesitas HTTPS, dominio público ni configurar un túnel. [docs.n8n](https://docs.n8n.io/integrations/builtin/trigger-nodes/n8n-nodes-base.telegramtrigger)
+Reducir el olvido de citas y aumentar la recompra: que cada cliente reciba un recordatorio oportuno por Telegram, que el negocio sepa qué se envió y a quién, y que la automatización evolucione hacia una conversación real (respuesta del cliente → cita agendada).
 
-## Instalación rápida
+## Alcance
 
-Si ya tienes Docker instalado, ejecuta:
+**Incluido en esta etapa**
 
-```bash
-docker volume create n8n_data
+- n8n en Docker con volumen persistente y zona horaria `America/Lima`.
+- Data Tables `clientes`, `envios` y `config`.
+- Workflow diario: selecciona clientes vencidos, valida, envía por Telegram, registra el envío, actualiza la próxima fecha y envía un resumen al dueño.
+- Opt-out (`acepta_recordatorios`) y validaciones de datos.
+- Prueba local del webhook de Telegram mediante túnel de Cloudflare.
 
-docker run -d --name n8n \
-  -p 5678:5678 \
-  -e GENERIC_TIMEZONE="America/Lima" \
-  -e TZ="America/Lima" \
-  -e N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true \
-  -v n8n_data:/home/node/.n8n \
-  docker.n8n.io/n8nio/n8n
-```
+**Fuera de alcance por ahora**
 
-Luego abre:
+- Recibir y procesar la respuesta del cliente ("SI", botones, horarios): fase 2.
+- Agenda real, disponibilidad y doble reserva: fase 3.
+- Campañas de reactivación, cumpleaños, reseñas: fase 4.
+- WhatsApp, VPS 24/7 y analítica: fases 5 y 6.
+
+El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
+
+## Estado actual
+
+- Fase 1 completada: envío, filtro por fecha, actualización y resumen.
+- Fase 1.5 en curso: trazabilidad, opt-out, validaciones, reintentos, registro de errores, alerta al dueño y resumen ya implementados. Pendiente: idempotencia fuerte, Error Workflow, plantilla configurable y backups.
+
+## Arquitectura
 
 ```text
-http://localhost:5678
+Docker (n8n 2.46)
+  └── volumen n8n_data
+        ├── workflows
+        ├── credenciales (token de Telegram cifrado)
+        └── Data Tables
+              ├── clientes
+              ├── envios
+              └── config
+
+Flujo diario
+  Schedule Trigger (09:00 America/Lima)
+    → Get clientes activos
+    → Code: normaliza fechas + valida + filtra vencidos
+    → Telegram: Send Message (retry 3 intentos)
+        ├── éxito → Insert envío (log) → Update cliente por id
+        └── error → Insert error (log) → Alertar al dueño
+    → Code: resumen (solo envíos exitosos)
+    → Telegram: resumen al dueño
 ```
 
-El volumen `n8n_data` guarda tus workflows, credenciales y ejecuciones, de modo que no se pierdan al reiniciar o actualizar el contenedor. [docs.n8n](https://docs.n8n.io/deploy/host-n8n/install-options/install-with-docker)
+## Modelo de datos
 
-## Docker Compose recomendado
+### `clientes`
 
-Crea una carpeta, por ejemplo `n8n-local`, y dentro un archivo `docker-compose.yml`:
+| Columna | Tipo | Uso |
+|---|---|---|
+| `nombre` | string | Nombre para el mensaje |
+| `chat_id` | string | ID de Telegram del cliente |
+| `telefono` | string | Contacto alterno |
+| `activo` | boolean | Cliente habilitado |
+| `acepta_recordatorios` | boolean | Opt-out |
+| `es_prueba` | boolean | Separar pruebas de clientes reales |
+| `frecuencia_dias` | number | Cada cuántos días repetir el servicio |
+| `ultimo_servicio` | date | Fecha del último servicio |
+| `proximo_recordatorio` | date | Fecha en que debe enviarse |
+| `ultimo_recordatorio` | date | Última vez que se le escribió |
 
-```yaml
-services:
-  n8n:
-    image: docker.n8n.io/n8nio/n8n
-    container_name: n8n
-    restart: unless-stopped
-    ports:
-      - "5678:5678"
-    environment:
-      - GENERIC_TIMEZONE=America/Lima
-      - TZ=America/Lima
-      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
-      - N8N_RUNNERS_ENABLED=true
-    volumes:
-      - n8n_data:/home/node/.n8n
+### `envios`
 
-volumes:
-  n8n_data:
-```
+`cliente_id`, `nombre`, `chat_id`, `tipo`, `canal`, `estado`, `mensaje_id`, `error`, `execution_id`, `enviado_at`.
 
-Inícialo con:
+Se escribe una fila por intento: `estado = ok` en la rama de éxito y `estado = error` en la rama de error del nodo Telegram.
 
-```bash
+### `config`
+
+Pares `clave` / `valor`. Hoy: `dueno_chat_id`, `nombre_negocio`, `hora_resumen`.
+
+> Las columnas de fecha son de tipo `date`. n8n guarda un timestamp (medianoche de Lima expresada en UTC, por eso se ve `...T05:00:00.000Z`). El flujo las normaliza a `yyyy-MM-dd` para comparar.
+
+## Requisitos
+
+- Docker Desktop.
+- Bot de Telegram creado con BotFather y su token.
+- Opcional para probar el webhook: `cloudflared`.
+
+## Puesta en marcha
+
+```powershell
 docker compose up -d
-```
-
-Para ver los registros:
-
-```bash
 docker logs -f n8n
 ```
 
-Para detenerlo:
+Abrir `http://localhost:5678` y crear la cuenta local si es la primera vez.
 
-```bash
-docker compose down
+Variables relevantes del `.env`:
+
+```env
+N8N_PUBLIC_URL=https://tu-tunel.trycloudflare.com/
+N8N_PROXY_HOPS=1
 ```
 
-Esta es la modalidad recomendada por n8n para despliegues con Docker Compose; el volumen persistente es importante para conservar tu trabajo. [docs.n8n](https://docs.n8n.io/deploy/host-n8n/install-options/install-with-docker)
+Si no usas túnel, deja `N8N_PUBLIC_URL` vacía para que n8n use `http://localhost:5678/`.
 
-## Conectar tu bot
+### Credencial de Telegram
 
-1. En n8n, ve a **Credentials → Add credential → Telegram API**.
-2. Pega el **Access Token** que te dio BotFather.
-3. Guarda la credencial.
-4. Crea un workflow y añade un nodo **Telegram Trigger**.
-5. En el trigger, selecciona la credencial y activa la opción de actualizaciones de mensajes.
-6. Envía `/start` a tu bot desde Telegram.
-7. Ejecuta el workflow en modo prueba: deberías ver el mensaje entrante, incluido el `chat.id`, que usarás para responderle. [docs.n8n](https://docs.n8n.io/integrations/builtin/trigger-nodes/n8n-nodes-base.telegramtrigger)
+1. n8n → **Credentials → Create credential → Telegram API**.
+2. Pegar el token de BotFather.
+3. Guardar. El token nunca va en nodos ni en el repositorio.
 
-## Prueba mínima
+### Data Tables y workflow
 
-Crea este flujo de dos nodos:
+Las tablas y los workflows viven dentro del volumen de n8n, no en Git. En una instalación nueva hay que crearlos o restaurar el volumen. Ver "Portabilidad y backup".
+
+## Túnel de Cloudflare (probar en local como productivo)
+
+Telegram exige una URL **HTTPS pública** para entregar mensajes por webhook. `localhost` no le sirve. El túnel rápido de Cloudflare resuelve esto sin dominio ni cuenta.
+
+### Instalar
+
+```powershell
+winget install --id Cloudflare.cloudflared
+cloudflared --version
+```
+
+### Levantar el túnel
+
+```powershell
+cloudflared tunnel --url http://localhost:5678
+```
+
+La consola muestra una URL parecida a:
 
 ```text
-Telegram Trigger → Telegram → Send Message
+https://gmc-come-delivery-surf.trycloudflare.com
 ```
 
-Configura el nodo de envío así:
+### Apuntar n8n a esa URL
 
-- **Chat ID:** usa una expresión como `{{ $json.message.chat.id }}`
-- **Text:** `¡Hola! Tu bot n8n local está funcionando ✅`
+Editar `.env`:
 
-Cuando escribas `/start` al bot, debería responderte automáticamente. El nodo Telegram de n8n usa la operación `sendMessage` y requiere la credencial del bot más el Chat ID destino. 
+```env
+N8N_PUBLIC_URL=https://gmc-come-delivery-surf.trycloudflare.com/
+N8N_PROXY_HOPS=1
+```
 
-## Para tu MVP de recordatorios
+Aplicar el cambio (recrea el contenedor para tomar el nuevo valor):
 
-Una vez validado el envío, tu flujo local puede ser:
+```powershell
+docker compose up -d
+```
+
+Verificar que n8n arrancó con la URL pública:
+
+```powershell
+docker logs n8n --tail 30
+```
+
+Debe aparecer:
 
 ```text
-Schedule Trigger
-→ Google Sheets: Read Rows
-→ Code / Filter: clientes con servicio vencido
-→ Loop Over Items
-→ Telegram: Send Message
-→ Google Sheets: Update Row
+Editor is now accessible via:
+https://gmc-come-delivery-surf.trycloudflare.com
 ```
 
-No necesitas que tu computadora esté encendida las 24 horas para aprender; puedes ejecutar el flujo manualmente con **Execute Workflow** o usar el Schedule Trigger mientras tengas Docker corriendo. Más adelante, si quieres recordatorios automáticos aunque apagues la PC, puedes migrar el mismo `docker-compose.yml` a un VPS pequeño. [docs.n8n](https://docs.n8n.io/deploy/host-n8n/install-options/install-with-docker)
+Verificar el túnel desde fuera:
 
-## Seguridad básica
+```powershell
+Invoke-WebRequest https://gmc-come-delivery-surf.trycloudflare.com/healthz -UseBasicParsing
+```
 
-- No pegues el token del bot directamente en nodos ni lo compartas; guárdalo solo en **Credentials**. [github](https://github.com/funcodingdev/n8n-docs-i18n/blob/main/docs/integrations/builtin/credentials/telegram.md)
-- Mantén n8n escuchando solo en `localhost:5678`; no publiques el puerto en Internet para este MVP.
-- Usa una hoja de Google de prueba con datos ficticios antes de cargar clientes reales.
-- Haz copia del volumen `n8n_data` o exporta los workflows desde n8n periódicamente. [docs.n8n](https://docs.n8n.io/deploy/host-n8n/install-options/install-with-docker)
+Debe responder `200`.
+
+### Probar el webhook de Telegram
+
+1. Abrir el workflow con **Telegram Trigger**.
+2. Pulsar **Execute workflow** (modo prueba) o **Publish** (modo producción).
+3. Escribir `/start` al bot y confirmar que llega el evento.
+
+> Un bot de Telegram admite **un solo webhook**. Si ejecutas una prueba, esa URL reemplaza a la de producción hasta que vuelvas a publicar.
+
+### Detener el túnel
+
+`Ctrl+C` en la terminal de `cloudflared`.
+
+Al detenerlo, su URL deja de existir. Si el bot tenía un webhook registrado, conviene limpiarlo:
+
+```text
+https://api.telegram.org/bot<TU_TOKEN>/deleteWebhook?drop_pending_updates=true
+```
+
+Para ver qué webhook tiene registrado el bot:
+
+```text
+https://api.telegram.org/bot<TU_TOKEN>/getWebhookInfo
+```
+
+### Reiniciar el túnel y el flujo
+
+Cada vez que se reinicia un túnel rápido, **la URL cambia**. Repetir:
+
+1. `cloudflared tunnel --url http://localhost:5678`
+2. Actualizar `N8N_PUBLIC_URL` en `.env` con la URL nueva.
+3. `docker compose up -d`
+4. Volver a publicar el workflow del Telegram Trigger.
+
+### Túnel estable (cuando ya no sea una prueba)
+
+El túnel rápido no sirve para producción porque cambia de URL. Para una URL fija hace falta un dominio administrado por Cloudflare:
+
+```powershell
+cloudflared tunnel login
+cloudflared tunnel create n8n-local
+cloudflared tunnel route dns n8n-local n8n.midominio.com
+```
+
+Crear `%USERPROFILE%\.cloudflared\config.yml`:
+
+```yaml
+tunnel: <TUNNEL_ID>
+credentials-file: C:\Users\<usuario>\.cloudflared\<TUNNEL_ID>.json
+ingress:
+  - hostname: n8n.midominio.com
+    service: http://localhost:5678
+  - service: http_status:404
+```
+
+Ejecutar:
+
+```powershell
+cloudflared tunnel run n8n-local
+```
+
+Y fijar en `.env`:
+
+```env
+N8N_PUBLIC_URL=https://n8n.midominio.com/
+```
+
+Con URL estable ya se puede publicar el Telegram Trigger de forma permanente.
+
+### Cuándo necesitas el túnel
+
+- **Sí:** workflows con `Telegram Trigger` (recibir mensajes o botones).
+- **No:** el workflow de recordatorios por `Schedule Trigger`, que solo envía. Funciona sin túnel.
+
+## Cómo probar el flujo
+
+Casos preparados (fecha de referencia 2026-11-04):
+
+| id | Caso | Esperado |
+|---|---|---|
+| 1, 2 | Sin frecuencia | Omitido |
+| 3 | Vencido 30 días | Envía, próximo +30 |
+| 4 | Vence hoy 21 días | Envía, próximo +21 |
+| 5 | Ya enviado hoy | Omitido |
+| 6 | Opt-out | Omitido |
+| 7 | Frecuencia 0 | Omitido |
+| 8 | Sin `chat_id` | Omitido |
+| 9 | `chat_id` inválido (`123456`) | Falla, se registra en `envios` y alerta al dueño |
+
+Resultado esperado: 2 mensajes, 2 filas `ok` en `envios`, 1 fila `error` y un resumen al dueño con solo los 2 enviados.
+
+## Troubleshooting
+
+- **`bad webhook: An HTTPS URL must be provided`**: estás usando `localhost`. Levanta el túnel y actualiza `N8N_PUBLIC_URL`.
+- **`409 Conflict: can't use getUpdates while webhook is active`**: el bot tiene webhook. Usa el trigger o ejecuta `deleteWebhook`.
+- **El trigger dispara una sola vez**: en modo prueba escucha una sola petición. Publica el workflow para producción.
+- **Las fechas se ven con hora (`T05:00:00.000Z`)**: es medianoche de Lima en UTC; la fecha es correcta.
+- **Cambió la URL del túnel**: actualiza `.env`, `docker compose up -d` y vuelve a publicar el trigger.
+- **El puerto 5678 no responde**: `docker compose ps` y `docker logs n8n`.
+
+## Seguridad y backups
+
+- El token del bot solo en **Credentials**.
+- El puerto está publicado en `127.0.0.1`, no en toda la red.
+- El túnel expone n8n a Internet mientras esté activo; ciérralo al terminar y usa una cuenta con contraseña.
+- `.env` no contiene secretos hoy. Si agregas tokens, añade `.env` a `.gitignore`.
+- Respalda el volumen `n8n_data` y exporta los workflows desde la UI.
+
+## Portabilidad y backup
+
+Todo el estado (workflows, credenciales, Data Tables y ejecuciones) vive en el volumen `n8n_data`.
+
+```powershell
+docker run --rm -v automatizaciones_n8n_data:/data -v ${PWD}:/backup alpine tar czf /backup/n8n_data.tar.gz -C /data .
+```
+
+Restaurar en otra máquina:
+
+```powershell
+docker run --rm -v automatizaciones_n8n_data:/data -v ${PWD}:/backup alpine tar xzf /backup/n8n_data.tar.gz -C /data
+```
+
+Además, exportar el workflow desde n8n (**Workflow → Download**) y guardarlo en el repo cuando esté estable.
+
+## Estructura del repositorio
+
+```text
+.
+├── docker-compose.yml   # n8n, volumen y variables
+├── .env                 # URL del túnel y proxy hops
+├── readme.md            # este documento
+└── ROADMAP.md           # fases, checkboxes y criterios de aceptación
+```
+
+## Roadmap
+
+Ver [`ROADMAP.md`](./ROADMAP.md). Siguiente: cerrar fase 1.5 (Retry On Fail, Error Workflow, idempotencia, plantilla y backups) y luego fase 2 (respuesta del cliente con botones).

@@ -65,14 +65,16 @@
 ### 1.5.2 Workflow
 
 - [x] Validación previa: `chat_id` no vacío, `frecuencia_dias > 0`, `acepta_recordatorios = true`.
-- [x] Registrar envíos exitosos en `envios`.
-- [ ] Registrar errores en `envios` (rama de error del nodo Telegram).
+- [x] Registrar envíos exitosos en `envios` (incluye `nombre`).
+- [x] Registrar errores en `envios` desde la rama de error del nodo Telegram.
 - [x] Enviar resumen al dueño al terminar el lote (solo enviados, sin duplicados).
+- [x] Activar **Retry On Fail** en el nodo Telegram (3 intentos, 5 s).
+- [x] Alerta por Telegram al dueño cuando falla un envío.
+- [ ] Configurar **Error Workflow** para fallos no controlados.
 - [ ] Idempotencia: no enviar dos veces el mismo cliente/tipo/día aunque se ejecute de nuevo.
-- [ ] Activar **Retry On Fail** en el nodo Telegram (3 intentos, 5 s).
-- [ ] Configurar **Error Workflow** y alerta por Telegram al dueño.
 - [ ] Sacar el texto del mensaje a plantilla configurable.
-- [ ] Excluir `es_prueba = true` de los envíos reales (o enviarlos a un chat de pruebas).
+- [x] Excluir `es_prueba = true` de los envíos reales (o enviarlos a un chat de pruebas).
+- [x] Fijar zona horaria `America/Lima` en el workflow.
 
 ### 1.5.3 Casos de prueba preparados (2026-11-04)
 
@@ -86,6 +88,7 @@
 | 6 | Opt-out (`acepta_recordatorios = false`) | Omitido |
 | 7 | Frecuencia 0 | Omitido |
 | 8 | Sin `chat_id` | Omitido |
+| 9 | `chat_id` inválido (`123456`) | Falla, se registra en `envios` y alerta al dueño |
 
 ### 1.5.4 Operación
 
