@@ -296,16 +296,20 @@ Restaurar en otra máquina:
 docker run --rm -v automatizaciones_n8n_data:/data -v ${PWD}:/backup alpine tar xzf /backup/n8n_data.tar.gz -C /data
 ```
 
-Además, exportar el workflow desde n8n (**Workflow → Download**) y guardarlo en el repo cuando esté estable.
+El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Workflows → Import from File**. Después de importar, vuelve a seleccionar la credencial de Telegram y confirma que las Data Tables apunten a `clientes`, `envios` y `config`.
+
+> El JSON no contiene secretos, pero sí referencias a IDs de credenciales del entorno original. Al importarlo en otra instancia hay que reasignar la credencial.
 
 ## Estructura del repositorio
 
 ```text
 .
-├── docker-compose.yml   # n8n, volumen y variables
-├── .env                 # URL del túnel y proxy hops
-├── readme.md            # este documento
-└── ROADMAP.md           # fases, checkboxes y criterios de aceptación
+├── docker-compose.yml      # n8n, volumen y variables
+├── .env                    # URL del túnel y proxy hops
+├── readme.md               # este documento
+├── ROADMAP.md              # fases, checkboxes y criterios de aceptación
+└── workflows/
+    └── segunda.json        # export del workflow principal
 ```
 
 ## Roadmap

@@ -1,0 +1,659 @@
+{
+  "name": "Segunda",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            },
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        16,
+        -240
+      ],
+      "id": "430d90d9-cf15-4e42-9e9d-6e37a6445376",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "6cstAztCCZ2dwlr5",
+          "cachedResultName": "clientes",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/6cstAztCCZ2dwlr5"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "activo",
+              "condition": "isTrue"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        -240
+      ],
+      "id": "ae2e8860-e632-497e-9969-9944473b1c87",
+      "name": "Get row(s)"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "=Hola {{ $json.nombre }}, han pasado {{ $json.frecuencia_dias }} dias desde tu ultimo servicio. Te esperamos en la peluqueria. Responde SI para agendar tu proxima cita.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        656,
+        -240
+      ],
+      "id": "edc3d90a-982d-42ef-95ea-d01d7e252207",
+      "name": "Send a text message",
+      "webhookId": "be6d8762-77b4-42cf-b695-4d17215727ad",
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "6cstAztCCZ2dwlr5",
+          "mode": "list",
+          "cachedResultName": "clientes",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/6cstAztCCZ2dwlr5"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "keyValue": "={{ $('Filtrar vencidos').item.json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "proximo_recordatorio": "={{ $now.plus({ days: $('Filtrar vencidos').item.json.frecuencia_dias }).toFormat('yyyy-MM-dd') }}",
+            "ultimo_recordatorio": "={{ $now.toFormat('yyyy-MM-dd') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "activo",
+              "displayName": "activo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "frecuencia_dias",
+              "displayName": "frecuencia_dias",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "proximo_recordatorio",
+              "displayName": "proximo_recordatorio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ultimo_recordatorio",
+              "displayName": "ultimo_recordatorio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ultimo_servicio",
+              "displayName": "ultimo_servicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        48
+      ],
+      "id": "847a3a0d-3e9b-4fe8-b13d-2c403e05f3e4",
+      "name": "Update row(s)"
+    },
+    {
+      "parameters": {
+        "jsCode": "const TZ = 'America/Lima';\n\nfunction toDateStr(v) {\n  if (v === null || v === undefined || v === '') return '';\n  if (v instanceof Date) return v.toISOString().slice(0, 10);\n  const s = String(v).trim();\n  const m = s.match(/^(\\d{4}-\\d{2}-\\d{2})/);\n  if (m) return m[1];\n  const d = new Date(s);\n  return isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);\n}\n\nconst isActive = v => v === true || v === 1 || v === 'true';\nconst accepts = v => v === undefined || v === null || v === true || v === 1 || v === 'true';\nconst today = new Date().toLocaleDateString('en-CA', { timeZone: TZ });\n\nreturn items\n  .map(item => ({\n    json: {\n      ...item.json,\n      ultimo_servicio: toDateStr(item.json.ultimo_servicio),\n      proximo_recordatorio: toDateStr(item.json.proximo_recordatorio),\n      ultimo_recordatorio: toDateStr(item.json.ultimo_recordatorio),\n    },\n  }))\n  .filter(({ json }) =>\n    isActive(json.activo) &&\n    accepts(json.acepta_recordatorios) &&\n    !(json.es_prueba === true || json.es_prueba === 1 || json.es_prueba === 'true') &&\n    String(json.chat_id ?? '').trim() !== '' &&\n    Number(json.frecuencia_dias) > 0 &&\n    json.proximo_recordatorio !== '' &&\n    json.proximo_recordatorio <= today &&\n    json.ultimo_recordatorio !== today\n  );"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        -240
+      ],
+      "id": "7b2f3e18-646e-4d67-845f-50dde83f1369",
+      "name": "Filtrar vencidos"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "3n86UxSky56uR8Ai",
+          "mode": "list",
+          "cachedResultName": "envios",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/3n86UxSky56uR8Ai"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "cliente_id": "={{ $('Filtrar vencidos').item.json.id }}",
+            "chat_id": "={{ $('Filtrar vencidos').item.json.chat_id }}",
+            "tipo": "recordatorio",
+            "canal": "telegram",
+            "estado": "ok",
+            "mensaje_id": "={{ $json.result.message_id }}",
+            "execution_id": "={{ $execution.id }}",
+            "enviado_at": "={{ $now.toISO() }}",
+            "nombre": "={{ $('Filtrar vencidos').item.json.nombre }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "canal",
+              "displayName": "canal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "mensaje_id",
+              "displayName": "mensaje_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "enviado_at",
+              "displayName": "enviado_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        928,
+        -240
+      ],
+      "id": "f689748d-ec03-4b09-9f7f-0acbcf300adf",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "jsCode": "const TZ = 'America/Lima';\nconst fecha = new Date().toLocaleDateString('en-CA', { timeZone: TZ });\nconst enviados = $('Insert row').all().map(i => i.json.nombre).filter(Boolean);\nconst lista = enviados.map(n => `- ${n}`).join('\\n');\nreturn [{\n  json: {\n    texto: `Recordatorios enviados (${fecha})\\nTotal: ${enviados.length}\\n\\n${lista || 'Sin recordatorios para hoy'}`,\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        48
+      ],
+      "id": "21ae251c-3821-45a2-b7ef-89e8a9b80182",
+      "name": "Resumen lote"
+    },
+    {
+      "parameters": {
+        "chatId": "000000000",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        48
+      ],
+      "id": "b959c973-2e7a-4f02-956d-876f351d038f",
+      "name": "Send a text message1",
+      "webhookId": "aa3ef341-a09b-4b47-87ca-49357d374ffb",
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "3n86UxSky56uR8Ai",
+          "mode": "list",
+          "cachedResultName": "envios",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/3n86UxSky56uR8Ai"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "cliente_id": "={{ $('Filtrar vencidos').item.json.id }}",
+            "nombre": "={{ $('Filtrar vencidos').item.json.nombre }}",
+            "chat_id": "={{ $('Filtrar vencidos').item.json.chat_id }}",
+            "tipo": "recordatorio",
+            "canal": "telegram",
+            "estado": "error",
+            "error": "={{ $json.error }}",
+            "execution_id": "={{ $execution.id }}",
+            "enviado_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "canal",
+              "displayName": "canal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "mensaje_id",
+              "displayName": "mensaje_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "enviado_at",
+              "displayName": "enviado_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        656,
+        -20
+      ],
+      "id": "mUlCleDYMNyMLSm6",
+      "name": "Registrar error"
+    },
+    {
+      "parameters": {
+        "chatId": "000000000",
+        "text": "=Error al enviar recordatorio a {{ $('Filtrar vencidos').item.json.nombre }}: {{ $json.error }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        876,
+        -20
+      ],
+      "id": "NIMwxGd9eUQK7yYn",
+      "name": "Alertar error",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "telegramApi": {
+          "id": "nx9IRYbXlsVC4FRe",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)": {
+      "main": [
+        [
+          {
+            "node": "Filtrar vencidos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar vencidos": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row(s)": {
+      "main": [
+        [
+          {
+            "node": "Resumen lote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumen lote": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar error": {
+      "main": [
+        [
+          {
+            "node": "Alertar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "timezone": "America/Lima"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "versionId": "f12b6dbe-85d0-4619-aba7-25a187f542d8"
+}
