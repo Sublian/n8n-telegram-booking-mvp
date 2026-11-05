@@ -54,7 +54,7 @@ Flujo diario
 
 Registro de clientes
   Telegram Trigger (message)
-    → Code: extrae chat_id y nombre (solo /start)
+    → Code: extrae chat_id y nombre (primer mensaje o /start)
     → Data table: upsert en clientes por chat_id
     → Telegram: bienvenida
 ```
@@ -275,7 +275,7 @@ Resultado esperado: 2 mensajes, 2 filas `ok` en `envios`, 1 fila `error` y un re
 
 Telegram no permite que un bot escriba primero: la persona debe iniciar la conversación.
 
-1. La persona abre el bot (`@SublianBot` en este entorno) y envía `/start`.
+1. La persona abre el bot (`@SublianBot` en este entorno) y envía `/start` o cualquier primer mensaje.
 2. El workflow **"Registro de clientes"** toma `chat.id` y el nombre, y hace **upsert** en `clientes` por `chat_id`:
    - `activo = true`
    - `acepta_recordatorios = true`

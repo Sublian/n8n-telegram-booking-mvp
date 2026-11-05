@@ -26,7 +26,7 @@
     },
     {
       "parameters": {
-        "jsCode": "return items\n  .map(item => {\n    const msg = item.json.message || {};\n    const from = msg.from || {};\n    const chat = msg.chat || {};\n    const text = String(msg.text || '').trim();\n    const nombre = [from.first_name, from.last_name].filter(Boolean).join(' ').trim()\n      || chat.first_name || chat.username || 'Cliente';\n    return {\n      json: {\n        chat_id: String(chat.id ?? ''),\n        nombre,\n        username: from.username || '',\n        texto: text,\n        es_start: text.toLowerCase().startsWith('/start'),\n      },\n    };\n  })\n  .filter(i => i.json.chat_id !== '' && i.json.es_start);"
+        "jsCode": "return items\n  .map(item => {\n    const msg = item.json.message || {};\n    const from = msg.from || {};\n    const chat = msg.chat || {};\n    const text = String(msg.text || '').trim();\n    const nombre = [from.first_name, from.last_name].filter(Boolean).join(' ').trim()\n      || chat.first_name || chat.username || 'Cliente';\n    return {\n      json: {\n        chat_id: String(chat.id ?? ''),\n        nombre,\n        username: from.username || '',\n        texto: text,\n      },\n    };\n  })\n  .filter(i => i.json.chat_id !== '');"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
