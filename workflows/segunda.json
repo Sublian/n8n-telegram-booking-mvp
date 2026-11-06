@@ -475,7 +475,7 @@
     },
     {
       "parameters": {
-        "chatId": "000000000",
+        "chatId": "={{ $env.DUENO_CHAT_ID }}",
         "text": "=Error al enviar recordatorio a {{ $('Filtrar vencidos').item.json.nombre }}: {{ $json.error }}",
         "additionalFields": {
           "appendAttribution": false
@@ -503,7 +503,7 @@
     {
       "parameters": {
         "chatId": "={{ $json.chat_id }}",
-        "text": "=Hola {{ $json.nombre }}, han pasado {{ $json.frecuencia_dias }} días desde tu último servicio. ¿Quieres agendar tu próxima cita?",
+        "text": "=Hola {{ $json.nombre }}, te escribimos de {{ $env.NOMBRE_NEGOCIO }}. Han pasado {{ $json.frecuencia_dias }} días desde tu último servicio. ¿Quieres agendar tu próxima cita?",
         "replyMarkup": "inlineKeyboard",
         "inlineKeyboard": {
           "rows": [
@@ -559,7 +559,7 @@
     },
     {
       "parameters": {
-        "chatId": "000000000",
+        "chatId": "={{ $env.DUENO_CHAT_ID }}",
         "text": "={{ $json.texto }}",
         "additionalFields": {
           "appendAttribution": false
@@ -685,7 +685,8 @@
     "timeSavedMode": "fixed",
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false,
-    "timezone": "America/Lima"
+    "timezone": "America/Lima",
+    "errorWorkflow": "ZAxBz6A9XuJaLwEO"
   },
   "pinData": {},
   "meta": {

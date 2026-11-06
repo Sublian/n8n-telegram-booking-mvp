@@ -13,6 +13,9 @@ services:
       - N8N_PROXY_HOPS=${N8N_PROXY_HOPS:-1}
       # URL publica del tunel. Se define en .env y se actualiza cuando cambie
       - N8N_WEBHOOK_URL=${N8N_PUBLIC_URL:-http://localhost:5678/}
+      # Datos del negocio para los workflows
+      - DUENO_CHAT_ID=${DUENO_CHAT_ID}
+      - NOMBRE_NEGOCIO=${NOMBRE_NEGOCIO}
     volumes:
       - n8n_data:/home/node/.n8n
 

@@ -65,6 +65,15 @@ Bot Telegram
                   → Telegram: responde al cliente
                   → Telegram: notifica al dueño
                   → edita el mensaje para quitar los botones
+
+Alertas de error
+  Error Trigger → Telegram al dueño
+
+Resumen diario
+  Schedule Trigger (09:10 America/Lima)
+    → Get envios + Get conversaciones
+    → Code: enviados, errores y solicitudes pendientes
+    → Telegram al dueño
 ```
 
 ## Modelo de datos
@@ -92,7 +101,7 @@ Se escribe una fila por intento: `estado = ok` en la rama de éxito y `estado = 
 
 ### `config`
 
-Pares `clave` / `valor`. Hoy: `dueno_chat_id`, `nombre_negocio`, `hora_resumen`.
+Pares `clave` / `valor`. Reservada para configuración futura. Hoy el dueño y el nombre del negocio se leen de `DUENO_CHAT_ID` y `NOMBRE_NEGOCIO` en `.env`.
 
 ### `conversaciones`
 
@@ -120,9 +129,22 @@ Variables relevantes del `.env`:
 ```env
 N8N_PUBLIC_URL=https://tu-tunel.trycloudflare.com/
 N8N_PROXY_HOPS=1
+
+DUENO_CHAT_ID=000000000
+NOMBRE_NEGOCIO=Barbería Sublian
 ```
 
 Si no usas túnel, deja `N8N_PUBLIC_URL` vacía para que n8n use `http://localhost:5678/`.
+
+### Configuración del negocio
+
+`DUENO_CHAT_ID` y `NOMBRE_NEGOCIO` viven en `.env`, se pasan al contenedor desde `docker-compose.yml` y los workflows los leen con `$env`. Si los cambias, ejecuta:
+
+```powershell
+docker compose up -d
+```
+
+La tabla `config` queda reservada para futuras opciones (horarios, plantillas, etc.).
 
 ### Credencial de Telegram
 
@@ -292,6 +314,11 @@ Casos preparados (fecha de referencia 2026-11-04):
 
 Resultado esperado: 2 mensajes, 2 filas `ok` en `envios`, 1 fila `error` y un resumen al dueño con solo los 2 enviados.
 
+### Probar alertas y resumen diario
+
+- **Alertas de error:** abre el workflow y pulsa **Execute workflow**. En modo manual, el Error Trigger devuelve un ejemplo y debe llegarte la alerta al dueño.
+- **Resumen diario:** abre el workflow y pulsa **Execute workflow**. Debe leer `envios` y `conversaciones` y enviar el resumen. Después pulsa **Publish** para que corra todos los días a las 09:10.
+
 ## Agregar un cliente nuevo (tercero)
 
 Telegram no permite que un bot escriba primero: la persona debe iniciar la conversación.
@@ -364,8 +391,10 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
 ├── readme.md               # este documento
 ├── ROADMAP.md              # fases, checkboxes y criterios de aceptación
 └── workflows/
-    ├── segunda.json        # export del workflow de recordatorios
-    └── bot-telegram.json   # alta de clientes + respuestas a botones
+    ├── segunda.json           # export del workflow de recordatorios
+    ├── bot-telegram.json      # alta de clientes + respuestas a botones
+    ├── alertas-error.json     # Error Workflow
+    └── resumen-diario.json    # resumen operativo diario
 ```
 
 ## Roadmap

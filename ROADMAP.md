@@ -24,7 +24,9 @@
 - Validado: un tercero envió su primer mensaje, quedó registrado y recibió la bienvenida.
 - Implementado el CTA con botones Sí / Más tarde / No.
 - Implementado el bloque UX: bienvenida solo para clientes nuevos, sin atribución de n8n, botones que se desactivan al responder, intención persistida en `conversaciones.estado`, manejo básico de texto libre y textos con acentos.
-- Pendiente validar el flujo completo con los botones.
+- Creados los workflows **"Alertas de error"** (Error Trigger → Telegram) y **"Resumen diario"** (09:10, envios + conversaciones → Telegram).
+- Dueño y nombre del negocio salen de `DUENO_CHAT_ID` y `NOMBRE_NEGOCIO` en `.env`, referenciados con `$env`.
+- Pendiente: **publicar** la nueva versión de "Bot Telegram" y publicar "Resumen diario" para que corra solo.
 
 ## Lecciones operativas
 
@@ -83,7 +85,7 @@
 - [x] Enviar resumen al dueño al terminar el lote (solo enviados, sin duplicados).
 - [x] Activar **Retry On Fail** en el nodo Telegram (3 intentos, 5 s).
 - [x] Alerta por Telegram al dueño cuando falla un envío.
-- [ ] Configurar **Error Workflow** para fallos no controlados.
+- [x] Configurar **Error Workflow** para fallos no controlados (`Alertas de error`, enlazado en `settings.errorWorkflow`).
 - [ ] Idempotencia: no enviar dos veces el mismo cliente/tipo/día aunque se ejecute de nuevo.
 - [ ] Sacar el texto del mensaje a plantilla configurable.
 - [x] Excluir `es_prueba = true` de los envíos reales (o enviarlos a un chat de pruebas).
@@ -151,12 +153,12 @@
 
 ### Media prioridad (robustez y operación)
 
-- [ ] **Error Workflow para el bot.** El recordatorio tiene rama de error; el bot no.
+- [x] **Error Workflow para el bot y los recordatorios.** Workflow `Alertas de error` enlazado en `settings.errorWorkflow`.
 - [ ] **Idempotencia fuerte del recordatorio** ante ejecuciones concurrentes o fallo después del envío.
-- [ ] **Resumen diario que siempre corra**, incluso con 0 enviados o fallos, leyendo `envios`.
+- [x] **Resumen diario que siempre corra**, incluso con 0 enviados o fallos, leyendo `envios` y `conversaciones`.
 - [x] **Agregar `cliente_id`, `estado` y `mensaje_id` a `conversaciones`** para trazabilidad completa.
 - [x] **Mover `Answer callback` antes del Code** para que el spinner se quite aunque el Code falle.
-- [ ] **Usar `config`** para `dueno_chat_id` y `nombre_negocio`; hoy están hardcodeados.
+- [x] **Sacar dueño y negocio de los nodos.** Se usan `DUENO_CHAT_ID` y `NOMBRE_NEGOCIO` desde `.env` con `$env`.
 - [ ] **Limpiar datos de prueba**: un `chat_id` por cliente; los 7 casos comparten el chat del dueño.
 - [ ] **Decidir túnel estable** o script de reconexión + re-registro.
 

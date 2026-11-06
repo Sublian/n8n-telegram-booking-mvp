@@ -1,0 +1,179 @@
+{
+  "name": "Resumen diario",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9,
+              "triggerAtMinute": 10
+            },
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9b1a8244-21b6-447f-a8ef-8326ab38cc71",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "3n86UxSky56uR8Ai",
+          "cachedResultName": "envios",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/3n86UxSky56uR8Ai"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        -120
+      ],
+      "id": "cfe32506-0013-4136-9d3f-8d58c0a0b54f",
+      "name": "Get envios",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "6nwqUQjjmN40HClR",
+          "cachedResultName": "conversaciones",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/6nwqUQjjmN40HClR"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        120
+      ],
+      "id": "f212befe-be22-4335-9f95-36692cafa728",
+      "name": "Get conversaciones",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Lima' });\nfunction toDateStr(v) {\n  if (!v) return '';\n  if (v instanceof Date) return v.toISOString().slice(0, 10);\n  const s = String(v);\n  const m = s.match(/^(\\d{4}-\\d{2}-\\d{2})/);\n  return m ? m[1] : '';\n}\nconst envios = $('Get envios').all().map(i => i.json).filter(e => toDateStr(e.enviado_at) === today);\nconst ok = envios.filter(e => e.estado === 'ok').length;\nconst error = envios.filter(e => e.estado === 'error').length;\nconst pendientes = $('Get conversaciones').all().map(i => i.json).filter(c => c.estado === 'pendiente').length;\nconst texto = `Resumen diario (${today})\\n\\nRecordatorios enviados: ${ok}\\nErrores: ${error}\\nSolicitudes pendientes: ${pendientes}`;\nreturn [{ json: { texto, fecha: today, ok, error, pendientes } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "id": "f2a402c9-b4ff-4ce8-94ec-d93eb7fe8522",
+      "name": "Armar resumen"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.DUENO_CHAT_ID }}",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        0
+      ],
+      "id": "6f57ae78-86ee-42ed-a054-b2fa7920e808",
+      "name": "Enviar resumen diario",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get envios",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get conversaciones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get envios": {
+      "main": [
+        [
+          {
+            "node": "Armar resumen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get conversaciones": {
+      "main": [
+        [
+          {
+            "node": "Armar resumen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar resumen": {
+      "main": [
+        [
+          {
+            "node": "Enviar resumen diario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "America/Lima"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
