@@ -193,7 +193,7 @@
 ### Implementación
 
 - [x] Tabla `citas` (`cliente_id`, `chat_id`, `nombre`, `fecha`, `hora_inicio`, `hora_fin`, `duracion_min`, `servicio`, `estado`, `origen`, `created_at`).
-- [x] Flujo cliente: Sí → fechas → horarios → cita confirmada.
+- [x] Flujo cliente: Sí → fechas → horarios → cita confirmada. Acepta fecha escrita (`YYYY-MM-DD` o `dd/mm`) además de los botones.
 - [x] Registro de intención y actualización a `agendada`.
 - [x] Notificación al dueño con botón Rechazar.
 - [x] Rechazo: cita cancelada y el cliente recibe nuevas fechas.

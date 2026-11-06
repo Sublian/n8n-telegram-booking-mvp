@@ -363,7 +363,7 @@ Resultado esperado: 2 mensajes, 2 filas `ok` en `envios`, 1 fila `error` y un re
 ### Probar la agenda
 
 1. Ejecuta **"Segunda"** con un cliente vencido y pulsa **"Sí, agendar"** en Telegram.
-2. Elige una de las fechas y luego una franja de 30 min.
+2. Elige una de las fechas (o escríbela como `2026-11-07` o `07/11`) y luego una franja de 30 min.
 3. Debe crearse la cita en `citas`, el mensaje del recordatorio pierde los botones y el dueño recibe el aviso con **Rechazar**.
 4. Pulsa **Rechazar** desde el chat del dueño: la cita pasa a `cancelada` y el cliente recibe nuevas fechas para elegir otro horario.
 

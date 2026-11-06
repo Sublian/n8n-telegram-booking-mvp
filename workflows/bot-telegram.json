@@ -797,6 +797,112 @@
       ],
       "id": "99a65621-1450-4108-950a-6cb5d9eddb4b",
       "name": "Ejecutar Agenda"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0dade221-11aa-4b8f-8191-5b69c26b711c",
+              "leftValue": "={{ String($('Preparar registro').first().json.texto || '').trim() }}",
+              "rightValue": "^\\d{4}-\\d{2}-\\d{2}$|^\\d{1,2}[/-]\\d{1,2}$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        260
+      ],
+      "id": "7adb4c44-89ff-4da7-8e48-f871f861cbd0",
+      "name": "¿Es fecha escrita?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const t = $('Preparar registro').first().json;\nconst cli = $('Buscar cliente').first().json;\nconst raw = String(t.texto || '').trim();\nconst min = $now.plus({ days: 1 }).toFormat('yyyy-MM-dd');\nconst max = $now.plus({ days: 7 }).toFormat('yyyy-MM-dd');\nlet fecha = '';\nif (/^\\d{4}-\\d{2}-\\d{2}$/.test(raw)) fecha = raw;\nelse {\n  const m = raw.match(/^(\\d{1,2})[\\/-](\\d{1,2})$/);\n  if (m) { const year = Number(min.slice(0,4)); fecha = `${year}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`; }\n}\nconst valida = !!fecha && fecha >= min && fecha <= max;\nreturn [{ json: {\n  tipo: 'fecha', cliente_id: String(cli.id), fecha,\n  chat_id: t.chat_id, nombre: t.nombre,\n  mensaje_id: String($('Telegram Trigger').first().json.message?.message_id ?? ''),\n  texto_original: raw, valida,\n  mensaje_invalido: 'Esa fecha no está en los próximos 7 días. Usa los botones del mensaje.',\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        260
+      ],
+      "id": "944592fb-c45b-4464-951d-52c42d800161",
+      "name": "Preparar fecha escrita"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0dd1b931-e97a-4ad6-9e70-cfff6ae6a63a",
+              "leftValue": "={{ $json.valida }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        260
+      ],
+      "id": "37b4e98a-4250-44ee-ac58-4333598b54e3",
+      "name": "¿Fecha válida?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Preparar registro').first().json.chat_id }}",
+        "text": "={{ $json.mensaje_invalido }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1680,
+        360
+      ],
+      "id": "6b0bb21b-f084-46bc-aefe-6701ca8c850b",
+      "name": "Responder fecha invalida",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
     }
   ],
   "connections": {
@@ -932,7 +1038,7 @@
       "main": [
         [
           {
-            "node": "Texto es intencion",
+            "node": "¿Es fecha escrita?",
             "type": "main",
             "index": 0
           }
@@ -990,6 +1096,53 @@
     "Ejecutar Agenda": {
       "main": [
         []
+      ]
+    },
+    "¿Es fecha escrita?": {
+      "main": [
+        [
+          {
+            "node": "Preparar fecha escrita",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Texto es intencion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar fecha escrita": {
+      "main": [
+        [
+          {
+            "node": "¿Fecha válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Fecha válida?": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar Agenda",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder fecha invalida",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
