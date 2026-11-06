@@ -28,7 +28,8 @@
 - Dueño y nombre del negocio salen de `DUENO_CHAT_ID` y `NOMBRE_NEGOCIO` en `.env`, referenciados con `$env`.
 - Las respuestas después de 48 h se marcan como `(respuesta tardía)` en la notificación al dueño.
 - Fase 3 iniciada: tabla `citas`, workflow **"Agenda"** (Sí → fechas → horarios → cita confirmada) y notificación al dueño con botón Rechazar.
-- Pendiente: **publicar** la versión nueva de "Bot Telegram" (routing a Agenda) y **"Seguimiento"**; implementar cierre diario y realizada/no asistió.
+- Workflow **"Recordatorios de cita"** creado: cada 15 min envía 24 h y 2 h antes, con flags anti-duplicado y registro en `envios`.
+- Pendiente: **publicar** "Recordatorios de cita"; implementar cierre diario y realizada/no asistió.
 
 ## Lecciones operativas
 
@@ -82,7 +83,7 @@
 - `envios`: `3n86UxSky56uR8Ai`
 - `config`: `UBnYDjVVQij7aoQV`
 - `conversaciones`: `6nwqUQjjmN40HClR` (`chat_id`, `nombre`, `accion`, `created_at`, `cliente_id`, `estado`, `mensaje_id`)
-- `citas`: `zesWyJdC5ADqb28X` (`cliente_id`, `chat_id`, `nombre`, `fecha`, `hora_inicio`, `hora_fin`, `duracion_min`, `servicio`, `estado`, `origen`, `created_at`)
+- `citas`: `zesWyJdC5ADqb28X` (`cliente_id`, `chat_id`, `nombre`, `fecha`, `hora_inicio`, `hora_fin`, `duracion_min`, `servicio`, `estado`, `origen`, `created_at`, `recordatorio_24h`, `recordatorio_2h`)
 
 ### 1.5.2 Workflow
 
@@ -201,7 +202,7 @@
 - [ ] Al marcar Realizada, actualizar `ultimo_servicio` y `proximo_recordatorio`.
 - [ ] Mostrar solo horarios libres (hoy se muestran todos y se valida al elegir).
 - [ ] Reprogramar/cancelar desde el cliente.
-- [ ] Recordatorios 24 h y 2 h antes.
+- [x] Recordatorios 24 h y 2 h antes (workflow "Recordatorios de cita" cada 15 min, flags `recordatorio_24h`/`recordatorio_2h`). Pendiente publicar.
 - [ ] Estado `no_asistio` y métricas.
 - [ ] Tabla `servicios` con duración/precio/frecuencia.
 - [ ] Integración Google Calendar o Cal.com (opcional).

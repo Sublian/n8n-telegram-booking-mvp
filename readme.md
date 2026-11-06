@@ -31,6 +31,7 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 - Fase 1.5 cerrada: trazabilidad, opt-out, validaciones, reintentos, log de errores, alerta al dueño, resumen, Error Workflow y configuración por variables de entorno.
 - Fase 2 cerrada: auto-registro, CTA con botones, intención persistida, respuesta al cliente, respuestas tardías y seguimiento de no respuesta.
 - Fase 3 iniciada: reserva por botones (Sí → fecha → hora), tabla `citas`, confirmación automática y rechazo del dueño. Pendiente: cierre diario y realizada/no asistió.
+- Recordatorios de cita 24 h / 2 h implementados (cada 15 min, con flags anti-duplicado). Pendiente publicar el workflow.
 - Pendiente: idempotencia fuerte y limpieza de datos de prueba.
 
 ## Arquitectura
@@ -90,6 +91,12 @@ Agenda (invocada por Bot Telegram)
     → valida disponibilidad → crea cita confirmada
     → avisa al dueño (Rechazar) → confirma al cliente
     → si el dueño rechaza: cancela y el cliente elige otro horario
+
+Recordatorios de cita
+  Cada 15 minutos
+    → Get citas confirmadas
+    → Code: envía 24 h antes y 2 h antes, sin duplicar
+    → Telegram al cliente → registro en envios y flags en citas
 ```
 
 ## Modelo de datos
@@ -125,7 +132,7 @@ Pares `clave` / `valor`. Reservada para configuración futura. Hoy el dueño y e
 
 ### `citas`
 
-`cliente_id`, `chat_id`, `nombre`, `fecha` (`yyyy-MM-dd`), `hora_inicio` (`HH:mm`), `hora_fin`, `duracion_min`, `servicio`, `estado` (`confirmada`, `cancelada`, `realizada`, `no_asistio`), `origen`, `created_at`. El flujo de agenda crea citas de 30 min entre las 14:00 y las 21:30.
+`cliente_id`, `chat_id`, `nombre`, `fecha` (`yyyy-MM-dd`), `hora_inicio` (`HH:mm`), `hora_fin`, `duracion_min`, `servicio`, `estado` (`confirmada`, `cancelada`, `realizada`, `no_asistio`), `origen`, `created_at`, `recordatorio_24h`, `recordatorio_2h`. El flujo de agenda crea citas de 30 min entre las 14:00 y las 21:30; los flags evitan repetir los recordatorios de 24 h y 2 h.
 
 > Las columnas de fecha son de tipo `date`. n8n guarda un timestamp (medianoche de Lima expresada en UTC, por eso se ve `...T05:00:00.000Z`). El flujo las normaliza a `yyyy-MM-dd` para comparar.
 
@@ -383,6 +390,22 @@ docker exec n8n node /tmp/seed-test-citas.js
 
 Es idempotente: borra las citas con `origen = test` y los clientes con `chat_id like 'test-%'` antes de insertar. Sirve para probar que una franja ocupada responde "ocupado" y que una libre confirma la cita.
 
+### Probar recordatorios de cita
+
+El workflow **"Recordatorios de cita"** corre cada 15 minutos y envía:
+
+- **24 h antes** de la cita.
+- **2 h antes** de la cita.
+
+Para probarlo ahora:
+
+1. Publica el workflow.
+2. Ejecútalo manualmente.
+3. Debe enviar el aviso de 24 h para la cita del 2026-11-07 15:30 y el de 2 h para la cita de prueba "Test recordatorio 2h".
+4. Revisa `citas`: `recordatorio_24h` y `recordatorio_2h` pasan a `true`.
+5. Revisa `envios`: aparecen filas con `tipo = cita_24h` y `tipo = cita_2h`.
+6. Si lo ejecutas de nuevo, no debe duplicar.
+
 ## Agregar un cliente nuevo (tercero)
 
 Telegram no permite que un bot escriba primero: la persona debe iniciar la conversación.
@@ -462,7 +485,8 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
 │   ├── alertas-error.json     # Error Workflow
 │   ├── resumen-diario.json    # resumen operativo diario
 │   ├── seguimiento.json       # recordatorios sin respuesta
-│   └── agenda.json            # reserva de citas
+│   ├── agenda.json            # reserva de citas
+│   └── recordatorio-citas.json # avisos 24 h y 2 h antes
 └── scripts/
     ├── reconnect-tunnel.ps1      # reconecta el túnel y re-registra el webhook
     ├── set-telegram-webhook.js   # setWebhook dinámico (se ejecuta en el contenedor)

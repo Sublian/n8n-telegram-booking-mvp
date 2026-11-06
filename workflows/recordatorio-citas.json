@@ -1,0 +1,466 @@
+{
+  "name": "Recordatorios de cita",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/15 * * * *"
+            },
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "bb0254db-6938-4b83-b72b-3cf45e8aebf6",
+      "name": "Cada 15 minutos"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        0
+      ],
+      "id": "c681b4ff-e574-4823-a193-8a317842339c",
+      "name": "Get citas",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const negocio = $env.NOMBRE_NEGOCIO || 'la barbería';\nconst nowMs = Date.now();\nconst out = [];\nfor (const c of $('Get citas').all().map(i => i.json)) {\n  if (c.estado !== 'confirmada') continue;\n  const chat = String(c.chat_id || '');\n  if (!chat || chat.startsWith('test-')) continue;\n  const appt = new Date(`${c.fecha}T${c.hora_inicio}:00-05:00`).getTime();\n  if (!Number.isFinite(appt)) continue;\n  const diffH = (appt - nowMs) / 3600000;\n  if (diffH <= 0) continue;\n  const f24 = !!c.recordatorio_24h;\n  const f2 = !!c.recordatorio_2h;\n  if (!f24 && diffH <= 24 && diffH > 2) {\n    out.push({ json: { tipo: 'cita_24h', cita_id: String(c.id), cliente_id: String(c.cliente_id || ''), nombre: c.nombre || '', chat_id: chat, fecha: c.fecha, hora_inicio: c.hora_inicio,\n      texto: `Recordatorio: tienes una cita en ${negocio} el ${c.fecha} a las ${c.hora_inicio}.`, recordatorio_24h: true, recordatorio_2h: f2 } });\n  }\n  if (!f2 && diffH <= 2 && diffH > 0) {\n    out.push({ json: { tipo: 'cita_2h', cita_id: String(c.id), cliente_id: String(c.cliente_id || ''), nombre: c.nombre || '', chat_id: chat, fecha: c.fecha, hora_inicio: c.hora_inicio,\n      texto: `Tu cita en ${negocio} es en 2 horas: ${c.fecha} a las ${c.hora_inicio}.`, recordatorio_24h: f24, recordatorio_2h: true } });\n  }\n}\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "id": "78d63414-dcc4-410d-984f-cb8341ce745f",
+      "name": "Calcular recordatorios"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        0
+      ],
+      "id": "b8b1cf59-c99a-4836-b0b3-f6fcf106de2f",
+      "name": "Enviar recordatorio cita",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "3n86UxSky56uR8Ai",
+          "cachedResultName": "envios",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/3n86UxSky56uR8Ai"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "cliente_id": "={{ $('Calcular recordatorios').item.json.cliente_id }}",
+            "chat_id": "={{ $('Calcular recordatorios').item.json.chat_id }}",
+            "tipo": "={{ $('Calcular recordatorios').item.json.tipo }}",
+            "canal": "telegram",
+            "estado": "ok",
+            "mensaje_id": "={{ $json.result.message_id }}",
+            "execution_id": "={{ $execution.id }}",
+            "enviado_at": "={{ $now.toISO() }}",
+            "nombre": "={{ $('Calcular recordatorios').item.json.nombre }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "canal",
+              "displayName": "canal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "mensaje_id",
+              "displayName": "mensaje_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "enviado_at",
+              "displayName": "enviado_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        0
+      ],
+      "id": "69bcfc28-8a80-4937-9ff6-a75ad1431e88",
+      "name": "Registrar envio cita"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Calcular recordatorios').item.json.cita_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "recordatorio_24h": "={{ $('Calcular recordatorios').item.json.recordatorio_24h }}",
+            "recordatorio_2h": "={{ $('Calcular recordatorios').item.json.recordatorio_2h }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "hora_inicio",
+              "displayName": "hora_inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "hora_fin",
+              "displayName": "hora_fin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "duracion_min",
+              "displayName": "duracion_min",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "servicio",
+              "displayName": "servicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "origen",
+              "displayName": "origen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "recordatorio_24h",
+              "displayName": "recordatorio_24h",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "recordatorio_2h",
+              "displayName": "recordatorio_2h",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "3c0a9dfa-9595-47cd-945f-aa408a1a2e25",
+      "name": "Marcar recordatorio cita"
+    }
+  ],
+  "connections": {
+    "Cada 15 minutos": {
+      "main": [
+        [
+          {
+            "node": "Get citas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get citas": {
+      "main": [
+        [
+          {
+            "node": "Calcular recordatorios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular recordatorios": {
+      "main": [
+        [
+          {
+            "node": "Enviar recordatorio cita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar recordatorio cita": {
+      "main": [
+        [
+          {
+            "node": "Registrar envio cita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar envio cita": {
+      "main": [
+        [
+          {
+            "node": "Marcar recordatorio cita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "America/Lima",
+    "errorWorkflow": "ZAxBz6A9XuJaLwEO"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
