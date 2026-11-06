@@ -443,6 +443,29 @@
         "text": "={{ $json.texto }}",
         "additionalFields": {
           "appendAttribution": false
+        },
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Reprogramar",
+                    "additionalFields": {
+                      "callback_data": "={{ 'cita_reprogramar:' + $json.cita_id }}"
+                    }
+                  },
+                  {
+                    "text": "Cancelar",
+                    "additionalFields": {
+                      "callback_data": "={{ 'cita_cancelar:' + $json.cita_id }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
         }
       },
       "type": "n8n-nodes-base.telegram",
@@ -461,29 +484,6 @@
           "id": "Hct9fXTqmHucg0Z7",
           "name": "Telegram account"
         }
-      },
-      "replyMarkup": "inlineKeyboard",
-      "inlineKeyboard": {
-        "rows": [
-          {
-            "row": {
-              "buttons": [
-                {
-                  "text": "Reprogramar",
-                  "additionalFields": {
-                    "callback_data": "={{ 'cita_reprogramar:' + $json.cita_id }}"
-                  }
-                },
-                {
-                  "text": "Cancelar",
-                  "additionalFields": {
-                    "callback_data": "={{ 'cita_cancelar:' + $json.cita_id }}"
-                  }
-                }
-              ]
-            }
-          }
-        ]
       }
     },
     {
