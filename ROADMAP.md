@@ -24,9 +24,10 @@
 - Validado: un tercero envió su primer mensaje, quedó registrado y recibió la bienvenida.
 - Implementado el CTA con botones Sí / Más tarde / No.
 - Implementado el bloque UX: bienvenida solo para clientes nuevos, sin atribución de n8n, botones que se desactivan al responder, intención persistida en `conversaciones.estado`, manejo básico de texto libre y textos con acentos.
-- Creados los workflows **"Alertas de error"** (Error Trigger → Telegram) y **"Resumen diario"** (09:10, envios + conversaciones → Telegram).
+- Creados los workflows **"Alertas de error"** (Error Trigger → Telegram), **"Resumen diario"** (09:10, envios + conversaciones → Telegram) y **"Seguimiento"** (10:00, recordatorios sin respuesta >48 h).
 - Dueño y nombre del negocio salen de `DUENO_CHAT_ID` y `NOMBRE_NEGOCIO` en `.env`, referenciados con `$env`.
-- Pendiente: **publicar** la nueva versión de "Bot Telegram" y publicar "Resumen diario" para que corra solo.
+- Las respuestas después de 48 h se marcan como `(respuesta tardía)` en la notificación al dueño.
+- Pendiente: **publicar** la nueva versión de "Bot Telegram" (con respuestas tardías) y publicar **"Seguimiento"**. "Resumen diario" ya está publicado.
 
 ## Lecciones operativas
 
@@ -125,7 +126,7 @@
 - [x] Auto-registro de clientes con el primer mensaje o `/start` (Telegram Trigger → upsert en `clientes` → bienvenida).
 - [x] Publicar el trigger y convivir con la regla de un solo webhook por bot.
 - [x] Re-registrar el webhook cuando cambia la URL del túnel (verificado con `getWebhookInfo`).
-- [ ] Túnel con dominio estable (named tunnel) para evitar re-registros manuales.
+- [ ] Túnel con dominio estable (named tunnel) para producción. Diferido hasta tener dominio.
 - [x] Unificar el bot en un solo workflow "Bot Telegram" (mensajes + callback queries) para respetar el único webhook por bot.
 - [x] Agregar botones inline al recordatorio (Sí / Más tarde / No), incluyendo el `id` del cliente en el `callback_data`.
 - [x] Al "Sí": notificar al dueño y reprogramar +30 días mientras se contacta manualmente.
@@ -133,11 +134,9 @@
 - [x] Al "No": reprogramar +30 días. **No se da de baja ni se elimina al cliente.**
 - [x] Responder `answerCallbackQuery` para quitar el spinner del botón.
 - [x] Tabla `conversaciones` (`chat_id`, `nombre`, `accion`, `created_at`).
-- [ ] Máquina de estados completa: `esperando_respuesta → eligiendo_horario → confirmado / cancelado`.
-- [ ] Al confirmar: registrar cita y notificar al dueño/barbero.
-- [ ] Timeout: si no responde en X horas, reprogramar o marcar seguimiento.
-- [ ] Manejar respuestas tardías después del timeout.
-- [ ] Requisito: URL HTTPS estable (VPS o túnel con dominio propio).
+- [x] Timeout: recordatorios sin respuesta después de 48 h se marcan en `conversaciones` (`accion = sin_respuesta`, `estado = seguimiento`) y se avisan al dueño desde el workflow **"Seguimiento"**.
+- [x] Manejar respuestas tardías: si el callback llega después de 48 h, la notificación al dueño se marca como `(respuesta tardía)`.
+- [ ] Requisito: URL HTTPS estable (VPS o dominio propio). Diferido a producción.
 
 **Criterio de aceptación:** el cliente pulsa un botón, el flujo actualiza la fecha según la acción, registra la conversación y notifica al dueño, sin dar de baja al cliente.
 
@@ -177,6 +176,8 @@
 
 ## Fase 3 — Agenda real
 
+- [ ] Máquina de estados completa: `esperando_respuesta → eligiendo_horario → confirmado / cancelado`.
+- [ ] Al confirmar: registrar cita y notificar al dueño/barbero.
 - [ ] Tabla `citas` (`cliente_id`, `fecha_hora`, `servicio`, `profesional`, `estado`).
 - [ ] Consultar disponibilidad antes de confirmar; evitar doble reserva.
 - [ ] Integrar Google Calendar o Cal.com (opcional).

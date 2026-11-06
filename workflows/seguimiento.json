@@ -1,0 +1,344 @@
+{
+  "name": "Seguimiento",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10
+            },
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "95277504-598f-4f72-a451-38f9dcf519cc",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "3n86UxSky56uR8Ai",
+          "cachedResultName": "envios",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/3n86UxSky56uR8Ai"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        -120
+      ],
+      "id": "d5151bfb-014a-450f-987c-a6f5a4447519",
+      "name": "Get envios",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "6nwqUQjjmN40HClR",
+          "cachedResultName": "conversaciones",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/6nwqUQjjmN40HClR"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        120
+      ],
+      "id": "67393b97-532f-4e6f-b8f6-679f4670a54c",
+      "name": "Get conversaciones",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        480,
+        0
+      ],
+      "id": "ff8b91f2-a7b9-4f55-b854-39699e5663da",
+      "name": "Unir datos"
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = Date.now();\nfunction toDate(v) {\n  if (!v) return null;\n  if (v instanceof Date) return v;\n  const d = new Date(v);\n  return isNaN(d.getTime()) ? null : d;\n}\nconst envios = $('Get envios').all().map(i => i.json).filter(e => e.tipo === 'recordatorio' && e.estado === 'ok' && e.mensaje_id && toDate(e.enviado_at));\nconst conv = $('Get conversaciones').all().map(i => i.json);\nconst responded = new Set(conv.filter(c => c.mensaje_id && c.accion !== 'sin_respuesta').map(c => String(c.mensaje_id)));\nconst marked = new Set(conv.filter(c => c.accion === 'sin_respuesta').map(c => String(c.mensaje_id)));\nconst out = [];\nfor (const e of envios) {\n  const mid = String(e.mensaje_id);\n  if (responded.has(mid) || marked.has(mid)) continue;\n  const d = toDate(e.enviado_at);\n  const ageH = (now - d.getTime()) / 3600000;\n  if (ageH < 48 || ageH > 14 * 24) continue;\n  out.push({ json: {\n    chat_id: e.chat_id || '', cliente_id: e.cliente_id || '', nombre: e.nombre || '',\n    accion: 'sin_respuesta', estado: 'seguimiento', mensaje_id: mid, created_at: $now.toISO(),\n  } });\n}\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "id": "e8340985-210f-4aea-9445-6a9e567486d1",
+      "name": "Calcular seguimiento"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "6nwqUQjjmN40HClR",
+          "cachedResultName": "conversaciones",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/6nwqUQjjmN40HClR"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ $json.chat_id }}",
+            "cliente_id": "={{ $json.cliente_id }}",
+            "nombre": "={{ $json.nombre }}",
+            "accion": "={{ $json.accion }}",
+            "estado": "={{ $json.estado }}",
+            "mensaje_id": "={{ $json.mensaje_id }}",
+            "created_at": "={{ $json.created_at }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "accion",
+              "displayName": "accion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "mensaje_id",
+              "displayName": "mensaje_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        0
+      ],
+      "id": "fdbd1c34-d6b9-4f72-9b45-27624ff922cc",
+      "name": "Marcar sin respuesta"
+    },
+    {
+      "parameters": {
+        "jsCode": "const nombres = items.map(i => i.json.nombre).filter(Boolean);\nreturn [{ json: {\n  cantidad: nombres.length,\n  texto: `Recordatorios sin respuesta: ${nombres.length}\\n${nombres.map(n => '- ' + n).join('\\n')}`,\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "50ae9bba-b670-48db-a981-9c91bed6b366",
+      "name": "Resumen seguimiento"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.DUENO_CHAT_ID }}",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        0
+      ],
+      "id": "dd65fe7e-e776-4cf7-b59d-c84db422c1c6",
+      "name": "Avisar seguimiento",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get envios",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get conversaciones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get envios": {
+      "main": [
+        [
+          {
+            "node": "Unir datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get conversaciones": {
+      "main": [
+        [
+          {
+            "node": "Unir datos",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Unir datos": {
+      "main": [
+        [
+          {
+            "node": "Calcular seguimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular seguimiento": {
+      "main": [
+        [
+          {
+            "node": "Marcar sin respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar sin respuesta": {
+      "main": [
+        [
+          {
+            "node": "Resumen seguimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumen seguimiento": {
+      "main": [
+        [
+          {
+            "node": "Avisar seguimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "America/Lima",
+    "errorWorkflow": "ZAxBz6A9XuJaLwEO"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

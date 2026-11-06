@@ -28,7 +28,9 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 ## Estado actual
 
 - Fase 1 completada: envío, filtro por fecha, actualización y resumen.
-- Fase 1.5 en curso: trazabilidad, opt-out, validaciones, reintentos, registro de errores, alerta al dueño y resumen ya implementados. Pendiente: idempotencia fuerte, Error Workflow, plantilla configurable y backups.
+- Fase 1.5 cerrada: trazabilidad, opt-out, validaciones, reintentos, log de errores, alerta al dueño, resumen, Error Workflow y configuración por variables de entorno.
+- Fase 2 cerrada: auto-registro, CTA con botones, intención persistida, respuesta al cliente, respuestas tardías y seguimiento de no respuesta.
+- Pendiente: idempotencia fuerte, limpieza de datos de prueba y agenda (fase 3).
 
 ## Arquitectura
 
@@ -74,6 +76,13 @@ Resumen diario
     → Get envios + Get conversaciones
     → Code: enviados, errores y solicitudes pendientes
     → Telegram al dueño
+
+Seguimiento
+  Schedule Trigger (10:00 America/Lima)
+    → Get envios + Get conversaciones
+    → Code: recordatorios con más de 48 h sin respuesta
+    → conversaciones (accion = sin_respuesta, estado = seguimiento)
+    → Telegram al dueño
 ```
 
 ## Modelo de datos
@@ -105,7 +114,7 @@ Pares `clave` / `valor`. Reservada para configuración futura. Hoy el dueño y e
 
 ### `conversaciones`
 
-`chat_id`, `cliente_id`, `nombre`, `accion` (`si`, `luego`, `no`), `estado` (`pendiente` para "Sí", `informativo` para el resto), `mensaje_id`, `created_at`. Registra la respuesta del cliente a los botones y permite dar seguimiento a las solicitudes de cita.
+`chat_id`, `cliente_id`, `nombre`, `accion` (`si`, `luego`, `no`, `sin_respuesta`), `estado` (`pendiente` para "Sí", `informativo` para el resto, `seguimiento` para recordatorios sin respuesta), `mensaje_id`, `created_at`. Registra la respuesta del cliente y permite dar seguimiento a las solicitudes y a los recordatorios sin contestar.
 
 > Las columnas de fecha son de tipo `date`. n8n guarda un timestamp (medianoche de Lima expresada en UTC, por eso se ve `...T05:00:00.000Z`). El flujo las normaliza a `yyyy-MM-dd` para comparar.
 
@@ -331,6 +340,7 @@ Resultado esperado: 2 mensajes, 2 filas `ok` en `envios`, 1 fila `error` y un re
 
 - **Alertas de error:** abre el workflow y pulsa **Execute workflow**. En modo manual, el Error Trigger devuelve un ejemplo y debe llegarte la alerta al dueño.
 - **Resumen diario:** abre el workflow y pulsa **Execute workflow**. Debe leer `envios` y `conversaciones` y enviar el resumen. Después pulsa **Publish** para que corra todos los días a las 09:10.
+- **Seguimiento:** abre el workflow y pulsa **Execute workflow**. Solo marca recordatorios con más de 48 h sin respuesta. Para probarlo, ajusta temporalmente el `enviado_at` de una fila en `envios` a más de 48 h atrás; luego revisa `conversaciones` (`accion = sin_respuesta`) y el aviso al dueño. Después pulsa **Publish** para que corra a las 10:00.
 
 ## Agregar un cliente nuevo (tercero)
 
@@ -358,6 +368,8 @@ El recordatorio incluye tres botones inline. El `callback_data` lleva la acción
 | No por ahora | Reprograma +30 días. **No se da de baja ni se elimina al cliente.** |
 
 El bot responde al cliente según la acción, registra la respuesta en `conversaciones`, notifica al dueño y **edita el mensaje original para quitar los botones**. Los mensajes al cliente no llevan la atribución "This message was sent automatically with n8n".
+
+Si la respuesta llega después de 48 h, la notificación al dueño se marca como `(respuesta tardía)`. Si el cliente no responde, el workflow **"Seguimiento"** marca el recordatorio como `sin_respuesta` después de 48 h y avisa al dueño.
 
 ## Troubleshooting
 
@@ -407,7 +419,8 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
 │   ├── segunda.json           # export del workflow de recordatorios
 │   ├── bot-telegram.json      # alta de clientes + respuestas a botones
 │   ├── alertas-error.json     # Error Workflow
-│   └── resumen-diario.json    # resumen operativo diario
+│   ├── resumen-diario.json    # resumen operativo diario
+│   └── seguimiento.json       # recordatorios sin respuesta
 └── scripts/
     ├── reconnect-tunnel.ps1      # reconecta el túnel y re-registra el webhook
     └── set-telegram-webhook.js   # setWebhook dinámico (se ejecuta en el contenedor)
@@ -415,4 +428,4 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
 
 ## Roadmap
 
-Ver [`ROADMAP.md`](./ROADMAP.md). Fase 1.5 cerrada; fase 2 en curso (robustez operativa y CTA con botones). Siguiente: idempotencia fuerte o agenda (fase 3).
+Ver [`ROADMAP.md`](./ROADMAP.md). Fase 2 cerrada; siguiente: idempotencia fuerte o agenda (fase 3).
