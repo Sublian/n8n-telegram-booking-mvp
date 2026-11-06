@@ -135,6 +135,37 @@
 
 ---
 
+## Brechas detectadas (revisión 2026-11-06)
+
+### Alta prioridad (UX y correctitud)
+
+- [ ] **No reenviar bienvenida a clientes existentes.** Hoy cualquier mensaje hace upsert y responde "quedaste registrado". Detectar si el `chat_id` ya existe y, si existe, no repetir la bienvenida.
+- [ ] **No sobrescribir `acepta_recordatorios` ni `es_prueba`** de clientes existentes al registrarse de nuevo.
+- [ ] **Quitar la atribución de n8n** en mensajes al cliente (`appendAttribution = false`): hoy agrega "This message was sent automatically with n8n".
+- [ ] **Desactivar los botones después de responder.** Editar el mensaje original para quitar el inline keyboard y evitar doble clic o acciones sobre recordatorios viejos.
+- [ ] **Persistir la intención de cita.** El "Sí" solo notifica al dueño por Telegram; si no lo ve, se pierde. Guardar una solicitud/estado y resumirla.
+- [ ] **Manejar texto libre.** Si el cliente escribe "sí", "no" o "el sábado", hoy se trata como registro. Al menos responder indicando que use los botones.
+- [ ] **Corregir acentos y redacción** en los textos al cliente ("días", "próximo", "contáctalo", "Más tarde").
+
+### Media prioridad (robustez y operación)
+
+- [ ] **Error Workflow para el bot.** El recordatorio tiene rama de error; el bot no.
+- [ ] **Idempotencia fuerte del recordatorio** ante ejecuciones concurrentes o fallo después del envío.
+- [ ] **Resumen diario que siempre corra**, incluso con 0 enviados o fallos, leyendo `envios`.
+- [ ] **Agregar `cliente_id` y `mensaje_id` a `conversaciones`** para trazabilidad completa.
+- [ ] **Mover `Answer callback` antes del Code** para que el spinner se quite aunque el Code falle.
+- [ ] **Usar `config`** para `dueno_chat_id` y `nombre_negocio`; hoy están hardcodeados.
+- [ ] **Limpiar datos de prueba**: un `chat_id` por cliente; los 7 casos comparten el chat del dueño.
+- [ ] **Decidir túnel estable** o script de reconexión + re-registro.
+
+### Baja prioridad / futuro
+
+- [ ] Rate limiting del auto-registro para evitar spam.
+- [ ] Guardar consentimiento (`acepta_desde`) y origen del cliente.
+- [ ] Agenda real (fase 3) y WhatsApp (fase 5).
+
+---
+
 ## Fase 3 — Agenda real
 
 - [ ] Tabla `citas` (`cliente_id`, `fecha_hora`, `servicio`, `profesional`, `estado`).
