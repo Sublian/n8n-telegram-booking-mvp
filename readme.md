@@ -239,7 +239,20 @@ Para ver qué webhook tiene registrado el bot:
 https://api.telegram.org/bot<TU_TOKEN>/getWebhookInfo
 ```
 
-### Reiniciar el túnel y el flujo
+### Reconexión automática (recomendado)
+
+Si el túnel se cae o cambia la URL:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\reconnect-tunnel.ps1
+```
+
+El script detiene `cloudflared`, levanta uno nuevo, actualiza `.env`, recrea n8n y re-registra el webhook de Telegram. Usa la ruta completa del ejecutable, así que no necesitas `cloudflared` en el PATH.
+
+> Si `cloudflared` no se reconoce en PowerShell, usa la ruta completa:
+> `& "C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel --url http://localhost:5678`
+
+### Reiniciar el túnel y el flujo (manual)
 
 Cada vez que se reinicia un túnel rápido, **la URL cambia**. Repetir:
 
@@ -390,13 +403,16 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
 ├── .env                    # URL del túnel y proxy hops
 ├── readme.md               # este documento
 ├── ROADMAP.md              # fases, checkboxes y criterios de aceptación
-└── workflows/
-    ├── segunda.json           # export del workflow de recordatorios
-    ├── bot-telegram.json      # alta de clientes + respuestas a botones
-    ├── alertas-error.json     # Error Workflow
-    └── resumen-diario.json    # resumen operativo diario
+├── workflows/
+│   ├── segunda.json           # export del workflow de recordatorios
+│   ├── bot-telegram.json      # alta de clientes + respuestas a botones
+│   ├── alertas-error.json     # Error Workflow
+│   └── resumen-diario.json    # resumen operativo diario
+└── scripts/
+    ├── reconnect-tunnel.ps1      # reconecta el túnel y re-registra el webhook
+    └── set-telegram-webhook.js   # setWebhook dinámico (se ejecuta en el contenedor)
 ```
 
 ## Roadmap
 
-Ver [`ROADMAP.md`](./ROADMAP.md). Siguiente: cerrar fase 1.5 (Retry On Fail, Error Workflow, idempotencia, plantilla y backups) y luego fase 2 (respuesta del cliente con botones).
+Ver [`ROADMAP.md`](./ROADMAP.md). Fase 1.5 cerrada; fase 2 en curso (robustez operativa y CTA con botones). Siguiente: idempotencia fuerte o agenda (fase 3).

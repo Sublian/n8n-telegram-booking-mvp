@@ -36,6 +36,8 @@
 - Para producción se necesitará un named tunnel con dominio o un VPS.
 - n8n bloquea `$env` por defecto: para leer `DUENO_CHAT_ID` y `NOMBRE_NEGOCIO` se habilitó `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`.
 - Cuando un workflow tiene dos ramas que alimentan un mismo nodo, usar **Merge** para garantizar que ambas se ejecuten antes del nodo consumidor.
+- `cloudflared` puede no quedar en el PATH de PowerShell; usar la ruta completa o `scripts/reconnect-tunnel.ps1`.
+- El quick tunnel se cae cada cierto tiempo. `scripts/reconnect-tunnel.ps1` automatiza reconexión, `.env`, `docker compose up -d` y re-registro del webhook.
 
 ---
 
@@ -162,7 +164,8 @@
 - [x] **Mover `Answer callback` antes del Code** para que el spinner se quite aunque el Code falle.
 - [x] **Sacar dueño y negocio de los nodos.** Se usan `DUENO_CHAT_ID` y `NOMBRE_NEGOCIO` desde `.env` con `$env`.
 - [ ] **Limpiar datos de prueba**: un `chat_id` por cliente; los 7 casos comparten el chat del dueño.
-- [ ] **Decidir túnel estable** o script de reconexión + re-registro.
+- [x] **Script de reconexión + re-registro del webhook** (`scripts/reconnect-tunnel.ps1`).
+- [ ] **Túnel con dominio estable** (named tunnel) para producción.
 
 ### Baja prioridad / futuro
 
