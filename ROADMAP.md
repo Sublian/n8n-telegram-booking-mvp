@@ -1,7 +1,7 @@
 # ROADMAP — Automatización de recordatorios para peluquería (n8n + Telegram)
 
-- **Última actualización:** 2026-11-04
-- **Estado:** Fase 1 completada. Fase 1.5 en curso.
+- **Última actualización:** 2026-11-06
+- **Estado:** Fase 1 completada. Fase 1.5 casi cerrada. Fase 2 iniciada.
 - **Entorno:** n8n 2.46.6 en Docker, zona horaria `America/Lima`, Data Table `clientes`.
 - **Objetivo:** recordar a cada cliente su próximo servicio, captar su respuesta y agendar la cita.
 
@@ -17,11 +17,19 @@
 
 - n8n corriendo en Docker con volumen persistente `n8n_data`.
 - Bot de Telegram creado y credencial `Telegram account` configurada.
-- Data Table `clientes` con 5 filas (2 reales de prueba + 3 casos de ejemplo).
-- Workflow **"Segunda"**: `Schedule Trigger → Get row(s) → Filtrar vencidos (Code) → Send a text message → Update row(s)`.
-- Validado: envía 2 mensajes (vencido y vence hoy) y omite el ya recordado.
-- Workflow "Registro de clientes" creado: `Telegram Trigger → Preparar registro → Registrar cliente (upsert) → Responder registro`.
-- Pendiente crítico: el CTA "Responde SI" no tiene quién lo escuche.
+- Data Table `clientes` con 10 filas: casos de prueba, el chat del dueño y un tercero real ("Cliente Demo 2", `chat_id 000000002`).
+- Workflow **"Segunda"**: `Schedule Trigger → Get row(s) → Filtrar vencidos (Code) → Enviar notificacion → Insert row (éxito) / Registrar error → Alertar error → Update row(s) → Resumen lote → Enviar resumen`.
+- Validado: envía recordatorios, registra éxitos/errores, alerta al dueño y resume el lote.
+- Workflow **"Registro de clientes"** publicado y funcionando: `Telegram Trigger → Preparar registro → Registrar cliente (upsert) → Responder registro`.
+- Validado: un tercero envió su primer mensaje, quedó registrado y recibió la bienvenida.
+- Pendiente crítico: el CTA "Responde SI" todavía no tiene quién lo escuche.
+
+## Lecciones operativas
+
+- **Un solo Telegram Trigger activo por bot.** El registro y la respuesta al CTA deben convivir en un mismo workflow.
+- **Un `chat_id` por cliente.** Varias filas de prueba con el mismo `chat_id` hacen que el upsert las actualice todas.
+- **El quick tunnel no es estable.** Su URL cambia o expira; hay que actualizar `.env`, recrear n8n y republicar para forzar el `setWebhook`.
+- Para producción se necesitará un named tunnel con dominio o un VPS.
 
 ---
 
@@ -46,6 +54,7 @@
 
 - [x] Crear tabla `envios` para trazabilidad (id `3n86UxSky56uR8Ai`):
   - `cliente_id` (string)
+  - `nombre` (string)
   - `chat_id` (string)
   - `tipo` (string: `recordatorio`, `confirmacion`, `resumen`)
   - `canal` (string: `telegram`)
@@ -93,10 +102,10 @@
 
 ### 1.5.4 Operación
 
-- [ ] Documentar backup y restore del volumen `n8n_data`.
-- [ ] Actualizar `readme.md` con el procedimiento final.
-- [ ] Definir criterio de aceptación de la fase 1.5.
-- [ ] Resetear los casos de prueba para repetir validaciones.
+- [x] Documentar backup y restore del volumen `n8n_data`.
+- [x] Actualizar `readme.md` con el procedimiento final.
+- [x] Definir criterio de aceptación de la fase 1.5.
+- [x] Resetear los casos de prueba para repetir validaciones.
 
 **Criterio de aceptación:** ejecutar dos veces el workflow el mismo día no duplica mensajes; cada envío queda registrado en `envios`; un error de Telegram no rompe la ejecución y genera alerta; un cliente con `acepta_recordatorios = false` no recibe nada.
 
@@ -108,7 +117,12 @@
 - [x] Publicar el trigger y convivir con la regla de un solo webhook por bot.
 - [x] Re-registrar el webhook cuando cambia la URL del túnel (verificado con `getWebhookInfo`).
 - [ ] Túnel con dominio estable (named tunnel) para evitar re-registros manuales.
-- [ ] Implementar respuesta al "SI" con **Send and Wait for Response** e inline buttons (Sí / No / Más tarde) o Telegram Trigger + Callback Query.
+- [ ] Unificar el bot en un solo workflow (mensajes + callback queries) para respetar el único webhook por bot.
+- [ ] Agregar botones inline al recordatorio (Sí / Más tarde / No).
+- [ ] Al "Sí": notificar al dueño y marcar intención de cita (sin agenda automática todavía).
+- [ ] Al "Más tarde": reprogramar `proximo_recordatorio` +7 días.
+- [ ] Al "No": marcar opt-out o "no interesado".
+- [ ] Responder `answerCallbackQuery` para quitar el spinner del botón.
 - [ ] Tabla `conversaciones` (`chat_id`, `estado`, `contexto`, `updated_at`).
 - [ ] Máquina de estados: `esperando_respuesta → eligiendo_horario → confirmado / cancelado`.
 - [ ] Al confirmar: registrar cita y notificar al dueño/barbero.
@@ -188,3 +202,4 @@
 - [ ] Hosting 24/7: VPS propio vs n8n Cloud.
 - [ ] Fuente de datos definitiva: Data Table vs Google Sheets.
 - [ ] Nivel de automatización de la agenda: manual (dueño confirma) vs automática.
+- [ ] Qué hacer cuando el cliente pulsa "Sí": notificar al dueño para que contacte, o pedir horario en el chat.
