@@ -162,6 +162,54 @@
               },
               "renameOutput": true,
               "outputKey": "dueno_no_asistio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "fb268f34-dbb8-4120-9cb8-5faca8921144",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "^agenda_hoy$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "agenda_hoy"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "b5b671f5-ef0a-41bd-851e-5688f94ded56",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "^agenda_semana$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "agenda_semana"
             }
           ]
         },
@@ -1958,6 +2006,129 @@
           "name": "Telegram account"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "fecha",
+              "condition": "eq",
+              "keyValue": "={{ $now.toFormat('yyyy-MM-dd') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        900
+      ],
+      "id": "b2107a9b-6f85-4db0-9a33-d396ac464a51",
+      "name": "Get citas hoy",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "fecha",
+              "condition": "gte",
+              "keyValue": "={{ $now.toFormat('yyyy-MM-dd') }}"
+            },
+            {
+              "keyName": "fecha",
+              "condition": "lte",
+              "keyValue": "={{ $now.plus({days:7}).toFormat('yyyy-MM-dd') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        1080
+      ],
+      "id": "105e2cd8-853e-47fa-b106-224d68a865cf",
+      "name": "Get citas semana",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const today = $now.toFormat('yyyy-MM-dd');\nconst citas = $('Get citas hoy').all().map(i => i.json).filter(c => c.fecha === today);\ncitas.sort((a,b) => String(a.hora_inicio).localeCompare(String(b.hora_inicio)));\nconst lineas = citas.map(c => `• ${c.hora_inicio} - ${c.nombre} (${c.servicio}) - ${c.estado}`);\nconst texto = citas.length ? `Agenda de hoy (${today})\\n\\n${lineas.join('\\n')}` : `No hay citas para hoy (${today}).`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        900
+      ],
+      "id": "ccca90c0-7cad-44d3-9d69-5fcc9c31a91f",
+      "name": "Armar agenda hoy"
+    },
+    {
+      "parameters": {
+        "jsCode": "const today = $now.toFormat('yyyy-MM-dd');\nconst max = $now.plus({days:7}).toFormat('yyyy-MM-dd');\nconst citas = $('Get citas semana').all().map(i => i.json).filter(c => c.fecha >= today && c.fecha <= max);\nconst grupos = {};\nfor (const c of citas) { (grupos[c.fecha] ||= []).push(c); }\nconst bloques = [];\nfor (const fecha of Object.keys(grupos).sort()) {\n  bloques.push(fecha);\n  for (const c of grupos[fecha].sort((a,b) => String(a.hora_inicio).localeCompare(String(b.hora_inicio)))) {\n    bloques.push(`• ${c.hora_inicio} - ${c.nombre} (${c.servicio}) - ${c.estado}`);\n  }\n  bloques.push('');\n}\nconst texto = citas.length ? `Agenda ${today} a ${max}\\n\\n${bloques.join('\\n')}` : `No hay citas entre ${today} y ${max}.`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        1080
+      ],
+      "id": "b7267eb7-820a-4e5b-9864-870d85ab5140",
+      "name": "Armar agenda semana"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        990
+      ],
+      "id": "88526778-cfd9-4ed1-995e-ec70e073384f",
+      "name": "Enviar agenda",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
     }
   ],
   "connections": {
@@ -2012,6 +2183,20 @@
         [
           {
             "node": "Buscar cita cierre",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get citas hoy",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get citas semana",
             "type": "main",
             "index": 0
           }
@@ -2290,6 +2475,50 @@
         [
           {
             "node": "Editar mensaje cierre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get citas hoy": {
+      "main": [
+        [
+          {
+            "node": "Armar agenda hoy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get citas semana": {
+      "main": [
+        [
+          {
+            "node": "Armar agenda semana",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar agenda hoy": {
+      "main": [
+        [
+          {
+            "node": "Enviar agenda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar agenda semana": {
+      "main": [
+        [
+          {
+            "node": "Enviar agenda",
             "type": "main",
             "index": 0
           }

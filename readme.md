@@ -33,6 +33,7 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 - Fase 3 iniciada: reserva por botones (Sí → fecha → hora), tabla `citas`, confirmación automática y rechazo del dueño. Pendiente: cierre diario y realizada/no asistió.
 - Recordatorios de cita 24 h / 2 h implementados (cada 15 min, con flags anti-duplicado). Pendiente publicar el workflow.
 - Cierre diario 22:15 con Realizada / No asistió implementado. Pendiente publicar "Cierre del dia".
+- Comando `/agenda` con menú **Hoy / Semana** y watchdog local del túnel para la demo sin VPS.
 - Pendiente: idempotencia fuerte y limpieza de datos de prueba.
 
 ## Arquitectura
@@ -63,6 +64,7 @@ Bot Telegram
     │             → Data table: busca cliente por chat_id
     │                 ├── nuevo  → upsert + bienvenida
     │                 └── existe → si escribe una intención, recuerda usar los botones
+    ├── /agenda (dueño) → menú Hoy / Semana → lista de citas
     └── callback → answerCallbackQuery
                   → Code: parsea acción e id del cliente
                   → Data table: actualiza proximo_recordatorio
@@ -92,6 +94,7 @@ Agenda (invocada por Bot Telegram)
     → valida disponibilidad → crea cita confirmada
     → avisa al dueño (Rechazar) → confirma al cliente
     → si el dueño rechaza: cancela y el cliente elige otro horario
+    → /agenda Hoy / Semana → lista de citas al dueño
 
 Recordatorios de cita
   Cada 15 minutos
@@ -290,6 +293,16 @@ powershell -ExecutionPolicy Bypass -File .\scripts\reconnect-tunnel.ps1
 
 El script detiene `cloudflared`, levanta uno nuevo, actualiza `.env`, recrea n8n y re-registra el webhook de Telegram. Usa la ruta completa del ejecutable, así que no necesitas `cloudflared` en el PATH.
 
+### Vigilancia automática (demo sin VPS)
+
+`scripts/tunnel-watchdog.ps1` revisa `/healthz`; si el túnel está caído, ejecuta `reconnect-tunnel.ps1` solo. Puedes programarlo cada 5 minutos con el Programador de tareas de Windows:
+
+```powershell
+powershell.exe -ExecutionPolicy Bypass -File "C:\Users\LuisAngelGonzalezPer\Documents\lab2\automatizaciones\scripts\tunnel-watchdog.ps1"
+```
+
+Así una demo local sobrevive a la caída del quick tunnel. Para producción sigue siendo mejor un VPS o un named tunnel con dominio.
+
 > Si `cloudflared` no se reconoce en PowerShell, usa la ruta completa:
 > `& "C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel --url http://localhost:5678`
 
@@ -422,6 +435,13 @@ Para probarlo ahora:
 
 Hay una cita de prueba **"Test cierre"** para hoy a las 15:00 para validarlo.
 
+### Probar /agenda
+
+1. Publica **"Bot Telegram"** y **"Agenda"**.
+2. Desde el chat del dueño envía `/agenda`.
+3. Debe aparecer el menú con **Hoy / Semana**.
+4. **Hoy** lista las citas del día; **Semana** agrupa las de los próximos 7 días.
+
 ## Agregar un cliente nuevo (tercero)
 
 Telegram no permite que un bot escriba primero: la persona debe iniciar la conversación.
@@ -506,6 +526,7 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
 │   └── cierre-del-dia.json    # realizada / no asistió
 └── scripts/
     ├── reconnect-tunnel.ps1      # reconecta el túnel y re-registra el webhook
+    ├── tunnel-watchdog.ps1       # revisa y reconecta el túnel automáticamente
     ├── set-telegram-webhook.js   # setWebhook dinámico (se ejecuta en el contenedor)
     └── seed-test-citas.js        # citas de prueba para la agenda
 ```

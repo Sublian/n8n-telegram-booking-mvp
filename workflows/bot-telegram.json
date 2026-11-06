@@ -718,7 +718,7 @@
                   {
                     "id": "3930c0ec-669d-4b31-b82c-b6bc8df12b44",
                     "leftValue": "={{ $json.tipo }}",
-                    "rightValue": "^(si|fecha|hora|dueno_rechazar|dueno_realizada|dueno_no_asistio)$",
+                    "rightValue": "^(si|fecha|hora|dueno_rechazar|dueno_realizada|dueno_no_asistio|agenda_hoy|agenda_semana)$",
                     "operator": {
                       "type": "string",
                       "operation": "regex"
@@ -895,6 +895,89 @@
           "name": "Telegram account"
         }
       }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c27353d1-de70-4f89-83f9-ee99d11c0104",
+              "leftValue": "={{ String($('Preparar registro').first().json.texto || '').trim().toLowerCase().startsWith('/agenda') && String($('Preparar registro').first().json.chat_id) === String($env.DUENO_CHAT_ID) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        440
+      ],
+      "id": "9be45c43-ee41-41ce-8477-ffc68f1759fa",
+      "name": "¿Es comando agenda?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.DUENO_CHAT_ID }}",
+        "text": "=Agenda: elige qué quieres ver.",
+        "additionalFields": {
+          "appendAttribution": false
+        },
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Hoy",
+                    "additionalFields": {
+                      "callback_data": "agenda_hoy"
+                    }
+                  },
+                  {
+                    "text": "Semana",
+                    "additionalFields": {
+                      "callback_data": "agenda_semana"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        440
+      ],
+      "id": "fcb2911c-f75d-4afc-a737-7fae484388a0",
+      "name": "Enviar menu agenda",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
     }
   ],
   "connections": {
@@ -913,7 +996,7 @@
       "main": [
         [
           {
-            "node": "Buscar cliente",
+            "node": "¿Es comando agenda?",
             "type": "main",
             "index": 0
           }
@@ -1131,6 +1214,24 @@
         [
           {
             "node": "Responder fecha invalida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es comando agenda?": {
+      "main": [
+        [
+          {
+            "node": "Enviar menu agenda",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar cliente",
             "type": "main",
             "index": 0
           }
