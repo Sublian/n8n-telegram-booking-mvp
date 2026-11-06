@@ -52,11 +52,16 @@ Flujo diario
     → Code: resumen (solo envíos exitosos)
     → Telegram: resumen al dueño
 
-Registro de clientes
-  Telegram Trigger (message)
-    → Code: extrae chat_id y nombre (primer mensaje o /start)
-    → Data table: upsert en clientes por chat_id
-    → Telegram: bienvenida
+Bot Telegram
+  Telegram Trigger (message + callback_query)
+    ├── mensaje → Code: extrae chat_id y nombre
+    │             → Data table: upsert en clientes → Telegram: bienvenida
+    └── callback → Code: parsea acción e id del cliente
+                  → answerCallbackQuery
+                  → Data table: actualiza proximo_recordatorio
+                  → Data table: registra en conversaciones
+                  → Telegram: responde al cliente
+                  → Telegram: notifica al dueño
 ```
 
 ## Modelo de datos
@@ -85,6 +90,10 @@ Se escribe una fila por intento: `estado = ok` en la rama de éxito y `estado = 
 ### `config`
 
 Pares `clave` / `valor`. Hoy: `dueno_chat_id`, `nombre_negocio`, `hora_resumen`.
+
+### `conversaciones`
+
+`chat_id`, `nombre`, `accion` (`si`, `luego`, `no`), `created_at`. Registra la respuesta del cliente a los botones del recordatorio.
 
 > Las columnas de fecha son de tipo `date`. n8n guarda un timestamp (medianoche de Lima expresada en UTC, por eso se ve `...T05:00:00.000Z`). El flujo las normaliza a `yyyy-MM-dd` para comparar.
 
@@ -285,7 +294,7 @@ Resultado esperado: 2 mensajes, 2 filas `ok` en `envios`, 1 fila `error` y un re
 Telegram no permite que un bot escriba primero: la persona debe iniciar la conversación.
 
 1. La persona abre el bot (`@SublianBot` en este entorno) y envía `/start` o cualquier primer mensaje.
-2. El workflow **"Registro de clientes"** toma `chat.id` y el nombre, y hace **upsert** en `clientes` por `chat_id`:
+2. El workflow **"Bot Telegram"** toma `chat.id` y el nombre, y hace **upsert** en `clientes` por `chat_id`:
    - `activo = true`
    - `acepta_recordatorios = true`
    - `es_prueba = false`
@@ -294,6 +303,18 @@ Telegram no permite que un bot escriba primero: la persona debe iniciar la conve
 4. El workflow debe estar **publicado** y el túnel activo para recibir el `/start`.
 
 Si la persona ya existía, el upsert actualiza su nombre y mantiene su historial (no borra frecuencia ni fechas).
+
+## Botones de respuesta
+
+El recordatorio incluye tres botones inline. El `callback_data` lleva la acción y el `id` de la fila del cliente (`si:3`, `luego:3`, `no:3`), para actualizar solo a ese cliente aunque dos personas compartan `chat_id` en pruebas.
+
+| Acción | Efecto |
+|---|---|
+| Sí, agendar | Avisa al dueño para que contacte y reprograma +30 días. |
+| Más tarde | Reprograma `proximo_recordatorio` +7 días. |
+| No por ahora | Reprograma +30 días. **No se da de baja ni se elimina al cliente.** |
+
+El bot responde al cliente con un mensaje según la acción, registra la respuesta en `conversaciones` y notifica al dueño por Telegram.
 
 ## Troubleshooting
 
@@ -341,7 +362,7 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
 ├── ROADMAP.md              # fases, checkboxes y criterios de aceptación
 └── workflows/
     ├── segunda.json        # export del workflow de recordatorios
-    └── registro-clientes.json  # alta de clientes por /start
+    └── bot-telegram.json   # alta de clientes + respuestas a botones
 ```
 
 ## Roadmap

@@ -501,8 +501,37 @@
     {
       "parameters": {
         "chatId": "={{ $json.chat_id }}",
-        "text": "=Hola {{ $json.nombre }}, han pasado {{ $json.frecuencia_dias }} dias desde tu ultimo servicio. Te esperamos en la peluqueria. Responde SI para agendar tu proxima cita.",
-        "additionalFields": {}
+        "text": "=Hola {{ $json.nombre }}, han pasado {{ $json.frecuencia_dias }} dias desde tu ultimo servicio. ¿Quieres agendar tu proxima cita?",
+        "additionalFields": {},
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Si, agendar",
+                    "additionalFields": {
+                      "callback_data": "={{ 'si:' + $json.id }}"
+                    }
+                  },
+                  {
+                    "text": "Mas tarde",
+                    "additionalFields": {
+                      "callback_data": "={{ 'luego:' + $json.id }}"
+                    }
+                  },
+                  {
+                    "text": "No por ahora",
+                    "additionalFields": {
+                      "callback_data": "={{ 'no:' + $json.id }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,

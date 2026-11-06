@@ -20,9 +20,9 @@
 - Data Table `clientes` con 10 filas: casos de prueba, el chat del dueño y un tercero real ("Cliente Demo 2", `chat_id 000000002`).
 - Workflow **"Segunda"**: `Schedule Trigger → Get row(s) → Filtrar vencidos (Code) → Enviar notificacion → Insert row (éxito) / Registrar error → Alertar error → Update row(s) → Resumen lote → Enviar resumen`.
 - Validado: envía recordatorios, registra éxitos/errores, alerta al dueño y resume el lote.
-- Workflow **"Registro de clientes"** publicado y funcionando: `Telegram Trigger → Preparar registro → Registrar cliente (upsert) → Responder registro`.
+- Workflow **"Bot Telegram"** (antes "Registro de clientes"): `Telegram Trigger (message + callback_query) → ¿Es callback?`. Rama mensaje: registro con upsert y bienvenida. Rama callback: `answerCallbackQuery → actualizar fecha → registrar conversación → responder al cliente → notificar al dueño`.
 - Validado: un tercero envió su primer mensaje, quedó registrado y recibió la bienvenida.
-- Pendiente crítico: el CTA "Responde SI" todavía no tiene quién lo escuche.
+- Implementado el CTA con botones Sí / Más tarde / No. Pendiente validar el flujo completo de botones.
 
 ## Lecciones operativas
 
@@ -71,6 +71,7 @@
 - `clientes`: `6cstAztCCZ2dwlr5`
 - `envios`: `3n86UxSky56uR8Ai`
 - `config`: `UBnYDjVVQij7aoQV`
+- `conversaciones`: `6nwqUQjjmN40HClR`
 
 ### 1.5.2 Workflow
 
@@ -117,21 +118,20 @@
 - [x] Publicar el trigger y convivir con la regla de un solo webhook por bot.
 - [x] Re-registrar el webhook cuando cambia la URL del túnel (verificado con `getWebhookInfo`).
 - [ ] Túnel con dominio estable (named tunnel) para evitar re-registros manuales.
-- [ ] Unificar el bot en un solo workflow (mensajes + callback queries) para respetar el único webhook por bot.
-- [ ] Agregar botones inline al recordatorio (Sí / Más tarde / No).
-- [ ] Al "Sí": notificar al dueño y marcar intención de cita (sin agenda automática todavía).
-- [ ] Al "Más tarde": reprogramar `proximo_recordatorio` +7 días.
-- [ ] Al "No": marcar opt-out o "no interesado".
-- [ ] Responder `answerCallbackQuery` para quitar el spinner del botón.
-- [ ] Tabla `conversaciones` (`chat_id`, `estado`, `contexto`, `updated_at`).
-- [ ] Máquina de estados: `esperando_respuesta → eligiendo_horario → confirmado / cancelado`.
+- [x] Unificar el bot en un solo workflow "Bot Telegram" (mensajes + callback queries) para respetar el único webhook por bot.
+- [x] Agregar botones inline al recordatorio (Sí / Más tarde / No), incluyendo el `id` del cliente en el `callback_data`.
+- [x] Al "Sí": notificar al dueño y reprogramar +30 días mientras se contacta manualmente.
+- [x] Al "Más tarde": reprogramar `proximo_recordatorio` +7 días.
+- [x] Al "No": reprogramar +30 días. **No se da de baja ni se elimina al cliente.**
+- [x] Responder `answerCallbackQuery` para quitar el spinner del botón.
+- [x] Tabla `conversaciones` (`chat_id`, `nombre`, `accion`, `created_at`).
+- [ ] Máquina de estados completa: `esperando_respuesta → eligiendo_horario → confirmado / cancelado`.
 - [ ] Al confirmar: registrar cita y notificar al dueño/barbero.
-- [ ] Responder `answerCallbackQuery` para quitar el spinner.
-- [ ] Timeout: si no responde en X horas, marcar como no interesado.
+- [ ] Timeout: si no responde en X horas, reprogramar o marcar seguimiento.
 - [ ] Manejar respuestas tardías después del timeout.
 - [ ] Requisito: URL HTTPS estable (VPS o túnel con dominio propio).
 
-**Criterio de aceptación:** el cliente responde "SI" y el flujo avanza hasta una cita confirmada o cancelada, sin intervención manual.
+**Criterio de aceptación:** el cliente pulsa un botón, el flujo actualiza la fecha según la acción, registra la conversación y notifica al dueño, sin dar de baja al cliente.
 
 ---
 
