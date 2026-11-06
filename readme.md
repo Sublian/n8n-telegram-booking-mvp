@@ -32,6 +32,7 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 - Fase 2 cerrada: auto-registro, CTA con botones, intención persistida, respuesta al cliente, respuestas tardías y seguimiento de no respuesta.
 - Fase 3 iniciada: reserva por botones (Sí → fecha → hora), tabla `citas`, confirmación automática y rechazo del dueño. Pendiente: cierre diario y realizada/no asistió.
 - Recordatorios de cita 24 h / 2 h implementados (cada 15 min, con flags anti-duplicado). Pendiente publicar el workflow.
+- Cierre diario 22:15 con Realizada / No asistió implementado. Pendiente publicar "Cierre del dia".
 - Pendiente: idempotencia fuerte y limpieza de datos de prueba.
 
 ## Arquitectura
@@ -97,6 +98,12 @@ Recordatorios de cita
     → Get citas confirmadas
     → Code: envía 24 h antes y 2 h antes, sin duplicar
     → Telegram al cliente → registro en envios y flags en citas
+
+Cierre del dia
+  Cada día 22:15 America/Lima
+    → Get citas de hoy confirmadas
+    → Telegram al dueño: ¿Se realizó? [Realizada] [No asistió]
+    → Realizada actualiza ultimo_servicio y proximo_recordatorio del cliente
 ```
 
 ## Modelo de datos
@@ -406,6 +413,15 @@ Para probarlo ahora:
 5. Revisa `envios`: aparecen filas con `tipo = cita_24h` y `tipo = cita_2h`.
 6. Si lo ejecutas de nuevo, no debe duplicar.
 
+### Probar cierre del día
+
+1. Publica **"Cierre del dia"**.
+2. Ejecútalo manualmente: debe enviarte un mensaje por cada cita de hoy con **Realizada / No asistió**.
+3. Pulsa **Realizada**: la cita pasa a `realizada`, el cliente actualiza `ultimo_servicio` y `proximo_recordatorio`, y los botones desaparecen.
+4. Si pulsas **No asistió**, la cita queda en `no_asistio` y se avisa al dueño.
+
+Hay una cita de prueba **"Test cierre"** para hoy a las 15:00 para validarlo.
+
 ## Agregar un cliente nuevo (tercero)
 
 Telegram no permite que un bot escriba primero: la persona debe iniciar la conversación.
@@ -486,7 +502,8 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
 │   ├── resumen-diario.json    # resumen operativo diario
 │   ├── seguimiento.json       # recordatorios sin respuesta
 │   ├── agenda.json            # reserva de citas
-│   └── recordatorio-citas.json # avisos 24 h y 2 h antes
+│   ├── recordatorio-citas.json # avisos 24 h y 2 h antes
+│   └── cierre-del-dia.json    # realizada / no asistió
 └── scripts/
     ├── reconnect-tunnel.ps1      # reconecta el túnel y re-registra el webhook
     ├── set-telegram-webhook.js   # setWebhook dinámico (se ejecuta en el contenedor)

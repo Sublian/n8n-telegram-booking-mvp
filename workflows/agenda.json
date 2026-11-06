@@ -114,6 +114,54 @@
               },
               "renameOutput": true,
               "outputKey": "dueno_rechazar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "e2f80e68-3e7c-4440-8c1a-f6a0dd955817",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "^dueno_realizada$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "dueno_realizada"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "0e7a50e5-c180-4eee-b0c8-fd7c0eea5d3a",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "^dueno_no_asistio$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "dueno_no_asistio"
             }
           ]
         },
@@ -1238,6 +1286,678 @@
       ],
       "id": "7c00d05d-b0e2-45e1-a374-3f4fba8293f8",
       "name": "Destino fechas rechazo"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "returnAll": false,
+        "limit": 1,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada Agenda').first().json.cita_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        620
+      ],
+      "id": "29b5c8cf-19c9-475e-852a-212f6914e9de",
+      "name": "Buscar cita cierre",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b854b3f9-b938-4024-9081-6f17dfa6ec92",
+              "leftValue": "={{ $('Entrada Agenda').first().json.tipo === 'dueno_realizada' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        620
+      ],
+      "id": "e759f82c-5899-4775-8b7b-5c8eba807321",
+      "name": "¿Es realizada?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada Agenda').first().json.cita_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "estado": "realizada"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "hora_inicio",
+              "displayName": "hora_inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "hora_fin",
+              "displayName": "hora_fin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "duracion_min",
+              "displayName": "duracion_min",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "servicio",
+              "displayName": "servicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "origen",
+              "displayName": "origen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "recordatorio_24h",
+              "displayName": "recordatorio_24h",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "recordatorio_2h",
+              "displayName": "recordatorio_2h",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        520
+      ],
+      "id": "3243559d-cba9-4f0a-8572-4be837f0941c",
+      "name": "Marcar realizada"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "6cstAztCCZ2dwlr5",
+          "cachedResultName": "clientes",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/6cstAztCCZ2dwlr5"
+        },
+        "returnAll": false,
+        "limit": 1,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Buscar cita cierre').first().json.cliente_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        520
+      ],
+      "id": "c018562b-0739-4fa0-9ca0-95a7b046670c",
+      "name": "Buscar cliente cierre",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Buscar cita cierre').first().json;\nconst cli = $('Buscar cliente cierre').first().json;\nconst freq = Number(cli.frecuencia_dias || 30);\nconst [y,m,d] = String(c.fecha).split('-').map(Number);\nconst dt = new Date(Date.UTC(y, m-1, d) + freq * 86400000);\nreturn [{ json: { proximo: dt.toISOString().slice(0,10), fecha: c.fecha, frecuencia: freq } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        520
+      ],
+      "id": "b37f8e9e-7d4e-4389-8761-358eee54d8f5",
+      "name": "Calcular proximo"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "6cstAztCCZ2dwlr5",
+          "cachedResultName": "clientes",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/6cstAztCCZ2dwlr5"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Buscar cliente cierre').first().json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ultimo_servicio": "={{ $('Buscar cita cierre').first().json.fecha }}",
+            "proximo_recordatorio": "={{ $json.proximo }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "activo",
+              "displayName": "activo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "frecuencia_dias",
+              "displayName": "frecuencia_dias",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "proximo_recordatorio",
+              "displayName": "proximo_recordatorio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ultimo_recordatorio",
+              "displayName": "ultimo_recordatorio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ultimo_servicio",
+              "displayName": "ultimo_servicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "acepta_recordatorios",
+              "displayName": "acepta_recordatorios",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "es_prueba",
+              "displayName": "es_prueba",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1680,
+        520
+      ],
+      "id": "53c762f8-b6dc-47c1-a29f-0edb77f739a5",
+      "name": "Actualizar cliente"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.DUENO_CHAT_ID }}",
+        "text": "=Cita de {{ $('Buscar cita cierre').first().json.nombre }} marcada como realizada.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        520
+      ],
+      "id": "f8e4f19f-6261-4f04-afda-0646519b72e5",
+      "name": "Confirmar dueno realizada",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada Agenda').first().json.cita_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "estado": "no_asistio"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "hora_inicio",
+              "displayName": "hora_inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "hora_fin",
+              "displayName": "hora_fin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "duracion_min",
+              "displayName": "duracion_min",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "servicio",
+              "displayName": "servicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "origen",
+              "displayName": "origen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "recordatorio_24h",
+              "displayName": "recordatorio_24h",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "recordatorio_2h",
+              "displayName": "recordatorio_2h",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        720
+      ],
+      "id": "4fa7980b-81fd-4ad4-8c11-74d204b9626f",
+      "name": "Marcar no_asistio"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.DUENO_CHAT_ID }}",
+        "text": "=Cita de {{ $('Buscar cita cierre').first().json.nombre }} marcada como no asistió.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        720
+      ],
+      "id": "e0705968-9f6a-497d-90b1-db53535aa410",
+      "name": "Confirmar dueno no_asistio",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "editMessageText",
+        "messageType": "message",
+        "chatId": "={{ $('Entrada Agenda').first().json.chat_id }}",
+        "messageId": "={{ $('Entrada Agenda').first().json.mensaje_id }}",
+        "text": "={{ $('Entrada Agenda').first().json.texto_original || 'Cierre de cita' }}",
+        "replyMarkup": "none",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        720
+      ],
+      "id": "888b2145-2aa5-42d8-b462-e826502cf301",
+      "name": "Editar mensaje cierre",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
     }
   ],
   "connections": {
@@ -1278,6 +1998,20 @@
         [
           {
             "node": "Buscar cita dueno",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar cita cierre",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar cita cierre",
             "type": "main",
             "index": 0
           }
@@ -1450,6 +2184,112 @@
         [
           {
             "node": "Enviar fechas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar cita cierre": {
+      "main": [
+        [
+          {
+            "node": "¿Es realizada?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es realizada?": {
+      "main": [
+        [
+          {
+            "node": "Marcar realizada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar no_asistio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar realizada": {
+      "main": [
+        [
+          {
+            "node": "Buscar cliente cierre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar cliente cierre": {
+      "main": [
+        [
+          {
+            "node": "Calcular proximo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular proximo": {
+      "main": [
+        [
+          {
+            "node": "Actualizar cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar cliente": {
+      "main": [
+        [
+          {
+            "node": "Confirmar dueno realizada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmar dueno realizada": {
+      "main": [
+        [
+          {
+            "node": "Editar mensaje cierre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar no_asistio": {
+      "main": [
+        [
+          {
+            "node": "Confirmar dueno no_asistio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmar dueno no_asistio": {
+      "main": [
+        [
+          {
+            "node": "Editar mensaje cierre",
             "type": "main",
             "index": 0
           }

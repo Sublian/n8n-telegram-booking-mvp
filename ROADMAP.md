@@ -29,7 +29,8 @@
 - Las respuestas después de 48 h se marcan como `(respuesta tardía)` en la notificación al dueño.
 - Fase 3 iniciada: tabla `citas`, workflow **"Agenda"** (Sí → fechas → horarios → cita confirmada) y notificación al dueño con botón Rechazar.
 - Workflow **"Recordatorios de cita"** creado: cada 15 min envía 24 h y 2 h antes, con flags anti-duplicado y registro en `envios`.
-- Pendiente: **publicar** "Recordatorios de cita"; implementar cierre diario y realizada/no asistió.
+- Workflow **"Cierre del dia"** creado: 22:15, pide Realizada / No asistió; al marcar Realizada actualiza `ultimo_servicio` y `proximo_recordatorio` del cliente.
+- Pendiente: **publicar** "Recordatorios de cita", "Cierre del dia" y las versiones nuevas de "Bot Telegram" y "Agenda".
 
 ## Lecciones operativas
 
@@ -198,12 +199,13 @@
 - [x] Registro de intención y actualización a `agendada`.
 - [x] Notificación al dueño con botón Rechazar.
 - [x] Rechazo: cita cancelada y el cliente recibe nuevas fechas.
-- [ ] Cierre diario 22:15 con botones Realizada / No asistió.
-- [ ] Al marcar Realizada, actualizar `ultimo_servicio` y `proximo_recordatorio`.
+- [x] Cierre diario 22:15 con botones Realizada / No asistió (workflow "Cierre del dia"). Pendiente publicar.
+- [x] Al marcar Realizada, actualizar `ultimo_servicio` y `proximo_recordatorio`.
 - [ ] Mostrar solo horarios libres (hoy se muestran todos y se valida al elegir).
 - [ ] Reprogramar/cancelar desde el cliente.
 - [x] Recordatorios 24 h y 2 h antes (workflow "Recordatorios de cita" cada 15 min, flags `recordatorio_24h`/`recordatorio_2h`). Pendiente publicar.
-- [ ] Estado `no_asistio` y métricas.
+- [x] Estado `no_asistio` desde el cierre diario.
+- [ ] Métricas de no-show y tasa de asistencia.
 - [ ] Tabla `servicios` con duración/precio/frecuencia.
 - [ ] Integración Google Calendar o Cal.com (opcional).
 

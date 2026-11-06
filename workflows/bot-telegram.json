@@ -32,8 +32,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        448,
-        32
+        224,
+        288
       ],
       "id": "ea05a1ef-f9bf-4dd4-a08e-01d53fae34b6",
       "name": "Preparar registro"
@@ -53,7 +53,6 @@
           "conditions": [
             {
               "keyName": "chat_id",
-              "condition": "eq",
               "keyValue": "={{ $('Preparar registro').first().json.chat_id }}"
             }
           ]
@@ -156,8 +155,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        672,
-        32
+        976,
+        512
       ],
       "id": "52f686bc-98c2-485f-aa3c-c76bc790f5ea",
       "name": "Registrar cliente"
@@ -173,8 +172,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        896,
-        32
+        1200,
+        624
       ],
       "id": "64d2de6c-7c60-45c8-bc69-12d6f65e298e",
       "name": "Responder registro",
@@ -229,8 +228,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        448,
-        -160
+        1104,
+        80
       ],
       "id": "93ec18f6-ddf8-4451-a4f5-02834047c5e8",
       "name": "Preparar respuesta"
@@ -244,8 +243,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        672,
-        -160
+        432,
+        -80
       ],
       "id": "21c131c2-5e18-45b3-88d6-634cfb2d9142",
       "name": "Answer callback",
@@ -274,7 +273,6 @@
         "filters": {
           "conditions": [
             {
-              "keyName": "id",
               "keyValue": "={{ $('Preparar respuesta').first().json.cliente_id }}"
             }
           ]
@@ -373,8 +371,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        896,
-        -160
+        1312,
+        80
       ],
       "id": "20798273-8ba8-4bd5-b7a9-11872044151b",
       "name": "Actualizar fecha"
@@ -478,8 +476,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1120,
-        -160
+        1488,
+        -112
       ],
       "id": "0e723fff-628f-453f-a1d3-f9f8484d1745",
       "name": "Registrar conversacion"
@@ -495,8 +493,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1344,
-        -160
+        1664,
+        -112
       ],
       "id": "04886777-c458-4689-b3c0-48d6be364597",
       "name": "Responder accion",
@@ -522,8 +520,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1568,
-        -160
+        1824,
+        -112
       ],
       "id": "03feb9a8-1c13-4bcb-85c9-0f837b0d7fce",
       "name": "Notificar accion",
@@ -553,20 +551,17 @@
           "conditions": [
             {
               "keyName": "chat_id",
-              "condition": "eq",
               "keyValue": "={{ $('Preparar registro').first().json.chat_id }}"
             }
           ]
         },
-        "returnAll": false,
-        "limit": 1,
-        "options": {}
+        "limit": 1
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
         480,
-        260
+        288
       ],
       "id": "58e39faf-cce9-457e-85a3-406492595db5",
       "name": "Buscar cliente",
@@ -601,7 +596,7 @@
       "typeVersion": 2.2,
       "position": [
         720,
-        260
+        288
       ],
       "id": "4cbb75a7-568b-4bb7-bc52-02276a205f77",
       "name": "Cliente existe"
@@ -633,8 +628,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        960,
-        160
+        1200,
+        448
       ],
       "id": "1801a8a5-43d9-45ab-b9ab-78455ee54bc1",
       "name": "Texto es intencion"
@@ -650,14 +645,15 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1200,
-        160
+        1456,
+        432
       ],
       "id": "549ae301-7185-4ca1-9211-c4d1f0658a46",
       "name": "Responder usa botones",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "webhookId": "9721d3b3-92dd-4739-a2d4-00277e89d5c6",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -667,33 +663,31 @@
     },
     {
       "parameters": {
-        "resource": "message",
         "operation": "editMessageText",
-        "messageType": "message",
         "chatId": "={{ $('Preparar respuesta').first().json.chat_id }}",
         "messageId": "={{ $('Preparar respuesta').first().json.mensaje_id }}",
         "text": "={{ $('Preparar respuesta').first().json.texto_original || 'Recordatorio respondido' }}",
-        "replyMarkup": "none",
         "additionalFields": {}
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1920,
-        -160
+        2016,
+        -112
       ],
       "id": "caa95e62-4861-4077-941d-906f258f942c",
       "name": "Editar mensaje",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
-      "onError": "continueRegularOutput",
+      "webhookId": "2a2f1995-354f-4a08-9c21-59f0a17fafbb",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
           "name": "Telegram account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -702,15 +696,14 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        240,
-        -60
+        624,
+        -80
       ],
       "id": "9afe5ee3-9f54-41c0-b422-092cbd4ab427",
       "name": "Clasificar callback"
     },
     {
       "parameters": {
-        "mode": "rules",
         "rules": {
           "values": [
             {
@@ -725,7 +718,7 @@
                   {
                     "id": "3930c0ec-669d-4b31-b82c-b6bc8df12b44",
                     "leftValue": "={{ $json.tipo }}",
-                    "rightValue": "^(si|fecha|hora|dueno_rechazar)$",
+                    "rightValue": "^(si|fecha|hora|dueno_rechazar|dueno_realizada|dueno_no_asistio)$",
                     "operator": {
                       "type": "string",
                       "operation": "regex"
@@ -770,15 +763,14 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.5,
       "position": [
-        480,
-        -60
+        848,
+        -80
       ],
       "id": "f72b7e3e-fdca-4a3a-9e9b-cba6a4abfd5c",
       "name": "Router callback"
     },
     {
       "parameters": {
-        "source": "database",
         "workflowId": {
           "__rl": true,
           "mode": "list",
@@ -786,14 +778,13 @@
           "cachedResultName": "Agenda",
           "cachedResultUrl": "/workflow/xbGAfjL2ST4AUw54"
         },
-        "mode": "once",
         "options": {}
       },
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.4,
       "position": [
-        720,
-        -160
+        1664,
+        32
       ],
       "id": "99a65621-1450-4108-950a-6cb5d9eddb4b",
       "name": "Ejecutar Agenda"
@@ -826,7 +817,7 @@
       "typeVersion": 2.2,
       "position": [
         960,
-        260
+        272
       ],
       "id": "7adb4c44-89ff-4da7-8e48-f871f861cbd0",
       "name": "¿Es fecha escrita?"
@@ -839,7 +830,7 @@
       "typeVersion": 2,
       "position": [
         1200,
-        260
+        256
       ],
       "id": "944592fb-c45b-4464-951d-52c42d800161",
       "name": "Preparar fecha escrita"
@@ -873,7 +864,7 @@
       "typeVersion": 2.2,
       "position": [
         1440,
-        260
+        256
       ],
       "id": "37b4e98a-4250-44ee-ac58-4333598b54e3",
       "name": "¿Fecha válida?"
@@ -889,14 +880,15 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1680,
-        360
+        1696,
+        272
       ],
       "id": "6b0bb21b-f084-46bc-aefe-6701ca8c850b",
       "name": "Responder fecha invalida",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "webhookId": "77171d6b-ce07-4687-9a63-5def506980f8",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
