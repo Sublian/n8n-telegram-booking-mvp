@@ -954,7 +954,8 @@
               "removed": false
             }
           ]
-        }
+        },
+        "matchType": "allConditions"
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
