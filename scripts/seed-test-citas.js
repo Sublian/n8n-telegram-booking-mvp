@@ -21,9 +21,9 @@ const all = (sql, p = []) => new Promise((res, rej) => db.all(sql, p, (e, r) => 
   await run(`delete from ${CLIENTES} where chat_id like 'test-%'`);
 
   const clientes = [
-    ['Test Ana', 'test-ana'],
-    ['Test Carlos', 'test-carlos'],
-    ['Test Maria', 'test-maria'],
+    ['Ana Torres', 'test-ana'],
+    ['Carlos Ruiz', 'test-carlos'],
+    ['María López', 'test-maria'],
   ];
   const ids = [];
   for (const [nombre, chat] of clientes) {

@@ -210,6 +210,54 @@
               },
               "renameOutput": true,
               "outputKey": "agenda_semana"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "f2b34485-fd1d-4ebd-911e-7f219f74ecef",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "^cita_cancelar$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cita_cancelar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "e4e5046b-dc21-4354-af83-db943ee2ff76",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "^cita_reprogramar$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cita_reprogramar"
             }
           ]
         },
@@ -2080,7 +2128,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const today = $now.toFormat('yyyy-MM-dd');\nconst citas = $('Get citas hoy').all().map(i => i.json).filter(c => c.fecha === today);\ncitas.sort((a,b) => String(a.hora_inicio).localeCompare(String(b.hora_inicio)));\nconst lineas = citas.map(c => `• ${c.hora_inicio} - ${c.nombre} (${c.servicio}) - ${c.estado}`);\nconst texto = citas.length ? `Agenda de hoy (${today})\\n\\n${lineas.join('\\n')}` : `No hay citas para hoy (${today}).`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto } }];"
+        "jsCode": "const today = $now.toFormat('yyyy-MM-dd');\nconst citas = $('Get citas hoy').all().map(i => i.json).filter(c => c.fecha === today && c.estado !== 'cancelada');\ncitas.sort((a,b) => String(a.hora_inicio).localeCompare(String(b.hora_inicio)));\nconst lineas = citas.map(c => `• ${c.hora_inicio} - ${c.nombre} (${c.servicio}) - ${c.estado}`);\nconst texto = citas.length ? `Agenda de hoy (${today})\\n\\n${lineas.join('\\n')}` : `No hay citas para hoy (${today}).`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -2093,7 +2141,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const today = $now.toFormat('yyyy-MM-dd');\nconst max = $now.plus({days:7}).toFormat('yyyy-MM-dd');\nconst citas = $('Get citas semana').all().map(i => i.json).filter(c => c.fecha >= today && c.fecha <= max);\nconst grupos = {};\nfor (const c of citas) { (grupos[c.fecha] ||= []).push(c); }\nconst bloques = [];\nfor (const fecha of Object.keys(grupos).sort()) {\n  bloques.push(fecha);\n  for (const c of grupos[fecha].sort((a,b) => String(a.hora_inicio).localeCompare(String(b.hora_inicio)))) {\n    bloques.push(`• ${c.hora_inicio} - ${c.nombre} (${c.servicio}) - ${c.estado}`);\n  }\n  bloques.push('');\n}\nconst texto = citas.length ? `Agenda ${today} a ${max}\\n\\n${bloques.join('\\n')}` : `No hay citas entre ${today} y ${max}.`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto } }];"
+        "jsCode": "const today = $now.toFormat('yyyy-MM-dd');\nconst max = $now.plus({days:7}).toFormat('yyyy-MM-dd');\nconst citas = $('Get citas semana').all().map(i => i.json).filter(c => c.fecha >= today && c.fecha <= max && c.estado !== 'cancelada');\nconst grupos = {};\nfor (const c of citas) { (grupos[c.fecha] ||= []).push(c); }\nconst bloques = [];\nfor (const fecha of Object.keys(grupos).sort()) {\n  bloques.push(fecha);\n  for (const c of grupos[fecha].sort((a,b) => String(a.hora_inicio).localeCompare(String(b.hora_inicio)))) {\n    bloques.push(`• ${c.hora_inicio} - ${c.nombre} (${c.servicio}) - ${c.estado}`);\n  }\n  bloques.push('');\n}\nconst texto = citas.length ? `Agenda ${today} a ${max}\\n\\n${bloques.join('\\n')}` : `No hay citas entre ${today} y ${max}.`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -2123,6 +2171,387 @@
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "returnAll": false,
+        "limit": 1,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada Agenda').first().json.cita_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        1260
+      ],
+      "id": "102b7044-7e8d-4017-ac12-235740a39556",
+      "name": "Buscar cita cliente",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada Agenda').first().json.cita_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "estado": "cancelada"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "hora_inicio",
+              "displayName": "hora_inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "hora_fin",
+              "displayName": "hora_fin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "duracion_min",
+              "displayName": "duracion_min",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "servicio",
+              "displayName": "servicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "origen",
+              "displayName": "origen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "recordatorio_24h",
+              "displayName": "recordatorio_24h",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "recordatorio_2h",
+              "displayName": "recordatorio_2h",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        1260
+      ],
+      "id": "6fa42a22-b53e-4389-90e7-b5004ea7baa9",
+      "name": "Cancelar cita cliente"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e211bd58-5d4a-4232-9b07-d7cc6232b786",
+              "leftValue": "={{ $('Entrada Agenda').first().json.tipo === 'cita_cancelar' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        1260
+      ],
+      "id": "fcfd7853-a11d-4f4a-af55-3effa21a50f1",
+      "name": "¿Es cancelacion?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Buscar cita cliente').first().json.chat_id }}",
+        "text": "=Hola {{ ($('Buscar cita cliente').first().json.nombre || '').split(' ')[0] }}, tu cita del {{ $('Buscar cita cliente').first().json.fecha }} a las {{ $('Buscar cita cliente').first().json.hora_inicio }} quedó cancelada.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        1160
+      ],
+      "id": "53a375e0-72ec-4068-b8ad-a34d862423da",
+      "name": "Avisar cliente cancelacion",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.DUENO_CHAT_ID }}",
+        "text": "=El cliente {{ $('Buscar cita cliente').first().json.nombre }} canceló la cita del {{ $('Buscar cita cliente').first().json.fecha }} a las {{ $('Buscar cita cliente').first().json.hora_inicio }}.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        1160
+      ],
+      "id": "d26e1550-1e40-4705-8440-3c7c851fc2dd",
+      "name": "Notificar dueno cancelacion",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Buscar cita cliente').first().json.chat_id }}",
+        "text": "=Hola {{ ($('Buscar cita cliente').first().json.nombre || '').split(' ')[0] }}, elige un nuevo horario para tu cita.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        1360
+      ],
+      "id": "6f70763a-1ab3-4e23-a3fd-e58b0f4fc86e",
+      "name": "Avisar cliente reprogramar",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.DUENO_CHAT_ID }}",
+        "text": "=El cliente {{ $('Buscar cita cliente').first().json.nombre }} quiere reprogramar la cita del {{ $('Buscar cita cliente').first().json.fecha }} a las {{ $('Buscar cita cliente').first().json.hora_inicio }}.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        1360
+      ],
+      "id": "1c5190cb-c571-48ba-85ff-ab5321868752",
+      "name": "Notificar dueno reprogramacion",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Buscar cita cliente').first().json;\nreturn [{ json: { chat_id: c.chat_id, cliente_id: c.cliente_id } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        1360
+      ],
+      "id": "81bef846-8583-445c-846b-8c295922ebc5",
+      "name": "Destino fechas cliente"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "editMessageText",
+        "messageType": "message",
+        "chatId": "={{ $('Entrada Agenda').first().json.chat_id }}",
+        "messageId": "={{ $('Entrada Agenda').first().json.mensaje_id }}",
+        "text": "={{ $('Entrada Agenda').first().json.texto_original || 'Recordatorio de cita' }}",
+        "replyMarkup": "none",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        1260
+      ],
+      "id": "bb02259d-df6c-47dc-af1e-1f4214e5577b",
+      "name": "Editar mensaje cita",
+      "onError": "continueRegularOutput",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -2197,6 +2626,20 @@
         [
           {
             "node": "Get citas semana",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar cita cliente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar cita cliente",
             "type": "main",
             "index": 0
           }
@@ -2519,6 +2962,112 @@
         [
           {
             "node": "Enviar agenda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar cita cliente": {
+      "main": [
+        [
+          {
+            "node": "Cancelar cita cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancelar cita cliente": {
+      "main": [
+        [
+          {
+            "node": "¿Es cancelacion?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es cancelacion?": {
+      "main": [
+        [
+          {
+            "node": "Avisar cliente cancelacion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar cliente reprogramar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar cliente cancelacion": {
+      "main": [
+        [
+          {
+            "node": "Notificar dueno cancelacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar dueno cancelacion": {
+      "main": [
+        [
+          {
+            "node": "Editar mensaje cita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar cliente reprogramar": {
+      "main": [
+        [
+          {
+            "node": "Notificar dueno reprogramacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar dueno reprogramacion": {
+      "main": [
+        [
+          {
+            "node": "Destino fechas cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Destino fechas cliente": {
+      "main": [
+        [
+          {
+            "node": "Enviar fechas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar fechas": {
+      "main": [
+        [
+          {
+            "node": "Editar mensaje cita",
             "type": "main",
             "index": 0
           }

@@ -34,6 +34,7 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 - Recordatorios de cita 24 h / 2 h implementados (cada 15 min, con flags anti-duplicado). Pendiente publicar el workflow.
 - Cierre diario 22:15 con Realizada / No asistió implementado. Pendiente publicar "Cierre del dia".
 - Comando `/agenda` con menú **Hoy / Semana** y watchdog local del túnel para la demo sin VPS.
+- Cancelar/reprogramar desde el aviso de 24 h y datos demo con nombres presentables.
 - Pendiente: idempotencia fuerte y limpieza de datos de prueba.
 
 ## Arquitectura
@@ -440,7 +441,14 @@ Hay una cita de prueba **"Test cierre"** para hoy a las 15:00 para validarlo.
 1. Publica **"Bot Telegram"** y **"Agenda"**.
 2. Desde el chat del dueño envía `/agenda`.
 3. Debe aparecer el menú con **Hoy / Semana**.
-4. **Hoy** lista las citas del día; **Semana** agrupa las de los próximos 7 días.
+4. **Hoy** lista las citas del día; **Semana** agrupa las de los próximos 7 días. Las citas canceladas no se muestran.
+
+### Probar cancelar / reprogramar
+
+1. Ejecuta **"Recordatorios de cita"** manualmente (dejé la cita real con `recordatorio_24h = 0`).
+2. Debe llegar el aviso de 24 h con botones **Reprogramar / Cancelar**.
+3. **Cancelar:** la cita pasa a `cancelada`, el cliente recibe el aviso y el dueño también.
+4. **Reprogramar:** la cita actual se cancela, el cliente recibe las fechas y al elegir una nueva se crea otra cita.
 
 ## Agregar un cliente nuevo (tercero)
 

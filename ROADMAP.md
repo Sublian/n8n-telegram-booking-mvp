@@ -206,7 +206,7 @@
 - [x] Comando `/agenda` con menú Hoy / Semana y listado de citas para el dueño.
 - [x] Watchdog local del túnel para la demo sin VPS (`scripts/tunnel-watchdog.ps1`).
 - [ ] Mostrar solo horarios libres (hoy se muestran todos y se valida al elegir).
-- [ ] Reprogramar/cancelar desde el cliente.
+- [x] Reprogramar/cancelar desde el cliente (botones en el aviso de 24 h).
 - [x] Recordatorios 24 h y 2 h antes (workflow "Recordatorios de cita" cada 15 min, flags `recordatorio_24h`/`recordatorio_2h`). Pendiente publicar.
 - [x] Estado `no_asistio` desde el cierre diario.
 - [ ] Métricas de no-show y tasa de asistencia.
