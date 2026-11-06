@@ -317,8 +317,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        928,
-        -240
+        912,
+        -256
       ],
       "id": "f689748d-ec03-4b09-9f7f-0acbcf300adf",
       "name": "Insert row"
@@ -477,7 +477,9 @@
       "parameters": {
         "chatId": "000000000",
         "text": "=Error al enviar recordatorio a {{ $('Filtrar vencidos').item.json.nombre }}: {{ $json.error }}",
-        "additionalFields": {}
+        "additionalFields": {
+          "appendAttribution": false
+        }
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -501,8 +503,7 @@
     {
       "parameters": {
         "chatId": "={{ $json.chat_id }}",
-        "text": "=Hola {{ $json.nombre }}, han pasado {{ $json.frecuencia_dias }} dias desde tu ultimo servicio. ¿Quieres agendar tu proxima cita?",
-        "additionalFields": {},
+        "text": "=Hola {{ $json.nombre }}, han pasado {{ $json.frecuencia_dias }} días desde tu último servicio. ¿Quieres agendar tu próxima cita?",
         "replyMarkup": "inlineKeyboard",
         "inlineKeyboard": {
           "rows": [
@@ -510,13 +511,13 @@
               "row": {
                 "buttons": [
                   {
-                    "text": "Si, agendar",
+                    "text": "Sí, agendar",
                     "additionalFields": {
                       "callback_data": "={{ 'si:' + $json.id }}"
                     }
                   },
                   {
-                    "text": "Mas tarde",
+                    "text": "Más tarde",
                     "additionalFields": {
                       "callback_data": "={{ 'luego:' + $json.id }}"
                     }
@@ -531,6 +532,9 @@
               }
             }
           ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
         }
       },
       "type": "n8n-nodes-base.telegram",
@@ -557,7 +561,9 @@
       "parameters": {
         "chatId": "000000000",
         "text": "={{ $json.texto }}",
-        "additionalFields": {}
+        "additionalFields": {
+          "appendAttribution": false
+        }
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,

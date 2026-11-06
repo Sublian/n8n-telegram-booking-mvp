@@ -13,7 +13,7 @@
       "typeVersion": 1.5,
       "position": [
         0,
-        0
+        -64
       ],
       "id": "34470596-76ff-4773-97ad-c898cfd89103",
       "name": "Telegram Trigger",
@@ -32,8 +32,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        240,
-        0
+        448,
+        32
       ],
       "id": "ea05a1ef-f9bf-4dd4-a08e-01d53fae34b6",
       "name": "Preparar registro"
@@ -54,15 +54,15 @@
             {
               "keyName": "chat_id",
               "condition": "eq",
-              "keyValue": "={{ $json.chat_id }}"
+              "keyValue": "={{ $('Preparar registro').first().json.chat_id }}"
             }
           ]
         },
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "nombre": "={{ $json.nombre }}",
-            "chat_id": "={{ $json.chat_id }}",
+            "nombre": "={{ $('Preparar registro').first().json.nombre }}",
+            "chat_id": "={{ $('Preparar registro').first().json.chat_id }}",
             "activo": true,
             "acepta_recordatorios": true,
             "es_prueba": false
@@ -150,34 +150,38 @@
               "removed": false
             }
           ]
-        }
+        },
+        "options": {}
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        480,
-        0
+        672,
+        32
       ],
       "id": "52f686bc-98c2-485f-aa3c-c76bc790f5ea",
       "name": "Registrar cliente"
     },
     {
       "parameters": {
-        "chatId": "={{ $json.chat_id }}",
-        "text": "=Hola {{ $json.nombre }}, quedaste registrado. Pronto te contactaremos para agendar tu proximo servicio.",
-        "additionalFields": {}
+        "chatId": "={{ $('Preparar registro').first().json.chat_id }}",
+        "text": "=Hola {{ $('Preparar registro').first().json.nombre }}, quedaste registrado. Pronto te contactaremos para agendar tu próximo servicio.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        720,
-        0
+        896,
+        32
       ],
       "id": "64d2de6c-7c60-45c8-bc69-12d6f65e298e",
       "name": "Responder registro",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 5000,
+      "webhookId": "add91a27-c6ab-4800-ad77-300d5c98c005",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -212,20 +216,20 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        240,
-        0
+        224,
+        -64
       ],
       "id": "84201d37-73fa-447f-b057-d80dce2e667f",
       "name": "¿Es callback?"
     },
     {
       "parameters": {
-        "jsCode": "const q = $json.callback_query || {};\nconst msg = q.message || {};\nconst from = q.from || {};\nconst chat = msg.chat || from || {};\nconst raw = String(q.data || '');\nconst [accionRaw, clienteId] = raw.split(':');\nconst data = accionRaw.toLowerCase();\nconst nombre = [from.first_name, from.last_name].filter(Boolean).join(' ').trim() || chat.first_name || 'Cliente';\nconst chat_id = String(chat.id ?? '');\nconst dias = data === 'luego' ? 7 : 30;\nconst nuevo_proximo = $now.plus({ days: dias }).toFormat('yyyy-MM-dd');\nconst textos = {\n  si: { cliente: 'Perfecto, te contactamos para agendar tu cita.', dueno: `El cliente ${nombre} (${chat_id}) quiere agendar. Contactalo.` },\n  luego: { cliente: 'Entendido, te escribimos en 7 dias.', dueno: `El cliente ${nombre} (${chat_id}) pidio que lo contactemos en 7 dias.` },\n  no: { cliente: 'Entendido, te escribimos en 30 dias.', dueno: `El cliente ${nombre} (${chat_id}) pidio que lo contactemos en 30 dias.` },\n};\nconst t = textos[data] || textos.no;\nreturn [{ json: {\n  chat_id, nombre, accion: data || 'desconocido', cliente_id: clienteId || '', nuevo_proximo,\n  texto_cliente: t.cliente, texto_dueno: t.dueno, callback_id: q.id || '',\n} }];"
+        "jsCode": "const q = $('¿Es callback?').first().json.callback_query || {};\nconst msg = q.message || {};\nconst from = q.from || {};\nconst chat = msg.chat || from || {};\nconst raw = String(q.data || '');\nconst [accionRaw, clienteId] = raw.split(':');\nconst data = accionRaw.toLowerCase();\nconst nombre = [from.first_name, from.last_name].filter(Boolean).join(' ').trim() || chat.first_name || 'Cliente';\nconst chat_id = String(chat.id ?? '');\nconst mensaje_id = String(msg.message_id ?? '');\nconst texto_original = String(msg.text || '');\nconst dias = data === 'luego' ? 7 : 30;\nconst nuevo_proximo = $now.plus({ days: dias }).toFormat('yyyy-MM-dd');\nconst textos = {\n  si: { cliente: 'Perfecto, te contactamos para agendar tu cita.', dueno: `El cliente ${nombre} (${chat_id}) quiere agendar. Contáctalo.` },\n  luego: { cliente: 'Entendido, te escribimos en 7 días.', dueno: `El cliente ${nombre} (${chat_id}) pidió que lo contactemos en 7 días.` },\n  no: { cliente: 'Entendido, te escribimos en 30 días.', dueno: `El cliente ${nombre} (${chat_id}) pidió que lo contactemos en 30 días.` },\n};\nconst t = textos[data] || textos.no;\nreturn [{ json: {\n  chat_id, nombre, accion: data || 'desconocido', cliente_id: clienteId || '',\n  estado: data === 'si' ? 'pendiente' : 'informativo',\n  nuevo_proximo, texto_cliente: t.cliente, texto_dueno: t.dueno,\n  mensaje_id, texto_original,\n} }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        480,
+        448,
         -160
       ],
       "id": "93ec18f6-ddf8-4451-a4f5-02834047c5e8",
@@ -234,14 +238,13 @@
     {
       "parameters": {
         "resource": "callback",
-        "operation": "answerQuery",
-        "queryId": "={{ $json.callback_id }}",
+        "queryId": "={{ $json.callback_query.id }}",
         "additionalFields": {}
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        720,
+        672,
         -160
       ],
       "id": "21c131c2-5e18-45b3-88d6-634cfb2d9142",
@@ -249,12 +252,14 @@
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "webhookId": "90d95649-2dfa-49a6-84d1-b66f902d97be",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
           "name": "Telegram account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -270,14 +275,14 @@
           "conditions": [
             {
               "keyName": "id",
-              "keyValue": "={{ $('Preparar respuesta').item.json.cliente_id }}"
+              "keyValue": "={{ $('Preparar respuesta').first().json.cliente_id }}"
             }
           ]
         },
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "proximo_recordatorio": "={{ $('Preparar respuesta').item.json.nuevo_proximo }}"
+            "proximo_recordatorio": "={{ $('Preparar respuesta').first().json.nuevo_proximo }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -362,12 +367,13 @@
               "removed": false
             }
           ]
-        }
+        },
+        "options": {}
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        960,
+        896,
         -160
       ],
       "id": "20798273-8ba8-4bd5-b7a9-11872044151b",
@@ -375,7 +381,6 @@
     },
     {
       "parameters": {
-        "operation": "insert",
         "dataTableId": {
           "__rl": true,
           "mode": "list",
@@ -386,10 +391,13 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "chat_id": "={{ $('Preparar respuesta').item.json.chat_id }}",
-            "nombre": "={{ $('Preparar respuesta').item.json.nombre }}",
-            "accion": "={{ $('Preparar respuesta').item.json.accion }}",
-            "created_at": "={{ $now.toISO() }}"
+            "chat_id": "={{ $('Preparar respuesta').first().json.chat_id }}",
+            "nombre": "={{ $('Preparar respuesta').first().json.nombre }}",
+            "accion": "={{ $('Preparar respuesta').first().json.accion }}",
+            "created_at": "={{ $now.toISO() }}",
+            "cliente_id": "={{ $('Preparar respuesta').first().json.cliente_id }}",
+            "estado": "={{ $('Preparar respuesta').first().json.estado }}",
+            "mensaje_id": "={{ $('Preparar respuesta').first().json.mensaje_id }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -432,14 +440,45 @@
               "type": "dateTime",
               "readOnly": false,
               "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "mensaje_id",
+              "displayName": "mensaje_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
             }
           ]
-        }
+        },
+        "options": {}
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1200,
+        1120,
         -160
       ],
       "id": "0e723fff-628f-453f-a1d3-f9f8484d1745",
@@ -447,18 +486,175 @@
     },
     {
       "parameters": {
-        "chatId": "={{ $('Preparar respuesta').item.json.chat_id }}",
-        "text": "={{ $('Preparar respuesta').item.json.texto_cliente }}",
-        "additionalFields": {}
+        "chatId": "={{ $('Preparar respuesta').first().json.chat_id }}",
+        "text": "={{ $('Preparar respuesta').first().json.texto_cliente }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1440,
+        1344,
         -160
       ],
       "id": "04886777-c458-4689-b3c0-48d6be364597",
       "name": "Responder accion",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "webhookId": "224457d4-9df3-4aef-8166-bce2c6a320c0",
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "000000000",
+        "text": "={{ $('Preparar respuesta').first().json.texto_dueno }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1568,
+        -160
+      ],
+      "id": "03feb9a8-1c13-4bcb-85c9-0f837b0d7fce",
+      "name": "Notificar accion",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "webhookId": "b764be4f-b1b1-49b6-9c61-5164361cb719",
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "6cstAztCCZ2dwlr5",
+          "cachedResultName": "clientes",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/6cstAztCCZ2dwlr5"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Preparar registro').first().json.chat_id }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        260
+      ],
+      "id": "58e39faf-cce9-457e-85a3-406492595db5",
+      "name": "Buscar cliente",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7b31fdd0-a6f0-42b6-aa58-cfff08929478",
+              "leftValue": "={{ !!$json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        260
+      ],
+      "id": "4cbb75a7-568b-4bb7-bc52-02276a205f77",
+      "name": "Cliente existe"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "888f957e-c077-4780-a9f5-636a91271b22",
+              "leftValue": "={{ String($('Preparar registro').first().json.texto || '').toLowerCase().trim() }}",
+              "rightValue": "^(si|sí|no|luego|más tarde|mas tarde)$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        160
+      ],
+      "id": "1801a8a5-43d9-45ab-b9ab-78455ee54bc1",
+      "name": "Texto es intencion"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Preparar registro').first().json.chat_id }}",
+        "text": "=Para registrar tu respuesta, usa los botones del mensaje de recordatorio.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        160
+      ],
+      "id": "549ae301-7185-4ca1-9211-c4d1f0658a46",
+      "name": "Responder usa botones",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
@@ -471,21 +667,27 @@
     },
     {
       "parameters": {
-        "chatId": "000000000",
-        "text": "={{ $('Preparar respuesta').item.json.texto_dueno }}",
+        "resource": "message",
+        "operation": "editMessageText",
+        "messageType": "message",
+        "chatId": "={{ $('Preparar respuesta').first().json.chat_id }}",
+        "messageId": "={{ $('Preparar respuesta').first().json.mensaje_id }}",
+        "text": "={{ $('Preparar respuesta').first().json.texto_original || 'Recordatorio respondido' }}",
+        "replyMarkup": "none",
         "additionalFields": {}
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1680,
+        1920,
         -160
       ],
-      "id": "03feb9a8-1c13-4bcb-85c9-0f837b0d7fce",
-      "name": "Notificar accion",
+      "id": "caa95e62-4861-4077-941d-906f258f942c",
+      "name": "Editar mensaje",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -510,7 +712,7 @@
       "main": [
         [
           {
-            "node": "Registrar cliente",
+            "node": "Buscar cliente",
             "type": "main",
             "index": 0
           }
@@ -532,7 +734,7 @@
       "main": [
         [
           {
-            "node": "Preparar respuesta",
+            "node": "Answer callback",
             "type": "main",
             "index": 0
           }
@@ -550,7 +752,7 @@
       "main": [
         [
           {
-            "node": "Answer callback",
+            "node": "Actualizar fecha",
             "type": "main",
             "index": 0
           }
@@ -561,7 +763,7 @@
       "main": [
         [
           {
-            "node": "Actualizar fecha",
+            "node": "Preparar respuesta",
             "type": "main",
             "index": 0
           }
@@ -599,6 +801,58 @@
             "index": 0
           }
         ]
+      ]
+    },
+    "Notificar accion": {
+      "main": [
+        [
+          {
+            "node": "Editar mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar cliente": {
+      "main": [
+        [
+          {
+            "node": "Cliente existe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cliente existe": {
+      "main": [
+        [
+          {
+            "node": "Texto es intencion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto es intencion": {
+      "main": [
+        [
+          {
+            "node": "Responder usa botones",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },

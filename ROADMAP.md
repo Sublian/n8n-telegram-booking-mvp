@@ -22,7 +22,9 @@
 - Validado: envía recordatorios, registra éxitos/errores, alerta al dueño y resume el lote.
 - Workflow **"Bot Telegram"** (antes "Registro de clientes"): `Telegram Trigger (message + callback_query) → ¿Es callback?`. Rama mensaje: registro con upsert y bienvenida. Rama callback: `answerCallbackQuery → actualizar fecha → registrar conversación → responder al cliente → notificar al dueño`.
 - Validado: un tercero envió su primer mensaje, quedó registrado y recibió la bienvenida.
-- Implementado el CTA con botones Sí / Más tarde / No. Pendiente validar el flujo completo de botones.
+- Implementado el CTA con botones Sí / Más tarde / No.
+- Implementado el bloque UX: bienvenida solo para clientes nuevos, sin atribución de n8n, botones que se desactivan al responder, intención persistida en `conversaciones.estado`, manejo básico de texto libre y textos con acentos.
+- Pendiente validar el flujo completo con los botones.
 
 ## Lecciones operativas
 
@@ -71,7 +73,7 @@
 - `clientes`: `6cstAztCCZ2dwlr5`
 - `envios`: `3n86UxSky56uR8Ai`
 - `config`: `UBnYDjVVQij7aoQV`
-- `conversaciones`: `6nwqUQjjmN40HClR`
+- `conversaciones`: `6nwqUQjjmN40HClR` (`chat_id`, `nombre`, `accion`, `created_at`, `cliente_id`, `estado`, `mensaje_id`)
 
 ### 1.5.2 Workflow
 
@@ -139,21 +141,21 @@
 
 ### Alta prioridad (UX y correctitud)
 
-- [ ] **No reenviar bienvenida a clientes existentes.** Hoy cualquier mensaje hace upsert y responde "quedaste registrado". Detectar si el `chat_id` ya existe y, si existe, no repetir la bienvenida.
-- [ ] **No sobrescribir `acepta_recordatorios` ni `es_prueba`** de clientes existentes al registrarse de nuevo.
-- [ ] **Quitar la atribución de n8n** en mensajes al cliente (`appendAttribution = false`): hoy agrega "This message was sent automatically with n8n".
-- [ ] **Desactivar los botones después de responder.** Editar el mensaje original para quitar el inline keyboard y evitar doble clic o acciones sobre recordatorios viejos.
-- [ ] **Persistir la intención de cita.** El "Sí" solo notifica al dueño por Telegram; si no lo ve, se pierde. Guardar una solicitud/estado y resumirla.
-- [ ] **Manejar texto libre.** Si el cliente escribe "sí", "no" o "el sábado", hoy se trata como registro. Al menos responder indicando que use los botones.
-- [ ] **Corregir acentos y redacción** en los textos al cliente ("días", "próximo", "contáctalo", "Más tarde").
+- [x] **No reenviar bienvenida a clientes existentes.** `Buscar cliente` + `Cliente existe` separan cliente nuevo de existente; solo el nuevo recibe bienvenida.
+- [x] **No sobrescribir `acepta_recordatorios` ni `es_prueba`** de clientes existentes: el upsert solo corre en la rama de cliente nuevo.
+- [x] **Quitar la atribución de n8n** en mensajes al cliente (`appendAttribution = false`).
+- [x] **Desactivar los botones después de responder.** `Editar mensaje` hace `editMessageText` con `replyMarkup = none`.
+- [x] **Persistir la intención de cita.** `conversaciones.estado = pendiente` para "Sí"; el resto queda `informativo`.
+- [x] **Manejar texto libre.** Si un cliente existente escribe "sí", "no", "luego", etc., se le indica usar los botones.
+- [x] **Corregir acentos y redacción** en los textos al cliente.
 
 ### Media prioridad (robustez y operación)
 
 - [ ] **Error Workflow para el bot.** El recordatorio tiene rama de error; el bot no.
 - [ ] **Idempotencia fuerte del recordatorio** ante ejecuciones concurrentes o fallo después del envío.
 - [ ] **Resumen diario que siempre corra**, incluso con 0 enviados o fallos, leyendo `envios`.
-- [ ] **Agregar `cliente_id` y `mensaje_id` a `conversaciones`** para trazabilidad completa.
-- [ ] **Mover `Answer callback` antes del Code** para que el spinner se quite aunque el Code falle.
+- [x] **Agregar `cliente_id`, `estado` y `mensaje_id` a `conversaciones`** para trazabilidad completa.
+- [x] **Mover `Answer callback` antes del Code** para que el spinner se quite aunque el Code falle.
 - [ ] **Usar `config`** para `dueno_chat_id` y `nombre_negocio`; hoy están hardcodeados.
 - [ ] **Limpiar datos de prueba**: un `chat_id` por cliente; los 7 casos comparten el chat del dueño.
 - [ ] **Decidir túnel estable** o script de reconexión + re-registro.

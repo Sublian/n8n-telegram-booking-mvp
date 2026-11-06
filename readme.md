@@ -55,13 +55,16 @@ Flujo diario
 Bot Telegram
   Telegram Trigger (message + callback_query)
     ├── mensaje → Code: extrae chat_id y nombre
-    │             → Data table: upsert en clientes → Telegram: bienvenida
-    └── callback → Code: parsea acción e id del cliente
-                  → answerCallbackQuery
+    │             → Data table: busca cliente por chat_id
+    │                 ├── nuevo  → upsert + bienvenida
+    │                 └── existe → si escribe una intención, recuerda usar los botones
+    └── callback → answerCallbackQuery
+                  → Code: parsea acción e id del cliente
                   → Data table: actualiza proximo_recordatorio
-                  → Data table: registra en conversaciones
+                  → Data table: registra en conversaciones (con estado)
                   → Telegram: responde al cliente
                   → Telegram: notifica al dueño
+                  → edita el mensaje para quitar los botones
 ```
 
 ## Modelo de datos
@@ -93,7 +96,7 @@ Pares `clave` / `valor`. Hoy: `dueno_chat_id`, `nombre_negocio`, `hora_resumen`.
 
 ### `conversaciones`
 
-`chat_id`, `nombre`, `accion` (`si`, `luego`, `no`), `created_at`. Registra la respuesta del cliente a los botones del recordatorio.
+`chat_id`, `cliente_id`, `nombre`, `accion` (`si`, `luego`, `no`), `estado` (`pendiente` para "Sí", `informativo` para el resto), `mensaje_id`, `created_at`. Registra la respuesta del cliente a los botones y permite dar seguimiento a las solicitudes de cita.
 
 > Las columnas de fecha son de tipo `date`. n8n guarda un timestamp (medianoche de Lima expresada en UTC, por eso se ve `...T05:00:00.000Z`). El flujo las normaliza a `yyyy-MM-dd` para comparar.
 
@@ -302,7 +305,7 @@ Telegram no permite que un bot escriba primero: la persona debe iniciar la conve
 3. El cliente recibe una respuesta de bienvenida.
 4. El workflow debe estar **publicado** y el túnel activo para recibir el `/start`.
 
-Si la persona ya existía, el upsert actualiza su nombre y mantiene su historial (no borra frecuencia ni fechas).
+Si la persona ya existía, **no se repite la bienvenida** ni se sobrescriben sus datos. El bot solo responde con una indicación de usar los botones si el mensaje parece una intención ("sí", "no", "luego", "más tarde").
 
 ## Botones de respuesta
 
@@ -310,11 +313,11 @@ El recordatorio incluye tres botones inline. El `callback_data` lleva la acción
 
 | Acción | Efecto |
 |---|---|
-| Sí, agendar | Avisa al dueño para que contacte y reprograma +30 días. |
+| Sí, agendar | Avisa al dueño para que contacte, reprograma +30 días y guarda `estado = pendiente`. |
 | Más tarde | Reprograma `proximo_recordatorio` +7 días. |
 | No por ahora | Reprograma +30 días. **No se da de baja ni se elimina al cliente.** |
 
-El bot responde al cliente con un mensaje según la acción, registra la respuesta en `conversaciones` y notifica al dueño por Telegram.
+El bot responde al cliente según la acción, registra la respuesta en `conversaciones`, notifica al dueño y **edita el mensaje original para quitar los botones**. Los mensajes al cliente no llevan la atribución "This message was sent automatically with n8n".
 
 ## Troubleshooting
 
