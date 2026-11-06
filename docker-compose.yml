@@ -16,6 +16,8 @@ services:
       # Datos del negocio para los workflows
       - DUENO_CHAT_ID=${DUENO_CHAT_ID}
       - NOMBRE_NEGOCIO=${NOMBRE_NEGOCIO}
+      # Permite leer $env en los nodos (entorno local)
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
     volumes:
       - n8n_data:/home/node/.n8n
 

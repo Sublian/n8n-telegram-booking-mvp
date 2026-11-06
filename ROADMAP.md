@@ -34,6 +34,8 @@
 - **Un `chat_id` por cliente.** Varias filas de prueba con el mismo `chat_id` hacen que el upsert las actualice todas.
 - **El quick tunnel no es estable.** Su URL cambia o expira; hay que actualizar `.env`, recrear n8n y republicar para forzar el `setWebhook`.
 - Para producción se necesitará un named tunnel con dominio o un VPS.
+- n8n bloquea `$env` por defecto: para leer `DUENO_CHAT_ID` y `NOMBRE_NEGOCIO` se habilitó `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`.
+- Cuando un workflow tiene dos ramas que alimentan un mismo nodo, usar **Merge** para garantizar que ambas se ejecuten antes del nodo consumidor.
 
 ---
 

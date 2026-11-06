@@ -138,7 +138,7 @@ Si no usas túnel, deja `N8N_PUBLIC_URL` vacía para que n8n use `http://localho
 
 ### Configuración del negocio
 
-`DUENO_CHAT_ID` y `NOMBRE_NEGOCIO` viven en `.env`, se pasan al contenedor desde `docker-compose.yml` y los workflows los leen con `$env`. Si los cambias, ejecuta:
+`DUENO_CHAT_ID` y `NOMBRE_NEGOCIO` viven en `.env`, se pasan al contenedor desde `docker-compose.yml` y los workflows los leen con `$env`. n8n bloquea `$env` por defecto, por eso el compose define `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`. Si cambias los valores, ejecuta:
 
 ```powershell
 docker compose up -d
