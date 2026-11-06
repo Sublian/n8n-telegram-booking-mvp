@@ -367,6 +367,22 @@ Resultado esperado: 2 mensajes, 2 filas `ok` en `envios`, 1 fila `error` y un re
 3. Debe crearse la cita en `citas`, el mensaje del recordatorio pierde los botones y el dueño recibe el aviso con **Rechazar**.
 4. Pulsa **Rechazar** desde el chat del dueño: la cita pasa a `cancelada` y el cliente recibe nuevas fechas para elegir otro horario.
 
+### Citas de prueba
+
+El script `scripts/seed-test-citas.js` crea 3 clientes inactivos y 4 citas confirmadas:
+
+- Mañana: 15:00, 16:30 y 18:00 ocupadas.
+- Pasado mañana: 14:30 ocupada.
+
+Se ejecuta dentro del contenedor:
+
+```powershell
+docker cp scripts/seed-test-citas.js n8n:/tmp/seed-test-citas.js
+docker exec n8n node /tmp/seed-test-citas.js
+```
+
+Es idempotente: borra las citas con `origen = test` y los clientes con `chat_id like 'test-%'` antes de insertar. Sirve para probar que una franja ocupada responde "ocupado" y que una libre confirma la cita.
+
 ## Agregar un cliente nuevo (tercero)
 
 Telegram no permite que un bot escriba primero: la persona debe iniciar la conversación.
@@ -449,7 +465,8 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
 │   └── agenda.json            # reserva de citas
 └── scripts/
     ├── reconnect-tunnel.ps1      # reconecta el túnel y re-registra el webhook
-    └── set-telegram-webhook.js   # setWebhook dinámico (se ejecuta en el contenedor)
+    ├── set-telegram-webhook.js   # setWebhook dinámico (se ejecuta en el contenedor)
+    └── seed-test-citas.js        # citas de prueba para la agenda
 ```
 
 ## Roadmap
