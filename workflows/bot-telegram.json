@@ -978,6 +978,228 @@
           "name": "Telegram account"
         }
       }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "66041884-6d47-4491-b0b4-b77cba035338",
+              "leftValue": "={{ ['/consulta','/micita','/start'].some(x => String($('Preparar registro').first().json.texto || '').trim().toLowerCase().startsWith(x)) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        600
+      ],
+      "id": "5dbe52e1-5ce8-4ce5-ab50-0e8f2b47802f",
+      "name": "¿Es comando consulta?"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Preparar registro').first().json.chat_id }}"
+            },
+            {
+              "keyName": "estado",
+              "condition": "eq",
+              "keyValue": "confirmada"
+            },
+            {
+              "keyName": "fecha",
+              "condition": "gte",
+              "keyValue": "={{ $now.toFormat('yyyy-MM-dd') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        600
+      ],
+      "id": "bffcad05-f098-4dec-8e38-bbc3bdffc942",
+      "name": "Get mi cita",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const t = $('Preparar registro').first().json;\nconst cli = $('Buscar cliente').first().json;\nconst today = $now.toFormat('yyyy-MM-dd');\nconst citas = $('Get mi cita').all().map(i => i.json).filter(c => String(c.chat_id) === String(t.chat_id) && c.estado === 'confirmada' && String(c.fecha) >= today);\ncitas.sort((a,b) => (String(a.fecha) + String(a.hora_inicio)).localeCompare(String(b.fecha) + String(b.hora_inicio)));\nconst c = citas[0];\nif (!c) return [{ json: { chat_id: t.chat_id, cliente_id: String(cli.id), sin_cita: true, texto: 'No tienes una cita agendada.' } }];\nreturn [{ json: { chat_id: t.chat_id, cliente_id: String(cli.id), cita_id: String(c.id), sin_cita: false, texto: `Tu próxima cita: ${c.fecha} a las ${c.hora_inicio} en ${$env.NOMBRE_NEGOCIO} (${c.servicio}).` } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        600
+      ],
+      "id": "35dc8506-5ae0-4cef-b9bb-a2e0bc95173e",
+      "name": "Armar mi cita"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0d62f193-3a68-4609-bdda-1f1fb76e3821",
+              "leftValue": "={{ $json.sin_cita === false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        600
+      ],
+      "id": "bcb56c3f-97ae-49bd-b64c-90627409e290",
+      "name": "¿Tiene cita?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        },
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Reprogramar",
+                    "additionalFields": {
+                      "callback_data": "={{ 'cita_reprogramar:' + $json.cita_id }}"
+                    }
+                  },
+                  {
+                    "text": "Cancelar",
+                    "additionalFields": {
+                      "callback_data": "={{ 'cita_cancelar:' + $json.cita_id }}"
+                    }
+                  },
+                  {
+                    "text": "Nueva cita",
+                    "additionalFields": {
+                      "callback_data": "={{ 'si:' + $json.cliente_id }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        520
+      ],
+      "id": "fdf5e404-914c-40b2-8321-6afd7e3a16d4",
+      "name": "Enviar mi cita",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        },
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Agendar",
+                    "additionalFields": {
+                      "callback_data": "={{ 'si:' + $json.cliente_id }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        680
+      ],
+      "id": "3fb86234-91bf-4b41-a4a4-852e6a14fd2d",
+      "name": "Enviar sin cita",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
     }
   ],
   "connections": {
@@ -1113,7 +1335,7 @@
       "main": [
         [
           {
-            "node": "¿Es fecha escrita?",
+            "node": "¿Es comando consulta?",
             "type": "main",
             "index": 0
           }
@@ -1232,6 +1454,64 @@
         [
           {
             "node": "Buscar cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es comando consulta?": {
+      "main": [
+        [
+          {
+            "node": "Get mi cita",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "¿Es fecha escrita?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get mi cita": {
+      "main": [
+        [
+          {
+            "node": "Armar mi cita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar mi cita": {
+      "main": [
+        [
+          {
+            "node": "¿Tiene cita?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Tiene cita?": {
+      "main": [
+        [
+          {
+            "node": "Enviar mi cita",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar sin cita",
             "type": "main",
             "index": 0
           }

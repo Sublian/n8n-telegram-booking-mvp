@@ -34,7 +34,8 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 - Recordatorios de cita 24 h / 2 h implementados (cada 15 min, con flags anti-duplicado). Pendiente publicar el workflow.
 - Cierre diario 22:15 con Realizada / No asistió implementado. Pendiente publicar "Cierre del dia".
 - Comando `/agenda` con menú **Hoy / Semana** y watchdog local del túnel para la demo sin VPS.
-- Cancelar/reprogramar desde el aviso de 24 h y datos demo con nombres presentables.
+- Cancelar/reprogramar desde el aviso de 24 h y desde el comando del cliente (`/consulta`, `/micita`, `/start`).
+- Datos demo con nombres presentables y watchdog local del túnel.
 - Pendiente: idempotencia fuerte y limpieza de datos de prueba.
 
 ## Arquitectura
@@ -66,6 +67,9 @@ Bot Telegram
     │                 ├── nuevo  → upsert + bienvenida
     │                 └── existe → si escribe una intención, recuerda usar los botones
     ├── /agenda (dueño) → menú Hoy / Semana → lista de citas
+    ├── /consulta, /micita o /start (cliente)
+    │     → Mi próxima cita [Reprogramar / Cancelar / Nueva cita]
+    │     → o "No tienes cita" [Agendar]
     └── callback → answerCallbackQuery
                   → Code: parsea acción e id del cliente
                   → Data table: actualiza proximo_recordatorio
@@ -449,6 +453,13 @@ Hay una cita de prueba **"Test cierre"** para hoy a las 15:00 para validarlo.
 2. Debe llegar el aviso de 24 h con botones **Reprogramar / Cancelar**.
 3. **Cancelar:** la cita pasa a `cancelada`, el cliente recibe el aviso y el dueño también.
 4. **Reprogramar:** la cita actual se cancela, el cliente recibe las fechas y al elegir una nueva se crea otra cita.
+
+### Probar /consulta del cliente
+
+1. Publica **"Bot Telegram"**.
+2. Desde el chat del cliente envía `/consulta`, `/micita` o `/start`.
+3. Si tiene cita: verá fecha, hora, negocio y servicio, con **Reprogramar / Cancelar / Nueva cita**.
+4. Si no tiene cita: verá "No tienes una cita agendada" con **Agendar**.
 
 ## Agregar un cliente nuevo (tercero)
 

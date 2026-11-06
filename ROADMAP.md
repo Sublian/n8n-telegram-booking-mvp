@@ -31,6 +31,7 @@
 - Workflow **"Recordatorios de cita"** creado: cada 15 min envía 24 h y 2 h antes, con flags anti-duplicado y registro en `envios`.
 - Workflow **"Cierre del dia"** creado: 22:15, pide Realizada / No asistió; al marcar Realizada actualiza `ultimo_servicio` y `proximo_recordatorio` del cliente.
 - Comando `/agenda` creado para el dueño, con menú Hoy / Semana y listados.
+- Comando `/consulta`, `/micita` o `/start` para el cliente: ve su próxima cita y puede cancelar, reprogramar o agendar.
 - Watchdog local del túnel (`scripts/tunnel-watchdog.ps1`) para demos sin VPS.
 - Pendiente: **publicar** "Bot Telegram", "Agenda", "Recordatorios de cita" y "Cierre del dia".
 
@@ -204,6 +205,7 @@
 - [x] Cierre diario 22:15 con botones Realizada / No asistió (workflow "Cierre del dia"). Pendiente publicar.
 - [x] Al marcar Realizada, actualizar `ultimo_servicio` y `proximo_recordatorio`.
 - [x] Comando `/agenda` con menú Hoy / Semana y listado de citas para el dueño.
+- [x] Comando `/consulta`, `/micita` o `/start` para el cliente: muestra su próxima cita y permite cancelar, reprogramar o agendar.
 - [x] Watchdog local del túnel para la demo sin VPS (`scripts/tunnel-watchdog.ps1`).
 - [ ] Mostrar solo horarios libres (hoy se muestran todos y se valida al elegir).
 - [x] Reprogramar/cancelar desde el cliente (botones en el aviso de 24 h).
