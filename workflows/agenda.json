@@ -827,7 +827,7 @@
     {
       "parameters": {
         "chatId": "={{ $('Entrada Agenda').first().json.chat_id }}",
-        "text": "=Listo, tu cita quedó confirmada para el {{ $('Entrada Agenda').first().json.fecha }} a las {{ $('Entrada Agenda').first().json.hora }}. Te esperamos en {{ $env.NOMBRE_NEGOCIO }}.",
+        "text": "=Hola {{ ($('Entrada Agenda').first().json.nombre || '').split(' ')[0] }}, tu cita quedó confirmada para el {{ $('Entrada Agenda').first().json.fecha }} a las {{ $('Entrada Agenda').first().json.hora }}. Te esperamos en {{ $env.NOMBRE_NEGOCIO }}.",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -996,7 +996,7 @@
     {
       "parameters": {
         "chatId": "={{ $('Entrada Agenda').first().json.chat_id }}",
-        "text": "=Ese horario se ocupó. Elige otro.",
+        "text": "=Hola {{ ($('Entrada Agenda').first().json.nombre || '').split(' ')[0] }}, ese horario se ocupó. Elige otro.",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -1203,7 +1203,7 @@
     {
       "parameters": {
         "chatId": "={{ $('Buscar cita dueno').first().json.chat_id }}",
-        "text": "=El horario no está disponible. Elige otro.",
+        "text": "=Hola {{ ($('Buscar cita dueno').first().json.nombre || '').split(' ')[0] }}, el horario no está disponible. Elige otro.",
         "additionalFields": {
           "appendAttribution": false
         }
