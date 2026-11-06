@@ -280,96 +280,96 @@
         "chatId": "={{ $json.chat_id }}",
         "text": "=¿Qué día te gustaría? Elige una fecha de los próximos 7 días.",
         "additionalFields": {
-          "appendAttribution": false,
-          "replyMarkup": "inlineKeyboard",
-          "inlineKeyboard": {
-            "rows": [
-              {
-                "row": {
-                  "buttons": [
-                    {
-                      "text": "={{ $now.plus({days:1}).toFormat('dd/MM') }}",
-                      "additionalFields": {
-                        "callback_data": "={{ 'fecha:' + $now.plus({days:1}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
-                      }
+          "appendAttribution": false
+        },
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ $now.plus({days:1}).toFormat('dd/MM') }}",
+                    "additionalFields": {
+                      "callback_data": "={{ 'fecha:' + $now.plus({days:1}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
                     }
-                  ]
-                }
-              },
-              {
-                "row": {
-                  "buttons": [
-                    {
-                      "text": "={{ $now.plus({days:2}).toFormat('dd/MM') }}",
-                      "additionalFields": {
-                        "callback_data": "={{ 'fecha:' + $now.plus({days:2}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "row": {
-                  "buttons": [
-                    {
-                      "text": "={{ $now.plus({days:3}).toFormat('dd/MM') }}",
-                      "additionalFields": {
-                        "callback_data": "={{ 'fecha:' + $now.plus({days:3}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "row": {
-                  "buttons": [
-                    {
-                      "text": "={{ $now.plus({days:4}).toFormat('dd/MM') }}",
-                      "additionalFields": {
-                        "callback_data": "={{ 'fecha:' + $now.plus({days:4}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "row": {
-                  "buttons": [
-                    {
-                      "text": "={{ $now.plus({days:5}).toFormat('dd/MM') }}",
-                      "additionalFields": {
-                        "callback_data": "={{ 'fecha:' + $now.plus({days:5}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "row": {
-                  "buttons": [
-                    {
-                      "text": "={{ $now.plus({days:6}).toFormat('dd/MM') }}",
-                      "additionalFields": {
-                        "callback_data": "={{ 'fecha:' + $now.plus({days:6}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "row": {
-                  "buttons": [
-                    {
-                      "text": "={{ $now.plus({days:7}).toFormat('dd/MM') }}",
-                      "additionalFields": {
-                        "callback_data": "={{ 'fecha:' + $now.plus({days:7}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
-                      }
-                    }
-                  ]
-                }
+                  }
+                ]
               }
-            ]
-          }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ $now.plus({days:2}).toFormat('dd/MM') }}",
+                    "additionalFields": {
+                      "callback_data": "={{ 'fecha:' + $now.plus({days:2}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ $now.plus({days:3}).toFormat('dd/MM') }}",
+                    "additionalFields": {
+                      "callback_data": "={{ 'fecha:' + $now.plus({days:3}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ $now.plus({days:4}).toFormat('dd/MM') }}",
+                    "additionalFields": {
+                      "callback_data": "={{ 'fecha:' + $now.plus({days:4}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ $now.plus({days:5}).toFormat('dd/MM') }}",
+                    "additionalFields": {
+                      "callback_data": "={{ 'fecha:' + $now.plus({days:5}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ $now.plus({days:6}).toFormat('dd/MM') }}",
+                    "additionalFields": {
+                      "callback_data": "={{ 'fecha:' + $now.plus({days:6}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "={{ $now.plus({days:7}).toFormat('dd/MM') }}",
+                    "additionalFields": {
+                      "callback_data": "={{ 'fecha:' + $now.plus({days:7}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
         }
       },
       "type": "n8n-nodes-base.telegram",
@@ -408,132 +408,132 @@
         "chatId": "={{ $json.chat_id }}",
         "text": "=Elige un horario para el {{ $json.fecha }} (14:00 a 21:30).",
         "additionalFields": {
-          "appendAttribution": false,
-          "replyMarkup": "inlineKeyboard",
-          "inlineKeyboard": {
-            "rows": [
-              {
-                "row": {
-                  "buttons": [
-                    {
-                      "text": "14:00",
-                      "additionalFields": {
-                        "callback_data": "={{ 'hora:' + $json.fecha + ':14:00:' + $json.cliente_id }}"
-                      }
-                    },
-                    {
-                      "text": "14:30",
-                      "additionalFields": {
-                        "callback_data": "={{ 'hora:' + $json.fecha + ':14:30:' + $json.cliente_id }}"
-                      }
-                    },
-                    {
-                      "text": "15:00",
-                      "additionalFields": {
-                        "callback_data": "={{ 'hora:' + $json.fecha + ':15:00:' + $json.cliente_id }}"
-                      }
-                    },
-                    {
-                      "text": "15:30",
-                      "additionalFields": {
-                        "callback_data": "={{ 'hora:' + $json.fecha + ':15:30:' + $json.cliente_id }}"
-                      }
+          "appendAttribution": false
+        },
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "14:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':14:00:' + $json.cliente_id }}"
                     }
-                  ]
-                }
-              },
-              {
-                "row": {
-                  "buttons": [
-                    {
-                      "text": "16:00",
-                      "additionalFields": {
-                        "callback_data": "={{ 'hora:' + $json.fecha + ':16:00:' + $json.cliente_id }}"
-                      }
-                    },
-                    {
-                      "text": "16:30",
-                      "additionalFields": {
-                        "callback_data": "={{ 'hora:' + $json.fecha + ':16:30:' + $json.cliente_id }}"
-                      }
-                    },
-                    {
-                      "text": "17:00",
-                      "additionalFields": {
-                        "callback_data": "={{ 'hora:' + $json.fecha + ':17:00:' + $json.cliente_id }}"
-                      }
-                    },
-                    {
-                      "text": "17:30",
-                      "additionalFields": {
-                        "callback_data": "={{ 'hora:' + $json.fecha + ':17:30:' + $json.cliente_id }}"
-                      }
+                  },
+                  {
+                    "text": "14:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':14:30:' + $json.cliente_id }}"
                     }
-                  ]
-                }
-              },
-              {
-                "row": {
-                  "buttons": [
-                    {
-                      "text": "18:00",
-                      "additionalFields": {
-                        "callback_data": "={{ 'hora:' + $json.fecha + ':18:00:' + $json.cliente_id }}"
-                      }
-                    },
-                    {
-                      "text": "18:30",
-                      "additionalFields": {
-                        "callback_data": "={{ 'hora:' + $json.fecha + ':18:30:' + $json.cliente_id }}"
-                      }
-                    },
-                    {
-                      "text": "19:00",
-                      "additionalFields": {
-                        "callback_data": "={{ 'hora:' + $json.fecha + ':19:00:' + $json.cliente_id }}"
-                      }
-                    },
-                    {
-                      "text": "19:30",
-                      "additionalFields": {
-                        "callback_data": "={{ 'hora:' + $json.fecha + ':19:30:' + $json.cliente_id }}"
-                      }
+                  },
+                  {
+                    "text": "15:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':15:00:' + $json.cliente_id }}"
                     }
-                  ]
-                }
-              },
-              {
-                "row": {
-                  "buttons": [
-                    {
-                      "text": "20:00",
-                      "additionalFields": {
-                        "callback_data": "={{ 'hora:' + $json.fecha + ':20:00:' + $json.cliente_id }}"
-                      }
-                    },
-                    {
-                      "text": "20:30",
-                      "additionalFields": {
-                        "callback_data": "={{ 'hora:' + $json.fecha + ':20:30:' + $json.cliente_id }}"
-                      }
-                    },
-                    {
-                      "text": "21:00",
-                      "additionalFields": {
-                        "callback_data": "={{ 'hora:' + $json.fecha + ':21:00:' + $json.cliente_id }}"
-                      }
-                    },
-                    {
-                      "text": "21:30",
-                      "additionalFields": {
-                        "callback_data": "={{ 'hora:' + $json.fecha + ':21:30:' + $json.cliente_id }}"
-                      }
+                  },
+                  {
+                    "text": "15:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':15:30:' + $json.cliente_id }}"
                     }
-                  ]
-                }
+                  }
+                ]
               }
-            ]
-          }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "16:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':16:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "16:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':16:30:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "17:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':17:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "17:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':17:30:' + $json.cliente_id }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "18:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':18:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "18:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':18:30:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "19:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':19:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "19:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':19:30:' + $json.cliente_id }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "20:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':20:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "20:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':20:30:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "21:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':21:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "21:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':21:30:' + $json.cliente_id }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
         }
       },
       "type": "n8n-nodes-base.telegram",
@@ -786,24 +786,24 @@
         "chatId": "={{ $env.DUENO_CHAT_ID }}",
         "text": "=Nueva cita: {{ $json.nombre }} el {{ $json.fecha }} a las {{ $json.hora_inicio }}. Servicio: {{ $json.servicio }}.",
         "additionalFields": {
-          "appendAttribution": false,
-          "replyMarkup": "inlineKeyboard",
-          "inlineKeyboard": {
-            "rows": [
-              {
-                "row": {
-                  "buttons": [
-                    {
-                      "text": "Rechazar",
-                      "additionalFields": {
-                        "callback_data": "={{ 'dueno_rechazar:' + $json.id }}"
-                      }
+          "appendAttribution": false
+        },
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Rechazar",
+                    "additionalFields": {
+                      "callback_data": "={{ 'dueno_rechazar:' + $json.id }}"
                     }
-                  ]
-                }
+                  }
+                ]
               }
-            ]
-          }
+            }
+          ]
         }
       },
       "type": "n8n-nodes-base.telegram",
