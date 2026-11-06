@@ -114,6 +114,20 @@
           "name": "Telegram account"
         }
       }
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        480,
+        0
+      ],
+      "id": "453bcd36-a1a2-4aa6-a490-31895261d3dd",
+      "name": "Unir datos"
     }
   ],
   "connections": {
@@ -137,7 +151,7 @@
       "main": [
         [
           {
-            "node": "Armar resumen",
+            "node": "Unir datos",
             "type": "main",
             "index": 0
           }
@@ -148,9 +162,9 @@
       "main": [
         [
           {
-            "node": "Armar resumen",
+            "node": "Unir datos",
             "type": "main",
-            "index": 0
+            "index": 1
           }
         ]
       ]
@@ -160,6 +174,17 @@
         [
           {
             "node": "Enviar resumen diario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unir datos": {
+      "main": [
+        [
+          {
+            "node": "Armar resumen",
             "type": "main",
             "index": 0
           }
