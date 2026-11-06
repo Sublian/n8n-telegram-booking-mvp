@@ -212,7 +212,16 @@ Cada vez que se reinicia un túnel rápido, **la URL cambia**. Repetir:
 1. `cloudflared tunnel --url http://localhost:5678`
 2. Actualizar `N8N_PUBLIC_URL` en `.env` con la URL nueva.
 3. `docker compose up -d`
-4. Volver a publicar el workflow del Telegram Trigger.
+4. Volver a publicar el workflow del Telegram Trigger (**Unpublish → Publish**, o desactivar y activar).
+5. Verificar que Telegram apunte a la URL nueva:
+
+```text
+https://api.telegram.org/bot<TU_TOKEN>/getWebhookInfo
+```
+
+Debe mostrar la URL con el túnel actual y `pending_update_count: 0`. Si sigue con la URL vieja, vuelve a publicar el workflow para forzar el `setWebhook`.
+
+> El quick tunnel **no tiene garantía de uptime**: puede caerse sin que lo reinicies. Si `getWebhookInfo` muestra `Wrong response from the webhook: 530` o `pending_update_count > 0`, el túnel está caído. Reinícialo, actualiza `.env`, recrea n8n y republica.
 
 ### Túnel estable (cuando ya no sea una prueba)
 
@@ -293,6 +302,7 @@ Si la persona ya existía, el upsert actualiza su nombre y mantiene su historial
 - **El trigger dispara una sola vez**: en modo prueba escucha una sola petición. Publica el workflow para producción.
 - **Las fechas se ven con hora (`T05:00:00.000Z`)**: es medianoche de Lima en UTC; la fecha es correcta.
 - **Cambió la URL del túnel**: actualiza `.env`, `docker compose up -d` y vuelve a publicar el trigger.
+- **Telegram no recibe nada**: revisa `getWebhookInfo`. Si la URL no es la del túnel actual o hay `pending_update_count`, republica el workflow y verifica `/healthz`.
 - **El puerto 5678 no responde**: `docker compose ps` y `docker logs n8n`.
 
 ## Seguridad y backups

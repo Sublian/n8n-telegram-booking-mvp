@@ -105,7 +105,9 @@
 ## Fase 2 — Conversación entrante (CTA real)
 
 - [x] Auto-registro de clientes con el primer mensaje o `/start` (Telegram Trigger → upsert en `clientes` → bienvenida).
-- [ ] Publicar el trigger y convivir con la regla de un solo webhook por bot.
+- [x] Publicar el trigger y convivir con la regla de un solo webhook por bot.
+- [x] Re-registrar el webhook cuando cambia la URL del túnel (verificado con `getWebhookInfo`).
+- [ ] Túnel con dominio estable (named tunnel) para evitar re-registros manuales.
 - [ ] Implementar respuesta al "SI" con **Send and Wait for Response** e inline buttons (Sí / No / Más tarde) o Telegram Trigger + Callback Query.
 - [ ] Tabla `conversaciones` (`chat_id`, `estado`, `contexto`, `updated_at`).
 - [ ] Máquina de estados: `esperando_respuesta → eligiendo_horario → confirmado / cancelado`.
