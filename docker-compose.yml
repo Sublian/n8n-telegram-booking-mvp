@@ -18,6 +18,13 @@ services:
       - NOMBRE_NEGOCIO=${NOMBRE_NEGOCIO}
       # Permite leer $env en los nodos (entorno local)
       - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      # Agenda
+      - HORA_APERTURA=${HORA_APERTURA}
+      - HORA_CIERRE=${HORA_CIERRE}
+      - DURACION_SERVICIO=${DURACION_SERVICIO}
+      - DIAS_RESERVA=${DIAS_RESERVA}
+      - ANTICIPACION_MIN=${ANTICIPACION_MIN}
+      - NOMBRE_SERVICIO=${NOMBRE_SERVICIO}
     volumes:
       - n8n_data:/home/node/.n8n
 

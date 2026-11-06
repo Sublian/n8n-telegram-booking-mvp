@@ -1,0 +1,1469 @@
+{
+  "name": "Agenda",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9ff64509-1bd8-4ca7-b86a-4901ca211f12",
+      "name": "Entrada Agenda"
+    },
+    {
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "5d3ed7c4-b80c-429f-b30b-b158c4f52518",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "^si$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "si"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "f09f4b53-c624-422a-91b1-ca0e02e90122",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "^fecha$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "fecha"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "5548284f-87ae-4bb1-a360-e7d4463a7dab",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "^hora$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "hora"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "24b59559-a775-4c43-9f6a-78a855f47f0e",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "^dueno_rechazar$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "dueno_rechazar"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        0
+      ],
+      "id": "add70e64-b2c6-4122-b389-fb3afffed269",
+      "name": "Tipo de solicitud"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "6nwqUQjjmN40HClR",
+          "cachedResultName": "conversaciones",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/6nwqUQjjmN40HClR"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ $('Entrada Agenda').first().json.chat_id }}",
+            "nombre": "={{ $('Entrada Agenda').first().json.nombre }}",
+            "accion": "si",
+            "created_at": "={{ $now.toISO() }}",
+            "cliente_id": "={{ $('Entrada Agenda').first().json.cliente_id }}",
+            "estado": "pendiente",
+            "mensaje_id": "={{ $('Entrada Agenda').first().json.mensaje_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "accion",
+              "displayName": "accion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "mensaje_id",
+              "displayName": "mensaje_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        -320
+      ],
+      "id": "a859e0d1-2752-4a6b-bf6d-0123cc0d7e24",
+      "name": "Registrar intencion"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "editMessageText",
+        "messageType": "message",
+        "chatId": "={{ $('Entrada Agenda').first().json.chat_id }}",
+        "messageId": "={{ $('Entrada Agenda').first().json.mensaje_id }}",
+        "text": "={{ $('Entrada Agenda').first().json.texto_original || 'Recordatorio respondido' }}",
+        "replyMarkup": "none",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        -320
+      ],
+      "id": "493fb4f1-7219-4c01-8202-82e19e940a32",
+      "name": "Editar recordatorio",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const t = $('Entrada Agenda').first().json;\nreturn [{ json: { chat_id: t.chat_id, cliente_id: t.cliente_id } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        -320
+      ],
+      "id": "8c45746c-e6af-4bc4-8bce-e8ff14a88879",
+      "name": "Destino fechas"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "=¿Qué día te gustaría? Elige una fecha de los próximos 7 días.",
+        "additionalFields": {
+          "appendAttribution": false,
+          "replyMarkup": "inlineKeyboard",
+          "inlineKeyboard": {
+            "rows": [
+              {
+                "row": {
+                  "buttons": [
+                    {
+                      "text": "={{ $now.plus({days:1}).toFormat('dd/MM') }}",
+                      "additionalFields": {
+                        "callback_data": "={{ 'fecha:' + $now.plus({days:1}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "row": {
+                  "buttons": [
+                    {
+                      "text": "={{ $now.plus({days:2}).toFormat('dd/MM') }}",
+                      "additionalFields": {
+                        "callback_data": "={{ 'fecha:' + $now.plus({days:2}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "row": {
+                  "buttons": [
+                    {
+                      "text": "={{ $now.plus({days:3}).toFormat('dd/MM') }}",
+                      "additionalFields": {
+                        "callback_data": "={{ 'fecha:' + $now.plus({days:3}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "row": {
+                  "buttons": [
+                    {
+                      "text": "={{ $now.plus({days:4}).toFormat('dd/MM') }}",
+                      "additionalFields": {
+                        "callback_data": "={{ 'fecha:' + $now.plus({days:4}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "row": {
+                  "buttons": [
+                    {
+                      "text": "={{ $now.plus({days:5}).toFormat('dd/MM') }}",
+                      "additionalFields": {
+                        "callback_data": "={{ 'fecha:' + $now.plus({days:5}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "row": {
+                  "buttons": [
+                    {
+                      "text": "={{ $now.plus({days:6}).toFormat('dd/MM') }}",
+                      "additionalFields": {
+                        "callback_data": "={{ 'fecha:' + $now.plus({days:6}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "row": {
+                  "buttons": [
+                    {
+                      "text": "={{ $now.plus({days:7}).toFormat('dd/MM') }}",
+                      "additionalFields": {
+                        "callback_data": "={{ 'fecha:' + $now.plus({days:7}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        -320
+      ],
+      "id": "22515f70-0d77-4421-950d-a096cac8c5be",
+      "name": "Enviar fechas",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const t = $('Entrada Agenda').first().json;\nreturn [{ json: { chat_id: t.chat_id, cliente_id: t.cliente_id, fecha: t.fecha } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        -80
+      ],
+      "id": "7244eeb3-e652-45e2-9774-de3c423385a3",
+      "name": "Destino horarios"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "=Elige un horario para el {{ $json.fecha }} (14:00 a 21:30).",
+        "additionalFields": {
+          "appendAttribution": false,
+          "replyMarkup": "inlineKeyboard",
+          "inlineKeyboard": {
+            "rows": [
+              {
+                "row": {
+                  "buttons": [
+                    {
+                      "text": "14:00",
+                      "additionalFields": {
+                        "callback_data": "={{ 'hora:' + $json.fecha + ':14:00:' + $json.cliente_id }}"
+                      }
+                    },
+                    {
+                      "text": "14:30",
+                      "additionalFields": {
+                        "callback_data": "={{ 'hora:' + $json.fecha + ':14:30:' + $json.cliente_id }}"
+                      }
+                    },
+                    {
+                      "text": "15:00",
+                      "additionalFields": {
+                        "callback_data": "={{ 'hora:' + $json.fecha + ':15:00:' + $json.cliente_id }}"
+                      }
+                    },
+                    {
+                      "text": "15:30",
+                      "additionalFields": {
+                        "callback_data": "={{ 'hora:' + $json.fecha + ':15:30:' + $json.cliente_id }}"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "row": {
+                  "buttons": [
+                    {
+                      "text": "16:00",
+                      "additionalFields": {
+                        "callback_data": "={{ 'hora:' + $json.fecha + ':16:00:' + $json.cliente_id }}"
+                      }
+                    },
+                    {
+                      "text": "16:30",
+                      "additionalFields": {
+                        "callback_data": "={{ 'hora:' + $json.fecha + ':16:30:' + $json.cliente_id }}"
+                      }
+                    },
+                    {
+                      "text": "17:00",
+                      "additionalFields": {
+                        "callback_data": "={{ 'hora:' + $json.fecha + ':17:00:' + $json.cliente_id }}"
+                      }
+                    },
+                    {
+                      "text": "17:30",
+                      "additionalFields": {
+                        "callback_data": "={{ 'hora:' + $json.fecha + ':17:30:' + $json.cliente_id }}"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "row": {
+                  "buttons": [
+                    {
+                      "text": "18:00",
+                      "additionalFields": {
+                        "callback_data": "={{ 'hora:' + $json.fecha + ':18:00:' + $json.cliente_id }}"
+                      }
+                    },
+                    {
+                      "text": "18:30",
+                      "additionalFields": {
+                        "callback_data": "={{ 'hora:' + $json.fecha + ':18:30:' + $json.cliente_id }}"
+                      }
+                    },
+                    {
+                      "text": "19:00",
+                      "additionalFields": {
+                        "callback_data": "={{ 'hora:' + $json.fecha + ':19:00:' + $json.cliente_id }}"
+                      }
+                    },
+                    {
+                      "text": "19:30",
+                      "additionalFields": {
+                        "callback_data": "={{ 'hora:' + $json.fecha + ':19:30:' + $json.cliente_id }}"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "row": {
+                  "buttons": [
+                    {
+                      "text": "20:00",
+                      "additionalFields": {
+                        "callback_data": "={{ 'hora:' + $json.fecha + ':20:00:' + $json.cliente_id }}"
+                      }
+                    },
+                    {
+                      "text": "20:30",
+                      "additionalFields": {
+                        "callback_data": "={{ 'hora:' + $json.fecha + ':20:30:' + $json.cliente_id }}"
+                      }
+                    },
+                    {
+                      "text": "21:00",
+                      "additionalFields": {
+                        "callback_data": "={{ 'hora:' + $json.fecha + ':21:00:' + $json.cliente_id }}"
+                      }
+                    },
+                    {
+                      "text": "21:30",
+                      "additionalFields": {
+                        "callback_data": "={{ 'hora:' + $json.fecha + ':21:30:' + $json.cliente_id }}"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        -80
+      ],
+      "id": "5bb5531a-7a37-4ce5-b2bd-979057af5ba5",
+      "name": "Enviar horarios",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "returnAll": false,
+        "limit": 1,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "fecha",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada Agenda').first().json.fecha }}"
+            },
+            {
+              "keyName": "hora_inicio",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada Agenda').first().json.hora }}"
+            },
+            {
+              "keyName": "estado",
+              "condition": "eq",
+              "keyValue": "confirmada"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        160
+      ],
+      "id": "cd032d5f-bf72-4a5c-8609-ea357708aac7",
+      "name": "Buscar cita exacta",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "329ccec2-f84c-4bc5-ad93-9f6cb7169302",
+              "leftValue": "={{ !$json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        160
+      ],
+      "id": "fcb6ebdf-be7a-4709-8e4f-f855aee5131a",
+      "name": "¿Libre?"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "cliente_id": "={{ $('Entrada Agenda').first().json.cliente_id }}",
+            "chat_id": "={{ $('Entrada Agenda').first().json.chat_id }}",
+            "nombre": "={{ $('Entrada Agenda').first().json.nombre }}",
+            "fecha": "={{ $('Entrada Agenda').first().json.fecha }}",
+            "hora_inicio": "={{ $('Entrada Agenda').first().json.hora }}",
+            "hora_fin": "={{ $('Entrada Agenda').first().json.hora_fin }}",
+            "duracion_min": "={{ Number($env.DURACION_SERVICIO || 30) }}",
+            "servicio": "={{ $env.NOMBRE_SERVICIO || 'Corte' }}",
+            "estado": "confirmada",
+            "origen": "telegram",
+            "created_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "hora_inicio",
+              "displayName": "hora_inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "hora_fin",
+              "displayName": "hora_fin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "duracion_min",
+              "displayName": "duracion_min",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "servicio",
+              "displayName": "servicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "origen",
+              "displayName": "origen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        80
+      ],
+      "id": "ab13f9c3-4a74-43e4-8f82-32944786b859",
+      "name": "Crear cita"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.DUENO_CHAT_ID }}",
+        "text": "=Nueva cita: {{ $json.nombre }} el {{ $json.fecha }} a las {{ $json.hora_inicio }}. Servicio: {{ $json.servicio }}.",
+        "additionalFields": {
+          "appendAttribution": false,
+          "replyMarkup": "inlineKeyboard",
+          "inlineKeyboard": {
+            "rows": [
+              {
+                "row": {
+                  "buttons": [
+                    {
+                      "text": "Rechazar",
+                      "additionalFields": {
+                        "callback_data": "={{ 'dueno_rechazar:' + $json.id }}"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        80
+      ],
+      "id": "b753ded8-520c-467f-8978-76d210a05430",
+      "name": "Notificar dueno cita",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Entrada Agenda').first().json.chat_id }}",
+        "text": "=Listo, tu cita quedó confirmada para el {{ $('Entrada Agenda').first().json.fecha }} a las {{ $('Entrada Agenda').first().json.hora }}. Te esperamos en {{ $env.NOMBRE_NEGOCIO }}.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        80
+      ],
+      "id": "f0efe7eb-5738-491c-b516-24f50cdf5139",
+      "name": "Confirmar cliente",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "6nwqUQjjmN40HClR",
+          "cachedResultName": "conversaciones",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/6nwqUQjjmN40HClR"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ $('Entrada Agenda').first().json.chat_id }}"
+            },
+            {
+              "keyName": "cliente_id",
+              "keyValue": "={{ $('Entrada Agenda').first().json.cliente_id }}"
+            },
+            {
+              "keyName": "estado",
+              "keyValue": "pendiente"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "estado": "agendada"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "accion",
+              "displayName": "accion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "mensaje_id",
+              "displayName": "mensaje_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1680,
+        80
+      ],
+      "id": "f0791146-283b-451b-94d3-ea80ed438912",
+      "name": "Actualizar conversacion"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "editMessageText",
+        "messageType": "message",
+        "chatId": "={{ $('Entrada Agenda').first().json.chat_id }}",
+        "messageId": "={{ $('Entrada Agenda').first().json.mensaje_id }}",
+        "text": "={{ $('Entrada Agenda').first().json.texto_original || 'Horario seleccionado' }}",
+        "replyMarkup": "none",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        80
+      ],
+      "id": "1ca829db-4751-4ad2-8df2-de4794a92abd",
+      "name": "Editar horarios",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Entrada Agenda').first().json.chat_id }}",
+        "text": "=Ese horario se ocupó. Elige otro.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        260
+      ],
+      "id": "2129164e-848c-43e8-bc12-857143525eb8",
+      "name": "Responder ocupado",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "returnAll": false,
+        "limit": 1,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada Agenda').first().json.cita_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        440
+      ],
+      "id": "2980c5d5-5de6-4039-979d-ddc37ea2317a",
+      "name": "Buscar cita dueno",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "keyValue": "={{ $('Entrada Agenda').first().json.cita_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "estado": "cancelada"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "hora_inicio",
+              "displayName": "hora_inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "hora_fin",
+              "displayName": "hora_fin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "duracion_min",
+              "displayName": "duracion_min",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "servicio",
+              "displayName": "servicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "origen",
+              "displayName": "origen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        440
+      ],
+      "id": "a8f39cdb-16ef-48a5-a96b-e12a06e63af7",
+      "name": "Cancelar cita"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Buscar cita dueno').first().json.chat_id }}",
+        "text": "=El horario no está disponible. Elige otro.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        440
+      ],
+      "id": "231ee50b-3642-4b26-9043-babaa12b1042",
+      "name": "Avisar cliente rechazo",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Buscar cita dueno').first().json;\nreturn [{ json: { chat_id: c.chat_id, cliente_id: c.cliente_id } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        440
+      ],
+      "id": "7c00d05d-b0e2-45e1-a374-3f4fba8293f8",
+      "name": "Destino fechas rechazo"
+    }
+  ],
+  "connections": {
+    "Entrada Agenda": {
+      "main": [
+        [
+          {
+            "node": "Tipo de solicitud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tipo de solicitud": {
+      "main": [
+        [
+          {
+            "node": "Registrar intencion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Destino horarios",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar cita exacta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar cita dueno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar intencion": {
+      "main": [
+        [
+          {
+            "node": "Editar recordatorio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Editar recordatorio": {
+      "main": [
+        [
+          {
+            "node": "Destino fechas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Destino fechas": {
+      "main": [
+        [
+          {
+            "node": "Enviar fechas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Destino horarios": {
+      "main": [
+        [
+          {
+            "node": "Enviar horarios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar cita exacta": {
+      "main": [
+        [
+          {
+            "node": "¿Libre?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Libre?": {
+      "main": [
+        [
+          {
+            "node": "Crear cita",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder ocupado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear cita": {
+      "main": [
+        [
+          {
+            "node": "Notificar dueno cita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar dueno cita": {
+      "main": [
+        [
+          {
+            "node": "Confirmar cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmar cliente": {
+      "main": [
+        [
+          {
+            "node": "Actualizar conversacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar conversacion": {
+      "main": [
+        [
+          {
+            "node": "Editar horarios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder ocupado": {
+      "main": [
+        [
+          {
+            "node": "Destino horarios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar cita dueno": {
+      "main": [
+        [
+          {
+            "node": "Cancelar cita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancelar cita": {
+      "main": [
+        [
+          {
+            "node": "Avisar cliente rechazo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar cliente rechazo": {
+      "main": [
+        [
+          {
+            "node": "Destino fechas rechazo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Destino fechas rechazo": {
+      "main": [
+        [
+          {
+            "node": "Enviar fechas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "America/Lima",
+    "errorWorkflow": "ZAxBz6A9XuJaLwEO"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

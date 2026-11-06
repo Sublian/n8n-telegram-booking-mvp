@@ -30,7 +30,8 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 - Fase 1 completada: envío, filtro por fecha, actualización y resumen.
 - Fase 1.5 cerrada: trazabilidad, opt-out, validaciones, reintentos, log de errores, alerta al dueño, resumen, Error Workflow y configuración por variables de entorno.
 - Fase 2 cerrada: auto-registro, CTA con botones, intención persistida, respuesta al cliente, respuestas tardías y seguimiento de no respuesta.
-- Pendiente: idempotencia fuerte, limpieza de datos de prueba y agenda (fase 3).
+- Fase 3 iniciada: reserva por botones (Sí → fecha → hora), tabla `citas`, confirmación automática y rechazo del dueño. Pendiente: cierre diario y realizada/no asistió.
+- Pendiente: idempotencia fuerte y limpieza de datos de prueba.
 
 ## Arquitectura
 
@@ -83,6 +84,12 @@ Seguimiento
     → Code: recordatorios con más de 48 h sin respuesta
     → conversaciones (accion = sin_respuesta, estado = seguimiento)
     → Telegram al dueño
+
+Agenda (invocada por Bot Telegram)
+  Sí → fechas (próximos 7 días) → horarios (14:00–21:30)
+    → valida disponibilidad → crea cita confirmada
+    → avisa al dueño (Rechazar) → confirma al cliente
+    → si el dueño rechaza: cancela y el cliente elige otro horario
 ```
 
 ## Modelo de datos
@@ -114,7 +121,11 @@ Pares `clave` / `valor`. Reservada para configuración futura. Hoy el dueño y e
 
 ### `conversaciones`
 
-`chat_id`, `cliente_id`, `nombre`, `accion` (`si`, `luego`, `no`, `sin_respuesta`), `estado` (`pendiente` para "Sí", `informativo` para el resto, `seguimiento` para recordatorios sin respuesta), `mensaje_id`, `created_at`. Registra la respuesta del cliente y permite dar seguimiento a las solicitudes y a los recordatorios sin contestar.
+`chat_id`, `cliente_id`, `nombre`, `accion` (`si`, `luego`, `no`, `sin_respuesta`), `estado` (`pendiente` para "Sí", `informativo` para el resto, `seguimiento` para recordatorios sin respuesta, `agendada` al completar la reserva), `mensaje_id`, `created_at`. Registra la respuesta del cliente y permite dar seguimiento a las solicitudes y a los recordatorios sin contestar.
+
+### `citas`
+
+`cliente_id`, `chat_id`, `nombre`, `fecha` (`yyyy-MM-dd`), `hora_inicio` (`HH:mm`), `hora_fin`, `duracion_min`, `servicio`, `estado` (`confirmada`, `cancelada`, `realizada`, `no_asistio`), `origen`, `created_at`. El flujo de agenda crea citas de 30 min entre las 14:00 y las 21:30.
 
 > Las columnas de fecha son de tipo `date`. n8n guarda un timestamp (medianoche de Lima expresada en UTC, por eso se ve `...T05:00:00.000Z`). El flujo las normaliza a `yyyy-MM-dd` para comparar.
 
@@ -141,6 +152,13 @@ N8N_PROXY_HOPS=1
 
 DUENO_CHAT_ID=000000000
 NOMBRE_NEGOCIO=Barbería Sublian
+
+HORA_APERTURA=14:00
+HORA_CIERRE=22:00
+DURACION_SERVICIO=30
+DIAS_RESERVA=7
+ANTICIPACION_MIN=60
+NOMBRE_SERVICIO=Corte
 ```
 
 Si no usas túnel, deja `N8N_PUBLIC_URL` vacía para que n8n use `http://localhost:5678/`.
@@ -342,6 +360,13 @@ Resultado esperado: 2 mensajes, 2 filas `ok` en `envios`, 1 fila `error` y un re
 - **Resumen diario:** abre el workflow y pulsa **Execute workflow**. Debe leer `envios` y `conversaciones` y enviar el resumen. Después pulsa **Publish** para que corra todos los días a las 09:10.
 - **Seguimiento:** abre el workflow y pulsa **Execute workflow**. Solo marca recordatorios con más de 48 h sin respuesta. Para probarlo, ajusta temporalmente el `enviado_at` de una fila en `envios` a más de 48 h atrás; luego revisa `conversaciones` (`accion = sin_respuesta`) y el aviso al dueño. Después pulsa **Publish** para que corra a las 10:00.
 
+### Probar la agenda
+
+1. Ejecuta **"Segunda"** con un cliente vencido y pulsa **"Sí, agendar"** en Telegram.
+2. Elige una de las fechas y luego una franja de 30 min.
+3. Debe crearse la cita en `citas`, el mensaje del recordatorio pierde los botones y el dueño recibe el aviso con **Rechazar**.
+4. Pulsa **Rechazar** desde el chat del dueño: la cita pasa a `cancelada` y el cliente recibe nuevas fechas para elegir otro horario.
+
 ## Agregar un cliente nuevo (tercero)
 
 Telegram no permite que un bot escriba primero: la persona debe iniciar la conversación.
@@ -363,7 +388,7 @@ El recordatorio incluye tres botones inline. El `callback_data` lleva la acción
 
 | Acción | Efecto |
 |---|---|
-| Sí, agendar | Avisa al dueño para que contacte, reprograma +30 días y guarda `estado = pendiente`. |
+| Sí, agendar | Inicia la reserva: muestra los próximos 7 días, luego las franjas de 30 min, crea la cita confirmada y avisa al dueño. |
 | Más tarde | Reprograma `proximo_recordatorio` +7 días. |
 | No por ahora | Reprograma +30 días. **No se da de baja ni se elimina al cliente.** |
 
@@ -420,7 +445,8 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
 │   ├── bot-telegram.json      # alta de clientes + respuestas a botones
 │   ├── alertas-error.json     # Error Workflow
 │   ├── resumen-diario.json    # resumen operativo diario
-│   └── seguimiento.json       # recordatorios sin respuesta
+│   ├── seguimiento.json       # recordatorios sin respuesta
+│   └── agenda.json            # reserva de citas
 └── scripts/
     ├── reconnect-tunnel.ps1      # reconecta el túnel y re-registra el webhook
     └── set-telegram-webhook.js   # setWebhook dinámico (se ejecuta en el contenedor)
@@ -428,4 +454,4 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
 
 ## Roadmap
 
-Ver [`ROADMAP.md`](./ROADMAP.md). Fase 2 cerrada; siguiente: idempotencia fuerte o agenda (fase 3).
+Ver [`ROADMAP.md`](./ROADMAP.md). Fase 3 en curso: reserva de citas implementada; siguiente: cierre diario con realizada/no asistió.

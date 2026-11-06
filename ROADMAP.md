@@ -27,7 +27,8 @@
 - Creados los workflows **"Alertas de error"** (Error Trigger → Telegram), **"Resumen diario"** (09:10, envios + conversaciones → Telegram) y **"Seguimiento"** (10:00, recordatorios sin respuesta >48 h).
 - Dueño y nombre del negocio salen de `DUENO_CHAT_ID` y `NOMBRE_NEGOCIO` en `.env`, referenciados con `$env`.
 - Las respuestas después de 48 h se marcan como `(respuesta tardía)` en la notificación al dueño.
-- Pendiente: **publicar** la nueva versión de "Bot Telegram" (con respuestas tardías) y publicar **"Seguimiento"**. "Resumen diario" ya está publicado.
+- Fase 3 iniciada: tabla `citas`, workflow **"Agenda"** (Sí → fechas → horarios → cita confirmada) y notificación al dueño con botón Rechazar.
+- Pendiente: **publicar** la versión nueva de "Bot Telegram" (routing a Agenda) y **"Seguimiento"**; implementar cierre diario y realizada/no asistió.
 
 ## Lecciones operativas
 
@@ -81,6 +82,7 @@
 - `envios`: `3n86UxSky56uR8Ai`
 - `config`: `UBnYDjVVQij7aoQV`
 - `conversaciones`: `6nwqUQjjmN40HClR` (`chat_id`, `nombre`, `accion`, `created_at`, `cliente_id`, `estado`, `mensaje_id`)
+- `citas`: `zesWyJdC5ADqb28X` (`cliente_id`, `chat_id`, `nombre`, `fecha`, `hora_inicio`, `hora_fin`, `duracion_min`, `servicio`, `estado`, `origen`, `created_at`)
 
 ### 1.5.2 Workflow
 
@@ -176,17 +178,35 @@
 
 ## Fase 3 — Agenda real
 
-- [ ] Máquina de estados completa: `esperando_respuesta → eligiendo_horario → confirmado / cancelado`.
-- [ ] Al confirmar: registrar cita y notificar al dueño/barbero.
-- [ ] Tabla `citas` (`cliente_id`, `fecha_hora`, `servicio`, `profesional`, `estado`).
-- [ ] Consultar disponibilidad antes de confirmar; evitar doble reserva.
-- [ ] Integrar Google Calendar o Cal.com (opcional).
-- [ ] Recordatorio 24 h antes y 2 h antes.
-- [ ] Flujos de reprogramar y cancelar.
-- [ ] Estado `no_asistio` para medir ausencias.
-- [ ] Tabla `servicios` (duración, precio, frecuencia sugerida).
+### Decisiones cerradas
 
-**Criterio de aceptación:** una respuesta del cliente genera una cita sin choques de horario y con recordatorios previos.
+- [x] Confirmación automática de horarios libres; el dueño puede rechazar.
+- [x] Un barbero, una cita por franja de 30 min.
+- [x] Horario 14:00–22:00, franjas de 30 min.
+- [x] Próximos 7 días, 1 h de anticipación.
+- [x] Un solo servicio base de 30 min (`Corte`).
+- [x] El dueño gestiona por botones de Telegram.
+- [x] Cierre diario 22:15 con Realizada / No asistió.
+- [x] El próximo recordatorio se programa al marcar Realizada.
+- [x] Si el dueño rechaza, el cliente elige otro horario.
+
+### Implementación
+
+- [x] Tabla `citas` (`cliente_id`, `chat_id`, `nombre`, `fecha`, `hora_inicio`, `hora_fin`, `duracion_min`, `servicio`, `estado`, `origen`, `created_at`).
+- [x] Flujo cliente: Sí → fechas → horarios → cita confirmada.
+- [x] Registro de intención y actualización a `agendada`.
+- [x] Notificación al dueño con botón Rechazar.
+- [x] Rechazo: cita cancelada y el cliente recibe nuevas fechas.
+- [ ] Cierre diario 22:15 con botones Realizada / No asistió.
+- [ ] Al marcar Realizada, actualizar `ultimo_servicio` y `proximo_recordatorio`.
+- [ ] Mostrar solo horarios libres (hoy se muestran todos y se valida al elegir).
+- [ ] Reprogramar/cancelar desde el cliente.
+- [ ] Recordatorios 24 h y 2 h antes.
+- [ ] Estado `no_asistio` y métricas.
+- [ ] Tabla `servicios` con duración/precio/frecuencia.
+- [ ] Integración Google Calendar o Cal.com (opcional).
+
+**Criterio de aceptación:** el cliente reserva un horario libre y el dueño puede confirmar la realización desde Telegram.
 
 ---
 
