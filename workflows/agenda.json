@@ -258,6 +258,54 @@
               },
               "renameOutput": true,
               "outputKey": "cita_reprogramar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "e22b4a60-fb02-4ca4-87c3-da75624f80a4",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "^agenda_pendientes$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "agenda_pendientes"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "061c084e-b07b-4150-8c50-4fecf9caed31",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "^agenda_metricas$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "agenda_metricas"
             }
           ]
         },
@@ -2740,6 +2788,157 @@
       ],
       "id": "421e7034-d287-4ad5-8571-47476061164c",
       "name": "¿Tiene cita activa inicio?"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "fecha",
+              "condition": "eq",
+              "keyValue": "={{ $now.toFormat('yyyy-MM-dd') }}"
+            },
+            {
+              "keyName": "estado",
+              "condition": "eq",
+              "keyValue": "confirmada"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        1720
+      ],
+      "id": "b87aba59-afe6-4a1b-b4e4-fc4dc6bf668f",
+      "name": "Get citas pendientes",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const citas = $('Get citas pendientes').all().map(i => i.json).filter(c => c.estado === 'confirmada');\nreturn citas.map(c => ({ json: { cita_id: String(c.id), texto: `¿Llegó ${c.nombre} a su cita de las ${c.hora_inicio}?` } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        1720
+      ],
+      "id": "3c133372-9583-41c2-a980-ecc8f688da36",
+      "name": "Armar pendientes"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.DUENO_CHAT_ID }}",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        },
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Realizada",
+                    "additionalFields": {
+                      "callback_data": "={{ 'dueno_realizada:' + $json.cita_id }}"
+                    }
+                  },
+                  {
+                    "text": "No asistió",
+                    "additionalFields": {
+                      "callback_data": "={{ 'dueno_no_asistio:' + $json.cita_id }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        1720
+      ],
+      "id": "60961356-773c-4a24-9334-48dfbf5a4e63",
+      "name": "Enviar pendientes",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "fecha",
+              "condition": "gte",
+              "keyValue": "={{ $now.minus({days:7}).toFormat('yyyy-MM-dd') }}"
+            },
+            {
+              "keyName": "fecha",
+              "condition": "lte",
+              "keyValue": "={{ $now.plus({days:7}).toFormat('yyyy-MM-dd') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        1900
+      ],
+      "id": "2836e77d-64e5-450b-90df-182591c39e84",
+      "name": "Get citas metricas",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const today = $now.toFormat('yyyy-MM-dd');\nconst from = $now.minus({days:7}).toFormat('yyyy-MM-dd');\nconst to = $now.plus({days:7}).toFormat('yyyy-MM-dd');\nconst citas = $('Get citas metricas').all().map(i => i.json).filter(c => c.fecha >= from && c.fecha <= to);\nconst pasadas = citas.filter(c => c.fecha < today);\nconst realizadas = pasadas.filter(c => c.estado === 'realizada').length;\nconst noAsistio = pasadas.filter(c => c.estado === 'no_asistio').length;\nconst canceladas = pasadas.filter(c => c.estado === 'cancelada').length;\nconst base = realizadas + noAsistio;\nconst tasa = base ? Math.round((noAsistio / base) * 100) : 0;\nconst futuras = citas.filter(c => c.fecha >= today && c.estado === 'confirmada').length;\nconst texto = `Métricas (últimos 7 días)\\n\\nRealizadas: ${realizadas}\\nNo asistió: ${noAsistio}\\nCanceladas: ${canceladas}\\nTasa de no-show: ${tasa}%\\n\\nPróximos 7 días: ${futuras} citas confirmadas.`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        1900
+      ],
+      "id": "5d2123fd-f08b-49df-bd6c-e08cae0efef7",
+      "name": "Armar metricas"
     }
   ],
   "connections": {
@@ -2822,6 +3021,20 @@
         [
           {
             "node": "Buscar cita cliente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get citas pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get citas metricas",
             "type": "main",
             "index": 0
           }
@@ -3308,6 +3521,50 @@
         [
           {
             "node": "Registrar intencion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get citas pendientes": {
+      "main": [
+        [
+          {
+            "node": "Armar pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar pendientes": {
+      "main": [
+        [
+          {
+            "node": "Enviar pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get citas metricas": {
+      "main": [
+        [
+          {
+            "node": "Armar metricas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar metricas": {
+      "main": [
+        [
+          {
+            "node": "Enviar agenda",
             "type": "main",
             "index": 0
           }

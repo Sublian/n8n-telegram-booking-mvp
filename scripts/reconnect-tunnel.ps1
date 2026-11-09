@@ -41,7 +41,7 @@ if (-not $url) {
 Write-Host "Nueva URL: $url" -ForegroundColor Green
 
 $envPath = Join-Path $root '.env'
-$content = Get-Content $envPath -Raw
+$content = Get-Content $envPath -Raw -Encoding UTF8
 $content = $content -replace '(?m)^N8N_PUBLIC_URL=.*$', "N8N_PUBLIC_URL=$url"
 [System.IO.File]::WriteAllText($envPath, $content, (New-Object System.Text.UTF8Encoding($false)))
 

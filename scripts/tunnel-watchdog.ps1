@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
-$envLine = Get-Content .env | Where-Object { $_ -match '^N8N_PUBLIC_URL=' } | Select-Object -First 1
+$envLine = Get-Content .env -Encoding UTF8 | Where-Object { $_ -match '^N8N_PUBLIC_URL=' } | Select-Object -First 1
 $url = if ($envLine) { ($envLine -split '=', 2)[1].Trim() } else { '' }
 
 if (-not $url) {

@@ -38,6 +38,7 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 - Datos demo con nombres presentables, agenda fresca de hoy/mañana y watchdog local del túnel.
 - Validación de una sola cita activa por cliente, evaluada al pulsar Agendar/Nueva cita; el botón se oculta cuando ya hay cita.
 - `/consulta` muestra estadísticas del cliente y `/ayuda` lista solo comandos de cliente.
+- Aviso de asistencia a la hora de la cita y opciones **Pendientes / Métricas** en `/agenda`.
 - Pendiente: idempotencia fuerte y mostrar solo horarios libres.
 
 ## Arquitectura
@@ -68,7 +69,7 @@ Bot Telegram
     │             → Data table: busca cliente por chat_id
     │                 ├── nuevo  → upsert + bienvenida
     │                 └── existe → si escribe una intención, recuerda usar los botones
-    ├── /agenda (dueño) → menú Hoy / Semana → lista de citas
+    ├── /agenda (dueño) → menú Hoy / Semana / Pendientes / Métricas
     ├── /consulta, /micita o /start (cliente)
     │     → Mi próxima cita + estadísticas [Reprogramar / Cancelar / Nueva cita]
     │     → o "No tienes cita" [Agendar]
@@ -115,6 +116,12 @@ Cierre del dia
     → Get citas de hoy confirmadas
     → Telegram al dueño: ¿Se realizó? [Realizada] [No asistió]
     → Realizada actualiza ultimo_servicio y proximo_recordatorio del cliente
+
+Aviso de asistencia
+  Cada 10 minutos
+    → Get citas de hoy confirmadas sin aviso
+    → si la cita ya comenzó (0–30 min): Telegram al dueño
+      [Realizada] [No asistió]
 ```
 
 ## Modelo de datos
@@ -150,7 +157,7 @@ Pares `clave` / `valor`. Reservada para configuración futura. Hoy el dueño y e
 
 ### `citas`
 
-`cliente_id`, `chat_id`, `nombre`, `fecha` (`yyyy-MM-dd`), `hora_inicio` (`HH:mm`), `hora_fin`, `duracion_min`, `servicio`, `estado` (`confirmada`, `cancelada`, `realizada`, `no_asistio`), `origen`, `created_at`, `recordatorio_24h`, `recordatorio_2h`. El flujo de agenda crea citas de 30 min entre las 14:00 y las 21:30; los flags evitan repetir los recordatorios de 24 h y 2 h.
+`cliente_id`, `chat_id`, `nombre`, `fecha` (`yyyy-MM-dd`), `hora_inicio` (`HH:mm`), `hora_fin`, `duracion_min`, `servicio`, `estado` (`confirmada`, `cancelada`, `realizada`, `no_asistio`), `origen`, `created_at`, `recordatorio_24h`, `recordatorio_2h`, `aviso_asistencia`. El flujo de agenda crea citas de 30 min entre las 14:00 y las 21:30; los flags evitan repetir recordatorios y avisos de asistencia.
 
 > Las columnas de fecha son de tipo `date`. n8n guarda un timestamp (medianoche de Lima expresada en UTC, por eso se ve `...T05:00:00.000Z`). El flujo las normaliza a `yyyy-MM-dd` para comparar.
 
@@ -449,6 +456,15 @@ Hay una cita de prueba **"Test cierre"** para hoy a las 15:00 para validarlo.
 2. Desde el chat del dueño envía `/agenda`.
 3. Debe aparecer el menú con **Hoy / Semana**.
 4. **Hoy** lista las citas del día; **Semana** agrupa las de los próximos 7 días. Las citas canceladas no se muestran.
+5. **Pendientes** envía las citas de hoy aún confirmadas con botones **Realizada / No asistió**.
+6. **Métricas** muestra los últimos 7 días: realizadas, no asistió, canceladas, tasa de no-show y citas confirmadas de los próximos 7 días.
+
+### Probar aviso de asistencia
+
+1. Publica **"Aviso de asistencia"**.
+2. Cuando una cita de hoy cumpla su hora (o hasta 30 min después), el dueño recibe "¿Llegó ...?" con **Realizada / No asistió**.
+3. Al marcar, la cita se actualiza y el cierre de 22:15 ya no la vuelve a preguntar.
+4. Si nadie la marca, el cierre diario sigue funcionando como respaldo.
 
 ### Probar cancelar / reprogramar
 
@@ -547,7 +563,8 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
 │   ├── seguimiento.json       # recordatorios sin respuesta
 │   ├── agenda.json            # reserva de citas
 │   ├── recordatorio-citas.json # avisos 24 h y 2 h antes
-│   └── cierre-del-dia.json    # realizada / no asistió
+│   ├── cierre-del-dia.json    # realizada / no asistió
+│   └── aviso-asistencia.json  # aviso a la hora de la cita
 └── scripts/
     ├── reconnect-tunnel.ps1      # reconecta el túnel y re-registra el webhook
     ├── tunnel-watchdog.ps1       # revisa y reconecta el túnel automáticamente

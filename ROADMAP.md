@@ -32,6 +32,7 @@
 - Workflow **"Cierre del dia"** creado: 22:15, pide Realizada / No asistió; al marcar Realizada actualiza `ultimo_servicio` y `proximo_recordatorio` del cliente.
 - Comando `/agenda` creado para el dueño, con menú Hoy / Semana y listados.
 - Comando `/consulta`, `/micita` o `/start` para el cliente: ve su próxima cita y puede cancelar, reprogramar o agendar.
+- Aviso de asistencia a la hora de la cita y `/agenda` con Pendientes / Métricas.
 - Watchdog local del túnel (`scripts/tunnel-watchdog.ps1`) para demos sin VPS.
 - Pendiente: **publicar** "Bot Telegram", "Agenda", "Recordatorios de cita" y "Cierre del dia".
 
@@ -204,6 +205,8 @@
 - [x] Rechazo: cita cancelada y el cliente recibe nuevas fechas.
 - [x] Cierre diario 22:15 con botones Realizada / No asistió (workflow "Cierre del dia"). Pendiente publicar.
 - [x] Al marcar Realizada, actualizar `ultimo_servicio` y `proximo_recordatorio`.
+- [x] Aviso de asistencia a la hora de la cita (workflow "Aviso de asistencia" cada 10 min), además del cierre 22:15.
+- [x] `/agenda` con **Pendientes** y **Métricas** (realizadas, no-show, tasa y próximas citas).
 - [x] Comando `/agenda` con menú Hoy / Semana y listado de citas para el dueño.
 - [x] Comando `/consulta`, `/micita` o `/start` para el cliente: muestra su próxima cita, estadísticas (última visita, servicios, canceladas, no-show, frecuencia, cliente desde) y permite cancelar, reprogramar o agendar.
 - [x] Comando `/ayuda` con solo comandos de cliente; `/agenda` queda oculto para clientes.
@@ -214,7 +217,7 @@
 - [x] Reprogramar/cancelar desde el cliente (botones en el aviso de 24 h).
 - [x] Recordatorios 24 h y 2 h antes (workflow "Recordatorios de cita" cada 15 min, flags `recordatorio_24h`/`recordatorio_2h`). Pendiente publicar.
 - [x] Estado `no_asistio` desde el cierre diario.
-- [ ] Métricas de no-show y tasa de asistencia.
+- [x] Métricas de no-show y tasa de asistencia en `/agenda`. Pendiente: métricas por profesional si se agrega esa dimensión.
 - [ ] Tabla `servicios` con duración/precio/frecuencia.
 - [ ] Integración Google Calendar o Cal.com (opcional).
 
