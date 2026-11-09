@@ -609,6 +609,7 @@
         "chatId": "={{ $json.chat_id }}",
         "text": "={{ $json.texto }}",
         "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": "={{ $json.keyboard }}",
         "additionalFields": {
           "appendAttribution": false
         }
