@@ -35,8 +35,9 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 - Cierre diario 22:15 con Realizada / No asistió implementado. Pendiente publicar "Cierre del dia".
 - Comando `/agenda` con menú **Hoy / Semana** y watchdog local del túnel para la demo sin VPS.
 - Cancelar/reprogramar desde el aviso de 24 h y desde el comando del cliente (`/consulta`, `/micita`, `/start`).
-- Datos demo con nombres presentables y watchdog local del túnel.
-- Pendiente: idempotencia fuerte y limpieza de datos de prueba.
+- Datos demo con nombres presentables, agenda fresca de hoy/mañana y watchdog local del túnel.
+- Validación de una sola cita activa por cliente (bloquea una segunda reserva).
+- Pendiente: idempotencia fuerte y limpieza profunda del histórico de pruebas.
 
 ## Arquitectura
 
@@ -293,7 +294,7 @@ https://api.telegram.org/bot<TU_TOKEN>/getWebhookInfo
 Si el túnel se cae o cambia la URL:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\reconnect-tunnel.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\reconnect-tunnel.ps1
 ```
 
 El script detiene `cloudflared`, levanta uno nuevo, actualiza `.env`, recrea n8n y re-registra el webhook de Telegram. Usa la ruta completa del ejecutable, así que no necesitas `cloudflared` en el PATH.
@@ -303,7 +304,7 @@ El script detiene `cloudflared`, levanta uno nuevo, actualiza `.env`, recrea n8n
 `scripts/tunnel-watchdog.ps1` revisa `/healthz`; si el túnel está caído, ejecuta `reconnect-tunnel.ps1` solo. Puedes programarlo cada 5 minutos con el Programador de tareas de Windows:
 
 ```powershell
-powershell.exe -ExecutionPolicy Bypass -File "C:\Users\LuisAngelGonzalezPer\Documents\lab2\automatizaciones\scripts\tunnel-watchdog.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Users\LuisAngelGonzalezPer\Documents\lab2\automatizaciones\scripts\tunnel-watchdog.ps1"
 ```
 
 Así una demo local sobrevive a la caída del quick tunnel. Para producción sigue siendo mejor un VPS o un named tunnel con dominio.
