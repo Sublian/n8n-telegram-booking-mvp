@@ -1,0 +1,510 @@
+{
+  "name": "Reactivacion",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6a8472f0-51ce-4f36-b266-d37c717f6825",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "6cstAztCCZ2dwlr5",
+          "cachedResultName": "clientes",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/6cstAztCCZ2dwlr5"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        -160
+      ],
+      "id": "3d6015f4-cb39-4578-a910-77788d5b705b",
+      "name": "Get clientes",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        0
+      ],
+      "id": "6bdab1ad-1e6b-4363-980f-c98565cf0290",
+      "name": "Get citas",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "3n86UxSky56uR8Ai",
+          "cachedResultName": "envios",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/3n86UxSky56uR8Ai"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        160
+      ],
+      "id": "6ca5cb47-19d2-46cc-aeae-a90ad46a07fe",
+      "name": "Get envios",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        480,
+        -80
+      ],
+      "id": "9d93a832-1f68-4cf1-b486-16794ccaf1cd",
+      "name": "Unir citas"
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        680,
+        0
+      ],
+      "id": "3e7a1bab-64aa-4f4c-add5-79a72c0248a2",
+      "name": "Unir todo"
+    },
+    {
+      "parameters": {
+        "jsCode": "const today = $now.toFormat('yyyy-MM-dd');\n  const DAY = 86400000;\n  const toDate = (v) => {\n    if (!v) return '';\n    if (v instanceof Date) return v.toISOString().slice(0, 10);\n    const m = String(v).match(/^(\\d{4}-\\d{2}-\\d{2})/);\n    return m ? m[1] : '';\n  };\n  const ms = (d) => new Date(`${d}T00:00:00-05:00`).getTime();\n  const clientes = $('Get clientes').all().map(i => i.json);\n  const citas = $('Get citas').all().map(i => i.json);\n  const envios = $('Get envios').all().map(i => i.json)\n    .filter(e => (e.tipo === 'reactivacion_60' || e.tipo === 'reactivacion_90') && e.estado === 'ok');\n  const conCita = new Set(\n    citas.filter(c => ['confirmada', 'pendiente'].includes(c.estado) && String(c.fecha) >= today)\n      .map(c => String(c.cliente_id))\n  );\n  const out = [];\n  for (const c of clientes) {\n    if (!c.activo || !c.acepta_recordatorios || c.es_prueba) continue;\n    const chat = String(c.chat_id || '');\n    if (!chat || chat.startsWith('test-')) continue;\n    const ultimo = toDate(c.ultimo_servicio);\n    if (!ultimo) continue;\n    const dias = Math.floor((ms(today) - ms(ultimo)) / DAY);\n    if (dias < 60) continue;\n    if (conCita.has(String(c.id))) continue;\n    const previos = envios\n      .filter(e => String(e.cliente_id) === String(c.id) && toDate(e.enviado_at) > ultimo)\n      .map(e => e.tipo);\n    const ya60 = previos.includes('reactivacion_60');\n    const ya90 = previos.includes('reactivacion_90');\n    let etapa = '';\n    if (dias >= 90 && !ya90) etapa = 'reactivacion_90';\n    else if (dias >= 60 && !ya60) etapa = 'reactivacion_60';\n    if (!etapa) continue;\n    const nombre = String(c.nombre || '').trim();\n    const primer = nombre ? nombre.split(/\\s+/)[0] : '';\n    const saludo = primer ? `Hola ${primer}, ` : 'Hola, ';\n    const texto = etapa === 'reactivacion_90'\n      ? `${saludo}han pasado 3 meses desde tu último corte. ¿Quieres volver a la silla? Te agendamos.`\n      : `${saludo}han pasado 2 meses desde tu último corte. ¿Te agendamos una cita?`;\n    out.push({ json: { cliente_id: String(c.id), chat_id: chat, nombre, etapa, dias, texto } });\n  }\n  return out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        0
+      ],
+      "id": "9fe76d6d-007f-482d-8694-08112d4f8946",
+      "name": "Calcular reactivacion"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        },
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Agendar",
+                    "additionalFields": {
+                      "callback_data": "={{ 'si:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "Más tarde",
+                    "additionalFields": {
+                      "callback_data": "={{ 'luego:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "No por ahora",
+                    "additionalFields": {
+                      "callback_data": "={{ 'no:' + $json.cliente_id }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1140,
+        0
+      ],
+      "id": "56346333-d899-4be3-bfab-3d9c863a103a",
+      "name": "Enviar reactivacion",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "3n86UxSky56uR8Ai",
+          "cachedResultName": "envios",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/3n86UxSky56uR8Ai"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "cliente_id": "={{ $('Calcular reactivacion').item.json.cliente_id }}",
+            "chat_id": "={{ $('Calcular reactivacion').item.json.chat_id }}",
+            "tipo": "={{ $('Calcular reactivacion').item.json.etapa }}",
+            "canal": "telegram",
+            "estado": "ok",
+            "mensaje_id": "={{ $json.result.message_id }}",
+            "execution_id": "={{ $execution.id }}",
+            "enviado_at": "={{ $now.toISO() }}",
+            "nombre": "={{ $('Calcular reactivacion').item.json.nombre }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "tipo",
+              "displayName": "tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "canal",
+              "displayName": "canal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "mensaje_id",
+              "displayName": "mensaje_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "enviado_at",
+              "displayName": "enviado_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1380,
+        0
+      ],
+      "id": "16010736-b4bb-434a-8cb0-48377311e409",
+      "name": "Registrar envio reactivacion"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $('Registrar envio reactivacion').all().map(i => i.json);\n  const g = { reactivacion_60: [], reactivacion_90: [] };\n  for (const r of rows) {\n    if (g[r.tipo]) g[r.tipo].push(r.nombre);\n  }\n  const lineas = [];\n  if (g.reactivacion_60.length) lineas.push(`60 días: ${g.reactivacion_60.join(', ')}`);\n  if (g.reactivacion_90.length) lineas.push(`90 días: ${g.reactivacion_90.join(', ')}`);\n  const texto = `Reactivación: ${rows.length} mensaje(s) enviado(s).${lineas.length ? '\\n\\n' + lineas.join('\\n') : ''}`;\n  return [{ json: { texto } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1620,
+        0
+      ],
+      "id": "edd695ee-7599-473f-9338-4c2f27cf3a69",
+      "name": "Armar resumen reactivacion"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.DUENO_CHAT_ID }}",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1860,
+        0
+      ],
+      "id": "7d1d11ac-077d-4060-b0d6-f5e3dd2d04a2",
+      "name": "Avisar dueno",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get clientes",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get citas",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get envios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get clientes": {
+      "main": [
+        [
+          {
+            "node": "Unir citas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get citas": {
+      "main": [
+        [
+          {
+            "node": "Unir citas",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Unir citas": {
+      "main": [
+        [
+          {
+            "node": "Unir todo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get envios": {
+      "main": [
+        [
+          {
+            "node": "Unir todo",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Unir todo": {
+      "main": [
+        [
+          {
+            "node": "Calcular reactivacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular reactivacion": {
+      "main": [
+        [
+          {
+            "node": "Enviar reactivacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar reactivacion": {
+      "main": [
+        [
+          {
+            "node": "Registrar envio reactivacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar envio reactivacion": {
+      "main": [
+        [
+          {
+            "node": "Armar resumen reactivacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar resumen reactivacion": {
+      "main": [
+        [
+          {
+            "node": "Avisar dueno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "America/Lima",
+    "errorWorkflow": "ZAxBz6A9XuJaLwEO"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

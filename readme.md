@@ -42,7 +42,8 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 - El teclado de horarios muestra solo franjas libres (dinámico).
 - Post-servicio: el cliente califica 1–5 tras una cita realizada; promedio en Métricas.
 - Agenda demo de una semana con 23 citas y 5 clientes de prueba.
-- Pendiente: idempotencia fuerte, reactivación/cumpleaños y producción/WhatsApp.
+- Reactivación 60/90 días: mensaje con **Agendar** y registro en `envios` (workflow "Reactivacion").
+- Pendiente: idempotencia fuerte, cumpleaños y producción/WhatsApp.
 
 ## Arquitectura
 
@@ -126,6 +127,14 @@ Aviso de asistencia
     → Get citas de hoy confirmadas sin aviso
     → si la cita ya comenzó (0–30 min): Telegram al dueño
       [Realizada] [No asistió]
+
+Reactivacion
+  Cada día 10:30 America/Lima
+    → Get clientes + citas + envios
+    → Code: 60/90 días sin servicio, sin cita futura y sin envío en el ciclo
+    → Telegram al cliente [Agendar] [Más tarde] [No por ahora]
+    → registro en envios (reactivacion_60 / reactivacion_90)
+    → resumen al dueño
 ```
 
 ## Modelo de datos
@@ -148,6 +157,8 @@ Aviso de asistencia
 ### `envios`
 
 `cliente_id`, `nombre`, `chat_id`, `tipo`, `canal`, `estado`, `mensaje_id`, `error`, `execution_id`, `enviado_at`.
+
+Los tipos de envío incluyen `recordatorio`, `cita_24h`, `cita_2h`, `reactivacion_60` y `reactivacion_90`.
 
 Se escribe una fila por intento: `estado = ok` en la rama de éxito y `estado = error` en la rama de error del nodo Telegram.
 
@@ -432,6 +443,30 @@ docker cp scripts/seed-demo-week.js n8n:/tmp/seed-demo-week.js
 docker exec n8n node /tmp/seed-demo-week.js
 ```
 
+### Reactivación 60/90
+
+`scripts/seed-reactivacion.js` crea (o actualiza) un cliente demo **Luis Demo** con tu chat y un último servicio hace 70 días. Para probar la etapa de 90 días, pásale `100` como argumento.
+
+```powershell
+docker cp scripts/seed-reactivacion.js n8n:/tmp/seed-reactivacion.js
+docker exec n8n node /tmp/seed-reactivacion.js
+```
+
+Importa el workflow y ábrelo en la UI:
+
+```powershell
+docker cp workflows/reactivacion.json n8n:/tmp/reactivacion.json
+docker exec n8n n8n import:workflow --input=/tmp/reactivacion.json
+```
+
+En n8n abre **"Reactivacion"** y pulsa **Test workflow**. El comando `n8n execute` de la CLI no puede iniciar un **Schedule Trigger**; usa el botón de la UI o activa el workflow para que corra a las 10:30.
+
+- Debe llegar: "Hola Luis, han pasado 2 meses desde tu último corte. ¿Te agendamos una cita?" con **Agendar**.
+- Al pulsar **Agendar** sigue el flujo normal de fechas → horarios → cita.
+- El envío queda en `envios` con `tipo = reactivacion_60` (o `reactivacion_90`).
+- Si el cliente vuelve a tener un servicio, el siguiente ciclo se calcula desde el nuevo `ultimo_servicio`.
+- No se envía si el cliente tiene una cita futura, si es de prueba (`test-`) o si no acepta recordatorios.
+
 ### Probar recordatorios de cita
 
 El workflow **"Recordatorios de cita"** corre cada 15 minutos y envía:
@@ -580,13 +615,15 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
 │   ├── agenda.json            # reserva de citas
 │   ├── recordatorio-citas.json # avisos 24 h y 2 h antes
 │   ├── cierre-del-dia.json    # realizada / no asistió
-│   └── aviso-asistencia.json  # aviso a la hora de la cita
+│   ├── aviso-asistencia.json  # aviso a la hora de la cita
+│   └── reactivacion.json      # campaña 60/90 días sin servicio
 └── scripts/
     ├── reconnect-tunnel.ps1      # reconecta el túnel y re-registra el webhook
     ├── tunnel-watchdog.ps1       # revisa y reconecta el túnel automáticamente
     ├── set-telegram-webhook.js   # setWebhook dinámico (se ejecuta en el contenedor)
     ├── seed-test-citas.js        # citas de prueba puntuales
-    └── seed-demo-week.js         # agenda demo de una semana
+    ├── seed-demo-week.js         # agenda demo de una semana
+    └── seed-reactivacion.js      # cliente demo para 60/90 días
 ```
 
 ## Roadmap
