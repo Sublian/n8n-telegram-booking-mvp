@@ -43,6 +43,7 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 - Post-servicio: el cliente califica 1–5 tras una cita realizada; promedio en Métricas.
 - Agenda demo de una semana con 23 citas y 5 clientes de prueba.
 - Reactivación 60/90 días: mensaje con **Agendar** y registro en `envios` (workflow "Reactivacion").
+- "Más tarde" deja un seguimiento a 7 días; la **Segunda** escribe al cliente y resume al dueño ese día.
 - Pendiente: idempotencia fuerte, cumpleaños y producción/WhatsApp.
 
 ## Arquitectura
@@ -64,6 +65,7 @@ Flujo diario
     → Telegram: Send Message (retry 3 intentos)
         ├── éxito → Insert envío (log) → Update cliente por id
         └── error → Insert error (log) → Alertar al dueño
+    → también procesa proximo_recordatorio (Más tarde 7 días / No por ahora 30 días)
     → Code: resumen (solo envíos exitosos)
     → Telegram: resumen al dueño
 
@@ -467,6 +469,23 @@ En n8n abre **"Reactivacion"** y pulsa **Test workflow**. El comando `n8n execut
 - Si el cliente vuelve a tener un servicio, el siguiente ciclo se calcula desde el nuevo `ultimo_servicio`.
 - No se envía si el cliente tiene una cita futura, si es de prueba (`test-`) o si no acepta recordatorios.
 
+### Seguimiento de "Más tarde"
+
+Cuando el cliente pulsa **Más tarde**, el bot guarda `proximo_recordatorio = hoy + 7` y avisa al dueño. El workflow **"Segunda"** (09:00) lee ese campo, escribe al cliente y manda el resumen al dueño.
+
+Para probarlo ya mismo, deja el demo con `proximo_recordatorio = hoy`:
+
+```powershell
+docker cp scripts/seed-seguimiento.js n8n:/tmp/seed-seguimiento.js
+docker exec n8n node /tmp/seed-seguimiento.js
+```
+
+Luego abre **"Segunda"** en n8n y pulsa **Test workflow** (o actívala para que corra a las 09:00):
+
+- El cliente recibe: "Hola Luis Demo, te escribimos de Barbería Sublian. ¿Quieres agendar tu próxima cita?" con **Sí, agendar / Más tarde / No por ahora**.
+- El dueño recibe el resumen: "Recordatorios enviados (fecha). Total: 1 - Luis Demo".
+- El envío queda en `envios` con `tipo = recordatorio`.
+
 ### Probar recordatorios de cita
 
 El workflow **"Recordatorios de cita"** corre cada 15 minutos y envía:
@@ -607,7 +626,7 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
 ├── readme.md               # este documento
 ├── ROADMAP.md              # fases, checkboxes y criterios de aceptación
 ├── workflows/
-│   ├── segunda.json           # export del workflow de recordatorios
+│   ├── segunda.json           # seguimiento de "Más tarde" y recordatorios
 │   ├── bot-telegram.json      # alta de clientes + respuestas a botones
 │   ├── alertas-error.json     # Error Workflow
 │   ├── resumen-diario.json    # resumen operativo diario
@@ -623,7 +642,8 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
     ├── set-telegram-webhook.js   # setWebhook dinámico (se ejecuta en el contenedor)
     ├── seed-test-citas.js        # citas de prueba puntuales
     ├── seed-demo-week.js         # agenda demo de una semana
-    └── seed-reactivacion.js      # cliente demo para 60/90 días
+    ├── seed-reactivacion.js      # cliente demo para 60/90 días
+    └── seed-seguimiento.js       # deja el demo para probar "Más tarde"
 ```
 
 ## Roadmap

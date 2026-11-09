@@ -503,7 +503,7 @@
     {
       "parameters": {
         "chatId": "={{ $json.chat_id }}",
-        "text": "=Hola {{ $json.nombre }}, te escribimos de {{ $env.NOMBRE_NEGOCIO }}. Han pasado {{ $json.frecuencia_dias }} días desde tu último servicio. ¿Quieres agendar tu próxima cita?",
+        "text": "=Hola {{ $json.nombre }}, te escribimos de {{ $env.NOMBRE_NEGOCIO }}. ¿Quieres agendar tu próxima cita?",
         "replyMarkup": "inlineKeyboard",
         "inlineKeyboard": {
           "rows": [

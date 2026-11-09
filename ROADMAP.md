@@ -36,6 +36,7 @@
 - Post-servicio: el cliente califica 1–5 al marcar Realizada; promedio en Métricas.
 - Agenda demo de la semana: 23 citas (hoy a +7 días) con 5 clientes para `/agenda → Semana`.
 - Reactivación 60/90 días con mensaje, botón Agendar y registro en `envios`.
+- Seguimiento de "Más tarde" a 7 días con la Segunda (mensaje + resumen al dueño).
 - Watchdog local del túnel (`scripts/tunnel-watchdog.ps1`) para demos sin VPS.
 - Pendiente: **publicar** "Bot Telegram", "Agenda", "Recordatorios de cita" y "Cierre del dia".
 
@@ -232,6 +233,7 @@
 ## Fase 4 — CRM y campañas
 
 - [x] Reactivación de clientes sin servicio hace 60/90 días (workflow "Reactivacion", diario 10:30, botón Agendar y log en `envios`).
+- [x] Seguimiento de "Más tarde" a los 7 días (workflow "Segunda", 09:00): mensaje al cliente y resumen al dueño.
 - [ ] Mensaje de cumpleaños.
 - [x] Seguimiento post-servicio y solicitud de reseña (1–5) con promedio en `/agenda → Métricas`.
 - [ ] Frecuencia distinta por tipo de servicio.
