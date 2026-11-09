@@ -34,6 +34,7 @@
 - Comando `/consulta`, `/micita` o `/start` para el cliente: ve su próxima cita y puede cancelar, reprogramar o agendar.
 - Aviso de asistencia a la hora de la cita y `/agenda` con Pendientes / Métricas.
 - Post-servicio: el cliente califica 1–5 al marcar Realizada; promedio en Métricas.
+- Agenda demo de la semana: 23 citas (hoy a +7 días) con 5 clientes para `/agenda → Semana`.
 - Watchdog local del túnel (`scripts/tunnel-watchdog.ps1`) para demos sin VPS.
 - Pendiente: **publicar** "Bot Telegram", "Agenda", "Recordatorios de cita" y "Cierre del dia".
 

@@ -41,6 +41,7 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 - Aviso de asistencia a la hora de la cita y opciones **Pendientes / Métricas** en `/agenda`.
 - El teclado de horarios muestra solo franjas libres (dinámico).
 - Post-servicio: el cliente califica 1–5 tras una cita realizada; promedio en Métricas.
+- Agenda demo de una semana con 23 citas y 5 clientes de prueba.
 - Pendiente: idempotencia fuerte, reactivación/cumpleaños y producción/WhatsApp.
 
 ## Arquitectura
@@ -416,21 +417,20 @@ Resultado esperado: 2 mensajes, 2 filas `ok` en `envios`, 1 fila `error` y un re
 3. Al elegir una franja libre, se crea la cita en `citas`, el mensaje del recordatorio pierde los botones y el dueño recibe el aviso con **Rechazar**. Si la franja se ocupó entre el teclado y el clic, se responde "ocupado" y se refresca el teclado.
 4. Pulsa **Rechazar** desde el chat del dueño: la cita pasa a `cancelada` y el cliente recibe nuevas fechas para elegir otro horario.
 
-### Citas de prueba
+### Agenda demo de la semana
 
-El script `scripts/seed-test-citas.js` crea 3 clientes inactivos y 4 citas confirmadas:
+`scripts/seed-demo-week.js` crea **23 citas** de hoy a +7 días con 5 clientes (Ana Torres, Carlos Ruiz, María López, Diego Salazar y Lucía Ramos), distribuidas entre 14:00 y 21:30.
 
-- Mañana: 15:00, 16:30 y 18:00 ocupadas.
-- Pasado mañana: 14:30 ocupada.
+- Solo reemplaza las citas con `origen = test`.
+- No toca tus citas reales (`origen = telegram`) ni las reseñas.
+- Sirve para ver `/agenda → Semana` llena y probar Pendientes, Aviso de asistencia y Métricas.
 
 Se ejecuta dentro del contenedor:
 
 ```powershell
-docker cp scripts/seed-test-citas.js n8n:/tmp/seed-test-citas.js
-docker exec n8n node /tmp/seed-test-citas.js
+docker cp scripts/seed-demo-week.js n8n:/tmp/seed-demo-week.js
+docker exec n8n node /tmp/seed-demo-week.js
 ```
-
-Es idempotente: borra las citas con `origen = test` y los clientes con `chat_id like 'test-%'` antes de insertar. Sirve para probar que una franja ocupada responde "ocupado" y que una libre confirma la cita.
 
 ### Probar recordatorios de cita
 
@@ -585,7 +585,8 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
     ├── reconnect-tunnel.ps1      # reconecta el túnel y re-registra el webhook
     ├── tunnel-watchdog.ps1       # revisa y reconecta el túnel automáticamente
     ├── set-telegram-webhook.js   # setWebhook dinámico (se ejecuta en el contenedor)
-    └── seed-test-citas.js        # citas de prueba para la agenda
+    ├── seed-test-citas.js        # citas de prueba puntuales
+    └── seed-demo-week.js         # agenda demo de una semana
 ```
 
 ## Roadmap
