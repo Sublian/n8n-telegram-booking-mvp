@@ -2558,6 +2558,110 @@
           "name": "Telegram account"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "returnAll": false,
+        "limit": 1,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada Agenda').first().json.chat_id }}"
+            },
+            {
+              "keyName": "estado",
+              "condition": "eq",
+              "keyValue": "confirmada"
+            },
+            {
+              "keyName": "fecha",
+              "condition": "gte",
+              "keyValue": "={{ $now.toFormat('yyyy-MM-dd') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        160
+      ],
+      "id": "830f6617-e969-4982-abaa-b5720ecceba1",
+      "name": "Buscar cita activa",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6b5a270b-4abd-4619-9708-391bbf567eab",
+              "leftValue": "={{ !!$json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        160
+      ],
+      "id": "73e089f7-1c33-430d-982f-bb53f495b43b",
+      "name": "¿Tiene cita activa?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Entrada Agenda').first().json.chat_id }}",
+        "text": "=Ya tienes una cita activa. Usa /consulta para verla, cancelarla o reprogramarla.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        60
+      ],
+      "id": "68bb96f6-6a94-47c4-88df-47e903bce371",
+      "name": "Responder cita activa",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
     }
   ],
   "connections": {
@@ -2590,7 +2694,7 @@
         ],
         [
           {
-            "node": "Buscar cita exacta",
+            "node": "Buscar cita activa",
             "type": "main",
             "index": 0
           }
@@ -3068,6 +3172,35 @@
         [
           {
             "node": "Editar mensaje cita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar cita activa": {
+      "main": [
+        [
+          {
+            "node": "¿Tiene cita activa?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Tiene cita activa?": {
+      "main": [
+        [
+          {
+            "node": "Responder cita activa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar cita exacta",
             "type": "main",
             "index": 0
           }
