@@ -205,7 +205,8 @@
 - [x] Cierre diario 22:15 con botones Realizada / No asistió (workflow "Cierre del dia"). Pendiente publicar.
 - [x] Al marcar Realizada, actualizar `ultimo_servicio` y `proximo_recordatorio`.
 - [x] Comando `/agenda` con menú Hoy / Semana y listado de citas para el dueño.
-- [x] Comando `/consulta`, `/micita` o `/start` para el cliente: muestra su próxima cita y permite cancelar, reprogramar o agendar.
+- [x] Comando `/consulta`, `/micita` o `/start` para el cliente: muestra su próxima cita, estadísticas (última visita, servicios, canceladas, no-show, frecuencia, cliente desde) y permite cancelar, reprogramar o agendar.
+- [x] Comando `/ayuda` con solo comandos de cliente; `/agenda` queda oculto para clientes.
 - [x] Evitar varias citas activas por cliente: bloquea una segunda reserva y sugiere `/consulta`.
 - [x] Agenda demo fresca (citas de hoy/mañana) y logs de prueba limpios.
 - [x] Watchdog local del túnel para la demo sin VPS (`scripts/tunnel-watchdog.ps1`).

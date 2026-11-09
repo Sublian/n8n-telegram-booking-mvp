@@ -164,7 +164,7 @@
     {
       "parameters": {
         "chatId": "={{ $('Preparar registro').first().json.chat_id }}",
-        "text": "=Hola {{ $('Preparar registro').first().json.nombre }}, quedaste registrado en {{ $env.NOMBRE_NEGOCIO }}. Pronto te contactaremos para agendar tu próximo servicio.",
+        "text": "=Hola {{ $('Preparar registro').first().json.nombre }}, quedaste registrado en {{ $env.NOMBRE_NEGOCIO }}. Escribe /consulta para ver tu cita o /ayuda para ver los comandos.",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -991,7 +991,7 @@
           "conditions": [
             {
               "id": "66041884-6d47-4491-b0b4-b77cba035338",
-              "leftValue": "={{ ['/consulta','/micita','/start'].some(x => String($('Preparar registro').first().json.texto || '').trim().toLowerCase().startsWith(x)) }}",
+              "leftValue": "={{ ['/consulta','/micita','/start','/ayuda'].some(x => String($('Preparar registro').first().json.texto || '').trim().toLowerCase().startsWith(x)) }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -1031,16 +1031,6 @@
               "keyName": "chat_id",
               "condition": "eq",
               "keyValue": "={{ $('Preparar registro').first().json.chat_id }}"
-            },
-            {
-              "keyName": "estado",
-              "condition": "eq",
-              "keyValue": "confirmada"
-            },
-            {
-              "keyName": "fecha",
-              "condition": "gte",
-              "keyValue": "={{ $now.toFormat('yyyy-MM-dd') }}"
             }
           ]
         },
@@ -1058,7 +1048,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const t = $('Preparar registro').first().json;\nconst cli = $('Buscar cliente').first().json;\nconst today = $now.toFormat('yyyy-MM-dd');\nconst citas = $('Get mi cita').all().map(i => i.json).filter(c => String(c.chat_id) === String(t.chat_id) && c.estado === 'confirmada' && String(c.fecha) >= today);\ncitas.sort((a,b) => (String(a.fecha) + String(a.hora_inicio)).localeCompare(String(b.fecha) + String(b.hora_inicio)));\nconst c = citas[0];\nif (!c) return [{ json: { chat_id: t.chat_id, cliente_id: String(cli.id), sin_cita: true, texto: 'No tienes una cita agendada.' } }];\nreturn [{ json: { chat_id: t.chat_id, cliente_id: String(cli.id), cita_id: String(c.id), sin_cita: false, texto: `Tu próxima cita: ${c.fecha} a las ${c.hora_inicio} en ${$env.NOMBRE_NEGOCIO} (${c.servicio}).` } }];"
+        "jsCode": "const t = $('Preparar registro').first().json;\nconst cli = $('Buscar cliente').first().json;\nconst today = $now.toFormat('yyyy-MM-dd');\nconst all = $('Get mi cita').all().map(i => i.json).filter(c => String(c.chat_id) === String(t.chat_id));\nconst futuras = all.filter(c => c.estado === 'confirmada' && String(c.fecha) >= today).sort((a,b) => (String(a.fecha)+String(a.hora_inicio)).localeCompare(String(b.fecha)+String(b.hora_inicio)));\nconst proxima = futuras[0];\nconst realizadas = all.filter(c => c.estado === 'realizada');\nconst ultima = realizadas.slice().sort((a,b) => String(b.fecha).localeCompare(String(a.fecha)))[0];\nconst nombre = String(cli.nombre || t.nombre || '').trim();\nconst primer = nombre.split(/\\s+/)[0] || '';\nconst negocio = $env.NOMBRE_NEGOCIO || 'la barbería';\nconst ultimo = String(cli.ultimo_servicio || (ultima && ultima.fecha) || '').slice(0,10) || 'Sin registro';\nconst desde = cli.createdAt ? new Date(cli.createdAt).toISOString().slice(0,10) : 'No registrado';\nconst frecuencia = cli.frecuencia_dias ? `${cli.frecuencia_dias} días` : 'No definida';\nconst canceladas = all.filter(c => c.estado === 'cancelada').length;\nconst noAsistio = all.filter(c => c.estado === 'no_asistio').length;\nconst stats = ['Tus datos:', `- Última visita: ${ultimo}`, `- Servicios realizados: ${realizadas.length}`, `- Canceladas: ${canceladas}`, `- No asistió: ${noAsistio}`, `- Frecuencia: ${frecuencia}`, `- Cliente desde: ${desde}`].join('\\n');\nconst ayuda = 'Escribe /ayuda para ver los comandos.';\nif (!proxima) return [{ json: { chat_id: t.chat_id, cliente_id: String(cli.id), sin_cita: true, texto: `Hola ${primer}.\\nNo tienes una cita agendada.\\n\\n${stats}\\n\\n${ayuda}` } }];\nreturn [{ json: { chat_id: t.chat_id, cliente_id: String(cli.id), cita_id: String(proxima.id), sin_cita: false, texto: `Hola ${primer}.\\nTu próxima cita: ${proxima.fecha} a las ${proxima.hora_inicio} en ${negocio} (${proxima.servicio}).\\n\\n${stats}\\n\\n${ayuda}` } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1191,6 +1181,66 @@
       ],
       "id": "3fb86234-91bf-4b41-a4a4-852e6a14fd2d",
       "name": "Enviar sin cita",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "51e481e3-d3ea-439d-aedd-38c0a52c8eea",
+              "leftValue": "={{ String($('Preparar registro').first().json.texto || '').trim().toLowerCase().startsWith('/ayuda') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        760
+      ],
+      "id": "b9d8868b-0334-49b9-a95c-6d7aee0909df",
+      "name": "¿Es ayuda?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Preparar registro').first().json.chat_id }}",
+        "text": "=Comandos disponibles:\n/consulta - ver tu próxima cita y tus datos\n/micita - igual que /consulta\n/start - iniciar o ver tu cita\n/ayuda - ver este mensaje",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        760
+      ],
+      "id": "52795753-2b61-4f40-8bc3-ce0bd710f4fd",
+      "name": "Enviar ayuda",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
@@ -1464,7 +1514,7 @@
       "main": [
         [
           {
-            "node": "Get mi cita",
+            "node": "¿Es ayuda?",
             "type": "main",
             "index": 0
           }
@@ -1512,6 +1562,24 @@
         [
           {
             "node": "Enviar sin cita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es ayuda?": {
+      "main": [
+        [
+          {
+            "node": "Enviar ayuda",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get mi cita",
             "type": "main",
             "index": 0
           }

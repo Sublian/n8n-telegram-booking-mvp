@@ -37,7 +37,8 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 - Cancelar/reprogramar desde el aviso de 24 h y desde el comando del cliente (`/consulta`, `/micita`, `/start`).
 - Datos demo con nombres presentables, agenda fresca de hoy/mañana y watchdog local del túnel.
 - Validación de una sola cita activa por cliente (bloquea una segunda reserva).
-- Pendiente: idempotencia fuerte y limpieza profunda del histórico de pruebas.
+- `/consulta` muestra estadísticas del cliente y `/ayuda` lista solo comandos de cliente.
+- Pendiente: idempotencia fuerte y mostrar solo horarios libres.
 
 ## Arquitectura
 
@@ -69,8 +70,9 @@ Bot Telegram
     │                 └── existe → si escribe una intención, recuerda usar los botones
     ├── /agenda (dueño) → menú Hoy / Semana → lista de citas
     ├── /consulta, /micita o /start (cliente)
-    │     → Mi próxima cita [Reprogramar / Cancelar / Nueva cita]
+    │     → Mi próxima cita + estadísticas [Reprogramar / Cancelar / Nueva cita]
     │     → o "No tienes cita" [Agendar]
+    ├── /ayuda (cliente) → solo comandos de cliente (no muestra /agenda)
     └── callback → answerCallbackQuery
                   → Code: parsea acción e id del cliente
                   → Data table: actualiza proximo_recordatorio
@@ -459,8 +461,9 @@ Hay una cita de prueba **"Test cierre"** para hoy a las 15:00 para validarlo.
 
 1. Publica **"Bot Telegram"**.
 2. Desde el chat del cliente envía `/consulta`, `/micita` o `/start`.
-3. Si tiene cita: verá fecha, hora, negocio y servicio, con **Reprogramar / Cancelar / Nueva cita**.
+3. Si tiene cita: verá fecha, hora, negocio y servicio, más sus estadísticas (última visita, servicios realizados, canceladas, no asistió, frecuencia y cliente desde), con **Reprogramar / Cancelar / Nueva cita**.
 4. Si no tiene cita: verá "No tienes una cita agendada" con **Agendar**.
+5. `/ayuda` lista solo los comandos de cliente: `/consulta`, `/micita`, `/start` y `/ayuda`. El comando de dueño `/agenda` no se muestra.
 
 ## Agregar un cliente nuevo (tercero)
 
