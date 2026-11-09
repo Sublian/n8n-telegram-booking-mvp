@@ -213,7 +213,7 @@
 - [x] Evitar varias citas activas por cliente: bloquea al pulsar Agendar/Nueva cita (no al final), oculta el botón cuando ya hay cita y sugiere `/consulta`.
 - [x] Agenda demo fresca (citas de hoy/mañana) y logs de prueba limpios.
 - [x] Watchdog local del túnel para la demo sin VPS (`scripts/tunnel-watchdog.ps1`).
-- [ ] Mostrar solo horarios libres (hoy se muestran todos y se valida al elegir).
+- [x] Mostrar solo horarios libres con teclado dinámico; si no hay, pedir otro día.
 - [x] Reprogramar/cancelar desde el cliente (botones en el aviso de 24 h).
 - [x] Recordatorios 24 h y 2 h antes (workflow "Recordatorios de cita" cada 15 min, flags `recordatorio_24h`/`recordatorio_2h`). Pendiente publicar.
 - [x] Estado `no_asistio` desde el cierre diario.

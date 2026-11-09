@@ -39,7 +39,8 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 - Validación de una sola cita activa por cliente, evaluada al pulsar Agendar/Nueva cita; el botón se oculta cuando ya hay cita.
 - `/consulta` muestra estadísticas del cliente y `/ayuda` lista solo comandos de cliente.
 - Aviso de asistencia a la hora de la cita y opciones **Pendientes / Métricas** en `/agenda`.
-- Pendiente: idempotencia fuerte y mostrar solo horarios libres.
+- El teclado de horarios muestra solo franjas libres (dinámico).
+- Pendiente: idempotencia fuerte, CRM y producción/WhatsApp.
 
 ## Arquitectura
 
@@ -405,8 +406,8 @@ Resultado esperado: 2 mensajes, 2 filas `ok` en `envios`, 1 fila `error` y un re
 ### Probar la agenda
 
 1. Ejecuta **"Segunda"** con un cliente vencido y pulsa **"Sí, agendar"** en Telegram.
-2. Elige una de las fechas (o escríbela como `2026-11-07` o `07/11`) y luego una franja de 30 min.
-3. Debe crearse la cita en `citas`, el mensaje del recordatorio pierde los botones y el dueño recibe el aviso con **Rechazar**.
+2. Elige una de las fechas (o escríbela como `2026-11-07` o `07/11`). El teclado mostrará **solo las franjas libres**; si no queda ninguna, pedirá elegir otro día.
+3. Al elegir una franja libre, se crea la cita en `citas`, el mensaje del recordatorio pierde los botones y el dueño recibe el aviso con **Rechazar**. Si la franja se ocupó entre el teclado y el clic, se responde "ocupado" y se refresca el teclado.
 4. Pulsa **Rechazar** desde el chat del dueño: la cita pasa a `cancelada` y el cliente recibe nuevas fechas para elegir otro horario.
 
 ### Citas de prueba

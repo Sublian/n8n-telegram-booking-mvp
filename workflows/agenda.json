@@ -584,149 +584,13 @@
     },
     {
       "parameters": {
-        "jsCode": "const t = $('Entrada Agenda').first().json;\nreturn [{ json: { chat_id: t.chat_id, cliente_id: t.cliente_id, fecha: t.fecha } }];"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        480,
-        -80
-      ],
-      "id": "7244eeb3-e652-45e2-9774-de3c423385a3",
-      "name": "Destino horarios"
-    },
-    {
-      "parameters": {
         "chatId": "={{ $json.chat_id }}",
-        "text": "=Elige un horario para el {{ $json.fecha }} (14:00 a 21:30).",
+        "text": "={{ $json.texto }}",
         "additionalFields": {
           "appendAttribution": false
         },
         "replyMarkup": "inlineKeyboard",
-        "inlineKeyboard": {
-          "rows": [
-            {
-              "row": {
-                "buttons": [
-                  {
-                    "text": "14:00",
-                    "additionalFields": {
-                      "callback_data": "={{ 'hora:' + $json.fecha + ':14:00:' + $json.cliente_id }}"
-                    }
-                  },
-                  {
-                    "text": "14:30",
-                    "additionalFields": {
-                      "callback_data": "={{ 'hora:' + $json.fecha + ':14:30:' + $json.cliente_id }}"
-                    }
-                  },
-                  {
-                    "text": "15:00",
-                    "additionalFields": {
-                      "callback_data": "={{ 'hora:' + $json.fecha + ':15:00:' + $json.cliente_id }}"
-                    }
-                  },
-                  {
-                    "text": "15:30",
-                    "additionalFields": {
-                      "callback_data": "={{ 'hora:' + $json.fecha + ':15:30:' + $json.cliente_id }}"
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "row": {
-                "buttons": [
-                  {
-                    "text": "16:00",
-                    "additionalFields": {
-                      "callback_data": "={{ 'hora:' + $json.fecha + ':16:00:' + $json.cliente_id }}"
-                    }
-                  },
-                  {
-                    "text": "16:30",
-                    "additionalFields": {
-                      "callback_data": "={{ 'hora:' + $json.fecha + ':16:30:' + $json.cliente_id }}"
-                    }
-                  },
-                  {
-                    "text": "17:00",
-                    "additionalFields": {
-                      "callback_data": "={{ 'hora:' + $json.fecha + ':17:00:' + $json.cliente_id }}"
-                    }
-                  },
-                  {
-                    "text": "17:30",
-                    "additionalFields": {
-                      "callback_data": "={{ 'hora:' + $json.fecha + ':17:30:' + $json.cliente_id }}"
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "row": {
-                "buttons": [
-                  {
-                    "text": "18:00",
-                    "additionalFields": {
-                      "callback_data": "={{ 'hora:' + $json.fecha + ':18:00:' + $json.cliente_id }}"
-                    }
-                  },
-                  {
-                    "text": "18:30",
-                    "additionalFields": {
-                      "callback_data": "={{ 'hora:' + $json.fecha + ':18:30:' + $json.cliente_id }}"
-                    }
-                  },
-                  {
-                    "text": "19:00",
-                    "additionalFields": {
-                      "callback_data": "={{ 'hora:' + $json.fecha + ':19:00:' + $json.cliente_id }}"
-                    }
-                  },
-                  {
-                    "text": "19:30",
-                    "additionalFields": {
-                      "callback_data": "={{ 'hora:' + $json.fecha + ':19:30:' + $json.cliente_id }}"
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "row": {
-                "buttons": [
-                  {
-                    "text": "20:00",
-                    "additionalFields": {
-                      "callback_data": "={{ 'hora:' + $json.fecha + ':20:00:' + $json.cliente_id }}"
-                    }
-                  },
-                  {
-                    "text": "20:30",
-                    "additionalFields": {
-                      "callback_data": "={{ 'hora:' + $json.fecha + ':20:30:' + $json.cliente_id }}"
-                    }
-                  },
-                  {
-                    "text": "21:00",
-                    "additionalFields": {
-                      "callback_data": "={{ 'hora:' + $json.fecha + ':21:00:' + $json.cliente_id }}"
-                    }
-                  },
-                  {
-                    "text": "21:30",
-                    "additionalFields": {
-                      "callback_data": "={{ 'hora:' + $json.fecha + ':21:30:' + $json.cliente_id }}"
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        }
+        "inlineKeyboard": "={{ $json.keyboard }}"
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -2939,6 +2803,117 @@
       ],
       "id": "5d2123fd-f08b-49df-bd6c-e08cae0efef7",
       "name": "Armar metricas"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "fecha",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada Agenda').first().json.fecha }}"
+            },
+            {
+              "keyName": "estado",
+              "condition": "eq",
+              "keyValue": "confirmada"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        -80
+      ],
+      "id": "d901c987-259c-4e4d-8dd6-5f9c94ac722f",
+      "name": "Get citas fecha",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const t = $('Entrada Agenda').first().json;\nconst fecha = String(t.fecha || '');\nconst cliente_id = String(t.cliente_id || '');\nconst chat_id = String(t.chat_id || '');\nconst citas = $('Get citas fecha').all().map(i => i.json).filter(c => c.fecha === fecha && c.estado === 'confirmada');\nconst occupied = new Set(citas.map(c => String(c.hora_inicio)));\nconst [ah, am] = String($env.HORA_APERTURA || '14:00').split(':').map(Number);\nconst [ch, cm] = String($env.HORA_CIERRE || '22:00').split(':').map(Number);\nconst dur = Number($env.DURACION_SERVICIO || 30);\nconst start = ah * 60 + am;\nconst end = ch * 60 + cm;\nconst libres = [];\nfor (let m = start; m + dur <= end; m += dur) {\n  const hh = String(Math.floor(m / 60)).padStart(2, '0');\n  const mm = String(m % 60).padStart(2, '0');\n  const hora = `${hh}:${mm}`;\n  if (!occupied.has(hora)) libres.push(hora);\n}\nconst buttons = libres.map(hora => ({ text: hora, additionalFields: { callback_data: `hora:${fecha}:${hora}:${cliente_id}` } }));\nconst rows = [];\nfor (let i = 0; i < buttons.length; i += 4) rows.push({ row: { buttons: buttons.slice(i, i + 4) } });\nconst hay = libres.length > 0;\nconst texto = hay ? `Horarios disponibles para el ${fecha}. Elige uno:` : `No hay horarios disponibles para el ${fecha}. Elige otro día.`;\nreturn [{ json: { chat_id, fecha, hay, texto, keyboard: { rows } } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        -80
+      ],
+      "id": "e0e5f899-2422-44ec-b871-570e0bcec141",
+      "name": "Armar horarios"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fa1ced7b-e6ca-40f9-8356-84921df34f84",
+              "leftValue": "={{ $json.hay }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        -80
+      ],
+      "id": "db4cba58-e0d9-4065-910f-3efe8070e64f",
+      "name": "¿Hay horarios?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        20
+      ],
+      "id": "cfa40931-4f6a-400a-ac8b-01eb736cee10",
+      "name": "Responder sin horarios",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
     }
   ],
   "connections": {
@@ -2964,7 +2939,7 @@
         ],
         [
           {
-            "node": "Destino horarios",
+            "node": "Get citas fecha",
             "type": "main",
             "index": 0
           }
@@ -3074,17 +3049,6 @@
         ]
       ]
     },
-    "Destino horarios": {
-      "main": [
-        [
-          {
-            "node": "Enviar horarios",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Buscar cita exacta": {
       "main": [
         [
@@ -3162,7 +3126,7 @@
       "main": [
         [
           {
-            "node": "Destino horarios",
+            "node": "Get citas fecha",
             "type": "main",
             "index": 0
           }
@@ -3565,6 +3529,46 @@
         [
           {
             "node": "Enviar agenda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get citas fecha": {
+      "main": [
+        [
+          {
+            "node": "Armar horarios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar horarios": {
+      "main": [
+        [
+          {
+            "node": "¿Hay horarios?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay horarios?": {
+      "main": [
+        [
+          {
+            "node": "Enviar horarios",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder sin horarios",
             "type": "main",
             "index": 0
           }
