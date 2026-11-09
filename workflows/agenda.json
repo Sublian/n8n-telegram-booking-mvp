@@ -9,14 +9,13 @@
       "typeVersion": 1.3,
       "position": [
         0,
-        0
+        256
       ],
       "id": "9ff64509-1bd8-4ca7-b86a-4901ca211f12",
       "name": "Entrada Agenda"
     },
     {
       "parameters": {
-        "mode": "rules",
         "rules": {
           "values": [
             {
@@ -306,6 +305,30 @@
               },
               "renameOutput": true,
               "outputKey": "agenda_metricas"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "244bb6a0-c645-44e8-ab95-080ea9a2fd97",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "^resena$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "resena"
             }
           ]
         },
@@ -316,15 +339,14 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.5,
       "position": [
-        240,
-        0
+        224,
+        96
       ],
       "id": "add70e64-b2c6-4122-b389-fb3afffed269",
       "name": "Tipo de solicitud"
     },
     {
       "parameters": {
-        "operation": "insert",
         "dataTableId": {
           "__rl": true,
           "mode": "list",
@@ -416,43 +438,42 @@
               "removed": false
             }
           ]
-        }
+        },
+        "options": {}
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        480,
-        -320
+        896,
+        -224
       ],
       "id": "a859e0d1-2752-4a6b-bf6d-0123cc0d7e24",
       "name": "Registrar intencion"
     },
     {
       "parameters": {
-        "resource": "message",
         "operation": "editMessageText",
-        "messageType": "message",
         "chatId": "={{ $('Entrada Agenda').first().json.chat_id }}",
         "messageId": "={{ $('Entrada Agenda').first().json.mensaje_id }}",
         "text": "={{ $('Entrada Agenda').first().json.texto_original || 'Recordatorio respondido' }}",
-        "replyMarkup": "none",
         "additionalFields": {}
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        720,
-        -320
+        1120,
+        -224
       ],
       "id": "493fb4f1-7219-4c01-8202-82e19e940a32",
       "name": "Editar recordatorio",
-      "onError": "continueRegularOutput",
+      "webhookId": "f8c8b50b-e0b2-4d3d-a110-e9f20c56c085",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
           "name": "Telegram account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -461,8 +482,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        960,
-        -320
+        1344,
+        -224
       ],
       "id": "8c45746c-e6af-4bc4-8bce-e8ff14a88879",
       "name": "Destino fechas"
@@ -471,9 +492,6 @@
       "parameters": {
         "chatId": "={{ $json.chat_id }}",
         "text": "=¿Qué día te gustaría? Elige una fecha de los próximos 7 días.",
-        "additionalFields": {
-          "appendAttribution": false
-        },
         "replyMarkup": "inlineKeyboard",
         "inlineKeyboard": {
           "rows": [
@@ -562,19 +580,23 @@
               }
             }
           ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
         }
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1200,
-        -320
+        1792,
+        48
       ],
       "id": "22515f70-0d77-4421-950d-a096cac8c5be",
       "name": "Enviar fechas",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "webhookId": "126b9399-33d9-4709-abbe-ef13520c3631",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -586,23 +608,23 @@
       "parameters": {
         "chatId": "={{ $json.chat_id }}",
         "text": "={{ $json.texto }}",
+        "replyMarkup": "inlineKeyboard",
         "additionalFields": {
           "appendAttribution": false
-        },
-        "replyMarkup": "inlineKeyboard",
-        "inlineKeyboard": "={{ $json.keyboard }}"
+        }
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        720,
-        -80
+        2240,
+        352
       ],
       "id": "5bb5531a-7a37-4ce5-b2bd-979057af5ba5",
       "name": "Enviar horarios",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "webhookId": "9ff6660e-90db-4eb7-82d2-1ffa59f3abb6",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -620,35 +642,30 @@
           "cachedResultName": "citas",
           "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
         },
-        "returnAll": false,
-        "limit": 1,
         "matchType": "allConditions",
         "filters": {
           "conditions": [
             {
               "keyName": "fecha",
-              "condition": "eq",
               "keyValue": "={{ $('Entrada Agenda').first().json.fecha }}"
             },
             {
               "keyName": "hora_inicio",
-              "condition": "eq",
               "keyValue": "={{ $('Entrada Agenda').first().json.hora }}"
             },
             {
               "keyName": "estado",
-              "condition": "eq",
               "keyValue": "confirmada"
             }
           ]
         },
-        "options": {}
+        "limit": 1
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        480,
-        160
+        896,
+        240
       ],
       "id": "cd032d5f-bf72-4a5c-8609-ea357708aac7",
       "name": "Buscar cita exacta",
@@ -682,15 +699,14 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        720,
-        160
+        1120,
+        240
       ],
       "id": "fcb6ebdf-be7a-4709-8e4f-f855aee5131a",
       "name": "¿Libre?"
     },
     {
       "parameters": {
-        "operation": "insert",
         "dataTableId": {
           "__rl": true,
           "mode": "list",
@@ -826,13 +842,14 @@
               "removed": false
             }
           ]
-        }
+        },
+        "options": {}
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        960,
-        80
+        1344,
+        144
       ],
       "id": "ab13f9c3-4a74-43e4-8f82-32944786b859",
       "name": "Crear cita"
@@ -841,9 +858,6 @@
       "parameters": {
         "chatId": "={{ $env.DUENO_CHAT_ID }}",
         "text": "=Nueva cita: {{ $json.nombre }} el {{ $json.fecha }} a las {{ $json.hora_inicio }}. Servicio: {{ $json.servicio }}.",
-        "additionalFields": {
-          "appendAttribution": false
-        },
         "replyMarkup": "inlineKeyboard",
         "inlineKeyboard": {
           "rows": [
@@ -860,19 +874,23 @@
               }
             }
           ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
         }
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1200,
-        80
+        1568,
+        144
       ],
       "id": "b753ded8-520c-467f-8978-76d210a05430",
       "name": "Notificar dueno cita",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "webhookId": "3cbd9c75-a106-4ad0-8a94-3947f29dff73",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -891,14 +909,15 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1440,
-        80
+        1792,
+        528
       ],
       "id": "f0efe7eb-5738-491c-b516-24f50cdf5139",
       "name": "Confirmar cliente",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "webhookId": "ade1305c-901e-424e-94a1-72d1492a767a",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -916,6 +935,7 @@
           "cachedResultName": "conversaciones",
           "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/6nwqUQjjmN40HClR"
         },
+        "matchType": "allConditions",
         "filters": {
           "conditions": [
             {
@@ -1011,43 +1031,41 @@
             }
           ]
         },
-        "matchType": "allConditions"
+        "options": {}
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1680,
-        80
+        2016,
+        736
       ],
       "id": "f0791146-283b-451b-94d3-ea80ed438912",
       "name": "Actualizar conversacion"
     },
     {
       "parameters": {
-        "resource": "message",
         "operation": "editMessageText",
-        "messageType": "message",
         "chatId": "={{ $('Entrada Agenda').first().json.chat_id }}",
         "messageId": "={{ $('Entrada Agenda').first().json.mensaje_id }}",
         "text": "={{ $('Entrada Agenda').first().json.texto_original || 'Horario seleccionado' }}",
-        "replyMarkup": "none",
         "additionalFields": {}
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1920,
-        80
+        2240,
+        736
       ],
       "id": "1ca829db-4751-4ad2-8df2-de4794a92abd",
       "name": "Editar horarios",
-      "onError": "continueRegularOutput",
+      "webhookId": "efdffdbf-53e3-45ec-bc6d-31ebe9b003c1",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
           "name": "Telegram account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -1060,14 +1078,15 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        960,
-        260
+        1344,
+        336
       ],
       "id": "2129164e-848c-43e8-bc12-857143525eb8",
       "name": "Responder ocupado",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "webhookId": "65ef6a88-dbca-437b-b00b-e50bfc9c57d2",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -1085,25 +1104,21 @@
           "cachedResultName": "citas",
           "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
         },
-        "returnAll": false,
-        "limit": 1,
         "matchType": "allConditions",
         "filters": {
           "conditions": [
             {
-              "keyName": "id",
-              "condition": "eq",
               "keyValue": "={{ $('Entrada Agenda').first().json.cita_id }}"
             }
           ]
         },
-        "options": {}
+        "limit": 1
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        480,
-        440
+        896,
+        528
       ],
       "id": "2980c5d5-5de6-4039-979d-ddc37ea2317a",
       "name": "Buscar cita dueno",
@@ -1122,7 +1137,6 @@
         "filters": {
           "conditions": [
             {
-              "keyName": "id",
               "keyValue": "={{ $('Entrada Agenda').first().json.cita_id }}"
             }
           ]
@@ -1245,13 +1259,14 @@
               "removed": false
             }
           ]
-        }
+        },
+        "options": {}
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        720,
-        440
+        1120,
+        528
       ],
       "id": "a8f39cdb-16ef-48a5-a96b-e12a06e63af7",
       "name": "Cancelar cita"
@@ -1267,14 +1282,15 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        960,
-        440
+        1344,
+        528
       ],
       "id": "231ee50b-3642-4b26-9043-babaa12b1042",
       "name": "Avisar cliente rechazo",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "webhookId": "a9356b50-f87f-4707-8ab2-c3903de4a86f",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -1289,8 +1305,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1200,
-        440
+        1568,
+        528
       ],
       "id": "7c00d05d-b0e2-45e1-a374-3f4fba8293f8",
       "name": "Destino fechas rechazo"
@@ -1305,25 +1321,21 @@
           "cachedResultName": "citas",
           "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
         },
-        "returnAll": false,
-        "limit": 1,
         "matchType": "allConditions",
         "filters": {
           "conditions": [
             {
-              "keyName": "id",
-              "condition": "eq",
               "keyValue": "={{ $('Entrada Agenda').first().json.cita_id }}"
             }
           ]
         },
-        "options": {}
+        "limit": 1
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        480,
-        620
+        448,
+        912
       ],
       "id": "29b5c8cf-19c9-475e-852a-212f6914e9de",
       "name": "Buscar cita cierre",
@@ -1357,8 +1369,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        720,
-        620
+        672,
+        912
       ],
       "id": "e759f82c-5899-4775-8b7b-5c8eba807321",
       "name": "¿Es realizada?"
@@ -1377,8 +1389,6 @@
         "filters": {
           "conditions": [
             {
-              "keyName": "id",
-              "condition": "eq",
               "keyValue": "={{ $('Entrada Agenda').first().json.cita_id }}"
             }
           ]
@@ -1521,13 +1531,14 @@
               "removed": false
             }
           ]
-        }
+        },
+        "options": {}
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        960,
-        520
+        896,
+        816
       ],
       "id": "3243559d-cba9-4f0a-8572-4be837f0941c",
       "name": "Marcar realizada"
@@ -1542,25 +1553,21 @@
           "cachedResultName": "clientes",
           "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/6cstAztCCZ2dwlr5"
         },
-        "returnAll": false,
-        "limit": 1,
         "matchType": "allConditions",
         "filters": {
           "conditions": [
             {
-              "keyName": "id",
-              "condition": "eq",
               "keyValue": "={{ $('Buscar cita cierre').first().json.cliente_id }}"
             }
           ]
         },
-        "options": {}
+        "limit": 1
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1200,
-        520
+        1120,
+        816
       ],
       "id": "c018562b-0739-4fa0-9ca0-95a7b046670c",
       "name": "Buscar cliente cierre",
@@ -1573,8 +1580,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1440,
-        520
+        1344,
+        816
       ],
       "id": "b37f8e9e-7d4e-4389-8761-358eee54d8f5",
       "name": "Calcular proximo"
@@ -1593,8 +1600,6 @@
         "filters": {
           "conditions": [
             {
-              "keyName": "id",
-              "condition": "eq",
               "keyValue": "={{ $('Buscar cliente cierre').first().json.id }}"
             }
           ]
@@ -1708,13 +1713,14 @@
               "removed": false
             }
           ]
-        }
+        },
+        "options": {}
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1680,
-        520
+        1568,
+        816
       ],
       "id": "53c762f8-b6dc-47c1-a29f-0edb77f739a5",
       "name": "Actualizar cliente"
@@ -1730,14 +1736,15 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1920,
-        520
+        1792,
+        912
       ],
       "id": "f8e4f19f-6261-4f04-afda-0646519b72e5",
       "name": "Confirmar dueno realizada",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "webhookId": "26b0cc5b-c0f0-4857-8254-3d8623597c25",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -1759,8 +1766,6 @@
         "filters": {
           "conditions": [
             {
-              "keyName": "id",
-              "condition": "eq",
               "keyValue": "={{ $('Entrada Agenda').first().json.cita_id }}"
             }
           ]
@@ -1903,13 +1908,14 @@
               "removed": false
             }
           ]
-        }
+        },
+        "options": {}
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        960,
-        720
+        1568,
+        1008
       ],
       "id": "4fa7980b-81fd-4ad4-8c11-74d204b9626f",
       "name": "Marcar no_asistio"
@@ -1925,14 +1931,15 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1200,
-        720
+        1792,
+        1104
       ],
       "id": "e0705968-9f6a-497d-90b1-db53535aa410",
       "name": "Confirmar dueno no_asistio",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "webhookId": "776f857d-9fea-4645-9bc8-4b4d912aa512",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -1942,30 +1949,28 @@
     },
     {
       "parameters": {
-        "resource": "message",
         "operation": "editMessageText",
-        "messageType": "message",
         "chatId": "={{ $('Entrada Agenda').first().json.chat_id }}",
         "messageId": "={{ $('Entrada Agenda').first().json.mensaje_id }}",
         "text": "={{ $('Entrada Agenda').first().json.texto_original || 'Cierre de cita' }}",
-        "replyMarkup": "none",
         "additionalFields": {}
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1440,
-        720
+        2016,
+        1120
       ],
       "id": "888b2145-2aa5-42d8-b462-e826502cf301",
       "name": "Editar mensaje cierre",
-      "onError": "continueRegularOutput",
+      "webhookId": "f719b7d8-a5f4-4ee4-ab4d-be46af61116b",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
           "name": "Telegram account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -1977,24 +1982,22 @@
           "cachedResultName": "citas",
           "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
         },
-        "returnAll": true,
         "matchType": "allConditions",
         "filters": {
           "conditions": [
             {
               "keyName": "fecha",
-              "condition": "eq",
               "keyValue": "={{ $now.toFormat('yyyy-MM-dd') }}"
             }
           ]
         },
-        "options": {}
+        "returnAll": true
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        480,
-        900
+        448,
+        1168
       ],
       "id": "b2107a9b-6f85-4db0-9a33-d396ac464a51",
       "name": "Get citas hoy",
@@ -2010,7 +2013,6 @@
           "cachedResultName": "citas",
           "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
         },
-        "returnAll": true,
         "matchType": "allConditions",
         "filters": {
           "conditions": [
@@ -2026,13 +2028,13 @@
             }
           ]
         },
-        "options": {}
+        "returnAll": true
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        480,
-        1080
+        448,
+        1360
       ],
       "id": "105e2cd8-853e-47fa-b106-224d68a865cf",
       "name": "Get citas semana",
@@ -2045,8 +2047,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        720,
-        900
+        672,
+        1168
       ],
       "id": "ccca90c0-7cad-44d3-9d69-5fcc9c31a91f",
       "name": "Armar agenda hoy"
@@ -2058,8 +2060,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        720,
-        1080
+        672,
+        1360
       ],
       "id": "b7267eb7-820a-4e5b-9864-870d85ab5140",
       "name": "Armar agenda semana"
@@ -2075,14 +2077,15 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        960,
-        990
+        896,
+        1264
       ],
       "id": "88526778-cfd9-4ed1-995e-ec70e073384f",
       "name": "Enviar agenda",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "webhookId": "3ed2c49c-4bb0-4ca6-98c9-757ac0153f4b",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -2100,25 +2103,21 @@
           "cachedResultName": "citas",
           "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
         },
-        "returnAll": false,
-        "limit": 1,
         "matchType": "allConditions",
         "filters": {
           "conditions": [
             {
-              "keyName": "id",
-              "condition": "eq",
               "keyValue": "={{ $('Entrada Agenda').first().json.cita_id }}"
             }
           ]
         },
-        "options": {}
+        "limit": 1
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        480,
-        1260
+        448,
+        1552
       ],
       "id": "102b7044-7e8d-4017-ac12-235740a39556",
       "name": "Buscar cita cliente",
@@ -2138,8 +2137,6 @@
         "filters": {
           "conditions": [
             {
-              "keyName": "id",
-              "condition": "eq",
               "keyValue": "={{ $('Entrada Agenda').first().json.cita_id }}"
             }
           ]
@@ -2282,13 +2279,14 @@
               "removed": false
             }
           ]
-        }
+        },
+        "options": {}
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        720,
-        1260
+        672,
+        1552
       ],
       "id": "6fa42a22-b53e-4389-90e7-b5004ea7baa9",
       "name": "Cancelar cita cliente"
@@ -2321,8 +2319,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        960,
-        1260
+        896,
+        1552
       ],
       "id": "fcfd7853-a11d-4f4a-af55-3effa21a50f1",
       "name": "¿Es cancelacion?"
@@ -2338,14 +2336,15 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1200,
-        1160
+        1568,
+        1360
       ],
       "id": "53a375e0-72ec-4068-b8ad-a34d862423da",
       "name": "Avisar cliente cancelacion",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "webhookId": "e10096c4-7961-4e23-b528-48fc13fac4d4",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -2364,14 +2363,15 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1440,
-        1160
+        1792,
+        1456
       ],
       "id": "d26e1550-1e40-4705-8440-3c7c851fc2dd",
       "name": "Notificar dueno cancelacion",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "webhookId": "e1fd2659-5190-4879-85d5-44ea3f5de313",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -2390,14 +2390,15 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1200,
-        1360
+        1120,
+        1648
       ],
       "id": "6f70763a-1ab3-4e23-a3fd-e58b0f4fc86e",
       "name": "Avisar cliente reprogramar",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "webhookId": "adef4f5f-a39f-45bb-a3d6-83e910d5bdfd",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -2416,14 +2417,15 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1440,
-        1360
+        1344,
+        1648
       ],
       "id": "1c5190cb-c571-48ba-85ff-ab5321868752",
       "name": "Notificar dueno reprogramacion",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "webhookId": "239a5e80-d943-4442-a3ae-6b9e198b16ad",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -2438,38 +2440,36 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1680,
-        1360
+        1568,
+        1648
       ],
       "id": "81bef846-8583-445c-846b-8c295922ebc5",
       "name": "Destino fechas cliente"
     },
     {
       "parameters": {
-        "resource": "message",
         "operation": "editMessageText",
-        "messageType": "message",
         "chatId": "={{ $('Entrada Agenda').first().json.chat_id }}",
         "messageId": "={{ $('Entrada Agenda').first().json.mensaje_id }}",
         "text": "={{ $('Entrada Agenda').first().json.texto_original || 'Recordatorio de cita' }}",
-        "replyMarkup": "none",
         "additionalFields": {}
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1920,
-        1260
+        2016,
+        160
       ],
       "id": "bb02259d-df6c-47dc-af1e-1f4214e5577b",
       "name": "Editar mensaje cita",
-      "onError": "continueRegularOutput",
+      "webhookId": "30b0f392-fe10-47ff-900d-24e3d044c415",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
           "name": "Telegram account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -2481,19 +2481,15 @@
           "cachedResultName": "citas",
           "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
         },
-        "returnAll": false,
-        "limit": 1,
         "matchType": "allConditions",
         "filters": {
           "conditions": [
             {
               "keyName": "chat_id",
-              "condition": "eq",
               "keyValue": "={{ $('Entrada Agenda').first().json.chat_id }}"
             },
             {
               "keyName": "estado",
-              "condition": "eq",
               "keyValue": "confirmada"
             },
             {
@@ -2503,12 +2499,12 @@
             }
           ]
         },
-        "options": {}
+        "limit": 1
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        720,
+        448,
         160
       ],
       "id": "830f6617-e969-4982-abaa-b5720ecceba1",
@@ -2543,7 +2539,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        960,
+        672,
         160
       ],
       "id": "73e089f7-1c33-430d-982f-bb53f495b43b",
@@ -2560,14 +2556,15 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1200,
-        60
+        896,
+        -416
       ],
       "id": "68bb96f6-6a94-47c4-88df-47e903bce371",
       "name": "Responder cita activa",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "webhookId": "adc1e005-55fb-4ccd-a907-9359c5fea9eb",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -2585,19 +2582,15 @@
           "cachedResultName": "citas",
           "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
         },
-        "returnAll": false,
-        "limit": 1,
         "matchType": "allConditions",
         "filters": {
           "conditions": [
             {
               "keyName": "chat_id",
-              "condition": "eq",
               "keyValue": "={{ $('Entrada Agenda').first().json.chat_id }}"
             },
             {
               "keyName": "estado",
-              "condition": "eq",
               "keyValue": "confirmada"
             },
             {
@@ -2607,13 +2600,13 @@
             }
           ]
         },
-        "options": {}
+        "limit": 1
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        480,
-        -420
+        448,
+        -416
       ],
       "id": "e8bb0a56-3603-467f-aa1d-e5d8e1c25d89",
       "name": "Buscar cita activa inicio",
@@ -2647,8 +2640,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        720,
-        -420
+        672,
+        -416
       ],
       "id": "421e7034-d287-4ad5-8571-47476061164c",
       "name": "¿Tiene cita activa inicio?"
@@ -2663,29 +2656,26 @@
           "cachedResultName": "citas",
           "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
         },
-        "returnAll": true,
         "matchType": "allConditions",
         "filters": {
           "conditions": [
             {
               "keyName": "fecha",
-              "condition": "eq",
               "keyValue": "={{ $now.toFormat('yyyy-MM-dd') }}"
             },
             {
               "keyName": "estado",
-              "condition": "eq",
               "keyValue": "confirmada"
             }
           ]
         },
-        "options": {}
+        "returnAll": true
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        480,
-        1720
+        448,
+        1744
       ],
       "id": "b87aba59-afe6-4a1b-b4e4-fc4dc6bf668f",
       "name": "Get citas pendientes",
@@ -2698,8 +2688,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        720,
-        1720
+        672,
+        1744
       ],
       "id": "3c133372-9583-41c2-a980-ecc8f688da36",
       "name": "Armar pendientes"
@@ -2708,9 +2698,6 @@
       "parameters": {
         "chatId": "={{ $env.DUENO_CHAT_ID }}",
         "text": "={{ $json.texto }}",
-        "additionalFields": {
-          "appendAttribution": false
-        },
         "replyMarkup": "inlineKeyboard",
         "inlineKeyboard": {
           "rows": [
@@ -2733,19 +2720,23 @@
               }
             }
           ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
         }
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        960,
-        1720
+        896,
+        1744
       ],
       "id": "60961356-773c-4a24-9334-48dfbf5a4e63",
       "name": "Enviar pendientes",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
+      "webhookId": "2ed1bdbb-9aeb-4e78-a973-7d17c290b781",
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -2763,7 +2754,6 @@
           "cachedResultName": "citas",
           "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
         },
-        "returnAll": true,
         "matchType": "allConditions",
         "filters": {
           "conditions": [
@@ -2779,13 +2769,13 @@
             }
           ]
         },
-        "options": {}
+        "returnAll": true
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        480,
-        1900
+        448,
+        1936
       ],
       "id": "2836e77d-64e5-450b-90df-182591c39e84",
       "name": "Get citas metricas",
@@ -2793,13 +2783,13 @@
     },
     {
       "parameters": {
-        "jsCode": "const today = $now.toFormat('yyyy-MM-dd');\nconst from = $now.minus({days:7}).toFormat('yyyy-MM-dd');\nconst to = $now.plus({days:7}).toFormat('yyyy-MM-dd');\nconst citas = $('Get citas metricas').all().map(i => i.json).filter(c => c.fecha >= from && c.fecha <= to);\nconst pasadas = citas.filter(c => c.fecha < today);\nconst realizadas = pasadas.filter(c => c.estado === 'realizada').length;\nconst noAsistio = pasadas.filter(c => c.estado === 'no_asistio').length;\nconst canceladas = pasadas.filter(c => c.estado === 'cancelada').length;\nconst base = realizadas + noAsistio;\nconst tasa = base ? Math.round((noAsistio / base) * 100) : 0;\nconst futuras = citas.filter(c => c.fecha >= today && c.estado === 'confirmada').length;\nconst texto = `Métricas (últimos 7 días)\\n\\nRealizadas: ${realizadas}\\nNo asistió: ${noAsistio}\\nCanceladas: ${canceladas}\\nTasa de no-show: ${tasa}%\\n\\nPróximos 7 días: ${futuras} citas confirmadas.`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto } }];"
+        "jsCode": "const today = $now.toFormat('yyyy-MM-dd');\nconst from = $now.minus({days:7}).toFormat('yyyy-MM-dd');\nconst to = $now.plus({days:7}).toFormat('yyyy-MM-dd');\nconst toDateStr = (v) => { if (!v) return ''; if (v instanceof Date) return v.toISOString().slice(0,10); const s = String(v); const m = s.match(/^(\\d{4}-\\d{2}-\\d{2})/); return m ? m[1] : ''; };\nconst citas = $('Get citas metricas').all().map(i => i.json).filter(c => c.fecha >= from && c.fecha <= to);\nconst pasadas = citas.filter(c => c.fecha < today);\nconst realizadas = pasadas.filter(c => c.estado === 'realizada').length;\nconst noAsistio = pasadas.filter(c => c.estado === 'no_asistio').length;\nconst canceladas = pasadas.filter(c => c.estado === 'cancelada').length;\nconst base = realizadas + noAsistio;\nconst tasa = base ? Math.round((noAsistio / base) * 100) : 0;\nconst futuras = citas.filter(c => c.fecha >= today && c.estado === 'confirmada').length;\nconst resenas = $('Get resenas metricas').all().map(i => i.json).filter(r => toDateStr(r.created_at) >= from);\nconst promedio = resenas.length ? (resenas.reduce((s, r) => s + Number(r.calificacion || 0), 0) / resenas.length).toFixed(1) : 'Sin datos';\nconst texto = `Métricas (últimos 7 días)\\n\\nRealizadas: ${realizadas}\\nNo asistió: ${noAsistio}\\nCanceladas: ${canceladas}\\nTasa de no-show: ${tasa}%\\nCalificación promedio: ${promedio}${resenas.length ? ` (${resenas.length})` : ''}\\n\\nPróximos 7 días: ${futuras} citas confirmadas.`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        720,
-        1900
+        672,
+        1936
       ],
       "id": "5d2123fd-f08b-49df-bd6c-e08cae0efef7",
       "name": "Armar metricas"
@@ -2814,28 +2804,25 @@
           "cachedResultName": "citas",
           "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
         },
-        "returnAll": true,
         "matchType": "allConditions",
         "filters": {
           "conditions": [
             {
               "keyName": "fecha",
-              "condition": "eq",
               "keyValue": "={{ $('Entrada Agenda').first().json.fecha }}"
             },
             {
               "keyName": "estado",
-              "condition": "eq",
               "keyValue": "confirmada"
             }
           ]
         },
-        "options": {}
+        "returnAll": true
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        480,
+        1568,
         -80
       ],
       "id": "d901c987-259c-4e4d-8dd6-5f9c94ac722f",
@@ -2849,8 +2836,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        720,
-        -80
+        1792,
+        240
       ],
       "id": "e0e5f899-2422-44ec-b871-570e0bcec141",
       "name": "Armar horarios"
@@ -2883,8 +2870,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        960,
-        -80
+        2016,
+        352
       ],
       "id": "db4cba58-e0d9-4065-910f-3efe8070e64f",
       "name": "¿Hay horarios?"
@@ -2900,11 +2887,113 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1200,
-        20
+        2240,
+        544
       ],
       "id": "cfa40931-4f6a-400a-ac8b-01eb736cee10",
       "name": "Responder sin horarios",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "webhookId": "cfbce202-a866-4610-ab8e-50e2d62d9352",
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "59ac29ab-fd9f-4971-897a-725884fe1492",
+              "leftValue": "={{ $('Buscar cita cierre').first().json.origen !== 'test' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        700
+      ],
+      "id": "373966c1-bd4b-43be-94eb-d08475262ebc",
+      "name": "¿Pedir resena?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Buscar cita cierre').first().json.chat_id }}",
+        "text": "=Gracias por tu visita, {{ ($('Buscar cita cierre').first().json.nombre || '').split(' ')[0] }}. ¿Cómo calificarías el servicio?",
+        "additionalFields": {
+          "appendAttribution": false
+        },
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "1",
+                    "additionalFields": {
+                      "callback_data": "={{ 'resena:' + $('Buscar cita cierre').first().json.id + ':1' }}"
+                    }
+                  },
+                  {
+                    "text": "2",
+                    "additionalFields": {
+                      "callback_data": "={{ 'resena:' + $('Buscar cita cierre').first().json.id + ':2' }}"
+                    }
+                  },
+                  {
+                    "text": "3",
+                    "additionalFields": {
+                      "callback_data": "={{ 'resena:' + $('Buscar cita cierre').first().json.id + ':3' }}"
+                    }
+                  },
+                  {
+                    "text": "4",
+                    "additionalFields": {
+                      "callback_data": "={{ 'resena:' + $('Buscar cita cierre').first().json.id + ':4' }}"
+                    }
+                  },
+                  {
+                    "text": "5",
+                    "additionalFields": {
+                      "callback_data": "={{ 'resena:' + $('Buscar cita cierre').first().json.id + ':5' }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2160,
+        600
+      ],
+      "id": "0e2f2dcd-3533-430b-ae13-9dd772332ddb",
+      "name": "Pedir resena",
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 3000,
@@ -2914,6 +3003,254 @@
           "name": "Telegram account"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "returnAll": false,
+        "limit": 1,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada Agenda').first().json.cita_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        2080
+      ],
+      "id": "d0b91522-d4a1-410a-9288-72726c9e7fe3",
+      "name": "Buscar cita resena",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "N8Lqm52p42Ve9SO1",
+          "cachedResultName": "resenas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/N8Lqm52p42Ve9SO1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "cita_id": "={{ $('Entrada Agenda').first().json.cita_id }}",
+            "cliente_id": "={{ $('Buscar cita resena').first().json.cliente_id }}",
+            "chat_id": "={{ $('Entrada Agenda').first().json.chat_id }}",
+            "nombre": "={{ $('Buscar cita resena').first().json.nombre }}",
+            "calificacion": "={{ Number($('Entrada Agenda').first().json.rating) }}",
+            "created_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "cita_id",
+              "displayName": "cita_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "cliente_id",
+              "displayName": "cliente_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "calificacion",
+              "displayName": "calificacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        2080
+      ],
+      "id": "a012fa67-8ff9-45a3-ae6f-e6dca63ef81c",
+      "name": "Registrar resena"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Entrada Agenda').first().json.chat_id }}",
+        "text": "=Gracias por tu calificación.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        2080
+      ],
+      "id": "b28c4ebc-e056-400d-883b-8bf6de26e7b3",
+      "name": "Agradecer resena",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.DUENO_CHAT_ID }}",
+        "text": "=El cliente {{ $('Buscar cita resena').first().json.nombre }} calificó con {{ $('Entrada Agenda').first().json.rating }}/5.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        2080
+      ],
+      "id": "fca66359-0a34-46ec-809a-640164a57540",
+      "name": "Notificar resena dueno",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "editMessageText",
+        "messageType": "message",
+        "chatId": "={{ $('Entrada Agenda').first().json.chat_id }}",
+        "messageId": "={{ $('Entrada Agenda').first().json.mensaje_id }}",
+        "text": "={{ $('Entrada Agenda').first().json.texto_original || 'Gracias por tu calificación.' }}",
+        "replyMarkup": "none",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        2080
+      ],
+      "id": "9e109bc5-6139-49eb-a929-8f3d44094475",
+      "name": "Editar mensaje resena",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "N8Lqm52p42Ve9SO1",
+          "cachedResultName": "resenas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/N8Lqm52p42Ve9SO1"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        1900
+      ],
+      "id": "293571ee-ed94-4701-9203-83d9966730ee",
+      "name": "Get resenas metricas",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        720,
+        1900
+      ],
+      "id": "038502d1-ddd8-412d-a2f5-8a5faa2888d2",
+      "name": "Unir metricas"
     }
   ],
   "connections": {
@@ -3010,6 +3347,18 @@
         [
           {
             "node": "Get citas metricas",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get resenas metricas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar cita resena",
             "type": "main",
             "index": 0
           }
@@ -3254,7 +3603,7 @@
       "main": [
         [
           {
-            "node": "Editar mensaje cierre",
+            "node": "¿Pedir resena?",
             "type": "main",
             "index": 0
           }
@@ -3517,7 +3866,7 @@
       "main": [
         [
           {
-            "node": "Armar metricas",
+            "node": "Unir metricas",
             "type": "main",
             "index": 0
           }
@@ -3569,6 +3918,101 @@
         [
           {
             "node": "Responder sin horarios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Pedir resena?": {
+      "main": [
+        [
+          {
+            "node": "Pedir resena",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Editar mensaje cierre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir resena": {
+      "main": [
+        [
+          {
+            "node": "Editar mensaje cierre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar cita resena": {
+      "main": [
+        [
+          {
+            "node": "Registrar resena",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar resena": {
+      "main": [
+        [
+          {
+            "node": "Agradecer resena",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agradecer resena": {
+      "main": [
+        [
+          {
+            "node": "Notificar resena dueno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar resena dueno": {
+      "main": [
+        [
+          {
+            "node": "Editar mensaje resena",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get resenas metricas": {
+      "main": [
+        [
+          {
+            "node": "Unir metricas",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Unir metricas": {
+      "main": [
+        [
+          {
+            "node": "Armar metricas",
             "type": "main",
             "index": 0
           }

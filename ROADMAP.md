@@ -33,6 +33,7 @@
 - Comando `/agenda` creado para el dueño, con menú Hoy / Semana y listados.
 - Comando `/consulta`, `/micita` o `/start` para el cliente: ve su próxima cita y puede cancelar, reprogramar o agendar.
 - Aviso de asistencia a la hora de la cita y `/agenda` con Pendientes / Métricas.
+- Post-servicio: el cliente califica 1–5 al marcar Realizada; promedio en Métricas.
 - Watchdog local del túnel (`scripts/tunnel-watchdog.ps1`) para demos sin VPS.
 - Pendiente: **publicar** "Bot Telegram", "Agenda", "Recordatorios de cita" y "Cierre del dia".
 
@@ -88,7 +89,8 @@
 - `envios`: `3n86UxSky56uR8Ai`
 - `config`: `UBnYDjVVQij7aoQV`
 - `conversaciones`: `6nwqUQjjmN40HClR` (`chat_id`, `nombre`, `accion`, `created_at`, `cliente_id`, `estado`, `mensaje_id`)
-- `citas`: `zesWyJdC5ADqb28X` (`cliente_id`, `chat_id`, `nombre`, `fecha`, `hora_inicio`, `hora_fin`, `duracion_min`, `servicio`, `estado`, `origen`, `created_at`, `recordatorio_24h`, `recordatorio_2h`)
+- `citas`: `zesWyJdC5ADqb28X` (`cliente_id`, `chat_id`, `nombre`, `fecha`, `hora_inicio`, `hora_fin`, `duracion_min`, `servicio`, `estado`, `origen`, `created_at`, `recordatorio_24h`, `recordatorio_2h`, `aviso_asistencia`)
+- `resenas`: `N8Lqm52p42Ve9SO1` (`cita_id`, `cliente_id`, `chat_id`, `nombre`, `calificacion`, `created_at`)
 
 ### 1.5.2 Workflow
 
@@ -229,7 +231,7 @@
 
 - [ ] Reactivación de clientes sin servicio hace 60/90 días.
 - [ ] Mensaje de cumpleaños.
-- [ ] Seguimiento post-servicio y solicitud de reseña.
+- [x] Seguimiento post-servicio y solicitud de reseña (1–5) con promedio en `/agenda → Métricas`.
 - [ ] Frecuencia distinta por tipo de servicio.
 - [ ] Segmentación por servicio o profesional.
 - [ ] Historial de servicios por cliente.

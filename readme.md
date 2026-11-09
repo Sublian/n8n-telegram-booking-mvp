@@ -40,7 +40,8 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 - `/consulta` muestra estadísticas del cliente y `/ayuda` lista solo comandos de cliente.
 - Aviso de asistencia a la hora de la cita y opciones **Pendientes / Métricas** en `/agenda`.
 - El teclado de horarios muestra solo franjas libres (dinámico).
-- Pendiente: idempotencia fuerte, CRM y producción/WhatsApp.
+- Post-servicio: el cliente califica 1–5 tras una cita realizada; promedio en Métricas.
+- Pendiente: idempotencia fuerte, reactivación/cumpleaños y producción/WhatsApp.
 
 ## Arquitectura
 
@@ -104,7 +105,8 @@ Agenda (invocada por Bot Telegram)
     → valida disponibilidad → crea cita confirmada
     → avisa al dueño (Rechazar) → confirma al cliente
     → si el dueño rechaza: cancela y el cliente elige otro horario
-    → /agenda Hoy / Semana → lista de citas al dueño
+    → /agenda Hoy / Semana / Pendientes / Métricas → lista de citas al dueño
+    → al marcar Realizada: pide calificación 1–5 al cliente y guarda en resenas
 
 Recordatorios de cita
   Cada 15 minutos
@@ -159,6 +161,10 @@ Pares `clave` / `valor`. Reservada para configuración futura. Hoy el dueño y e
 ### `citas`
 
 `cliente_id`, `chat_id`, `nombre`, `fecha` (`yyyy-MM-dd`), `hora_inicio` (`HH:mm`), `hora_fin`, `duracion_min`, `servicio`, `estado` (`confirmada`, `cancelada`, `realizada`, `no_asistio`), `origen`, `created_at`, `recordatorio_24h`, `recordatorio_2h`, `aviso_asistencia`. El flujo de agenda crea citas de 30 min entre las 14:00 y las 21:30; los flags evitan repetir recordatorios y avisos de asistencia.
+
+### `resenas`
+
+`cita_id`, `cliente_id`, `chat_id`, `nombre`, `calificacion` (1–5), `created_at`. Se llena cuando el cliente responde al pedido de calificación después de una cita realizada. `/agenda → Métricas` muestra el promedio de los últimos 7 días.
 
 > Las columnas de fecha son de tipo `date`. n8n guarda un timestamp (medianoche de Lima expresada en UTC, por eso se ve `...T05:00:00.000Z`). El flujo las normaliza a `yyyy-MM-dd` para comparar.
 
@@ -466,6 +472,15 @@ Hay una cita de prueba **"Test cierre"** para hoy a las 15:00 para validarlo.
 2. Cuando una cita de hoy cumpla su hora (o hasta 30 min después), el dueño recibe "¿Llegó ...?" con **Realizada / No asistió**.
 3. Al marcar, la cita se actualiza y el cierre de 22:15 ya no la vuelve a preguntar.
 4. Si nadie la marca, el cierre diario sigue funcionando como respaldo.
+
+### Probar reseñas
+
+1. Publica **"Agenda"** y **"Bot Telegram"**.
+2. En `/agenda → Pendientes`, marca la cita real de hoy 17:00 como **Realizada**.
+3. El cliente (tu chat) recibe una pregunta con botones **1–5**.
+4. Pulsa una calificación.
+5. `/agenda → Métricas` muestra la **calificación promedio** de los últimos 7 días.
+6. Las citas de prueba no piden reseña.
 
 ### Probar cancelar / reprogramar
 
