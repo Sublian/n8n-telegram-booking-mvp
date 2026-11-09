@@ -207,7 +207,7 @@
 - [x] Comando `/agenda` con menú Hoy / Semana y listado de citas para el dueño.
 - [x] Comando `/consulta`, `/micita` o `/start` para el cliente: muestra su próxima cita, estadísticas (última visita, servicios, canceladas, no-show, frecuencia, cliente desde) y permite cancelar, reprogramar o agendar.
 - [x] Comando `/ayuda` con solo comandos de cliente; `/agenda` queda oculto para clientes.
-- [x] Evitar varias citas activas por cliente: bloquea una segunda reserva y sugiere `/consulta`.
+- [x] Evitar varias citas activas por cliente: bloquea al pulsar Agendar/Nueva cita (no al final), oculta el botón cuando ya hay cita y sugiere `/consulta`.
 - [x] Agenda demo fresca (citas de hoy/mañana) y logs de prueba limpios.
 - [x] Watchdog local del túnel para la demo sin VPS (`scripts/tunnel-watchdog.ps1`).
 - [ ] Mostrar solo horarios libres (hoy se muestran todos y se valida al elegir).

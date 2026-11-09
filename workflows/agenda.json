@@ -2662,6 +2662,84 @@
           "name": "Telegram account"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "returnAll": false,
+        "limit": 1,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada Agenda').first().json.chat_id }}"
+            },
+            {
+              "keyName": "estado",
+              "condition": "eq",
+              "keyValue": "confirmada"
+            },
+            {
+              "keyName": "fecha",
+              "condition": "gte",
+              "keyValue": "={{ $now.toFormat('yyyy-MM-dd') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        -420
+      ],
+      "id": "e8bb0a56-3603-467f-aa1d-e5d8e1c25d89",
+      "name": "Buscar cita activa inicio",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d25e0f02-7470-47ea-b154-f70c57d96b70",
+              "leftValue": "={{ !!$json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        -420
+      ],
+      "id": "421e7034-d287-4ad5-8571-47476061164c",
+      "name": "¿Tiene cita activa inicio?"
     }
   ],
   "connections": {
@@ -2680,7 +2758,7 @@
       "main": [
         [
           {
-            "node": "Registrar intencion",
+            "node": "Buscar cita activa inicio",
             "type": "main",
             "index": 0
           }
@@ -3201,6 +3279,35 @@
         [
           {
             "node": "Buscar cita exacta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar cita activa inicio": {
+      "main": [
+        [
+          {
+            "node": "¿Tiene cita activa inicio?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Tiene cita activa inicio?": {
+      "main": [
+        [
+          {
+            "node": "Responder cita activa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar intencion",
             "type": "main",
             "index": 0
           }

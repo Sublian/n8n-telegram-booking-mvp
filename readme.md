@@ -36,7 +36,7 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 - Comando `/agenda` con menú **Hoy / Semana** y watchdog local del túnel para la demo sin VPS.
 - Cancelar/reprogramar desde el aviso de 24 h y desde el comando del cliente (`/consulta`, `/micita`, `/start`).
 - Datos demo con nombres presentables, agenda fresca de hoy/mañana y watchdog local del túnel.
-- Validación de una sola cita activa por cliente (bloquea una segunda reserva).
+- Validación de una sola cita activa por cliente, evaluada al pulsar Agendar/Nueva cita; el botón se oculta cuando ya hay cita.
 - `/consulta` muestra estadísticas del cliente y `/ayuda` lista solo comandos de cliente.
 - Pendiente: idempotencia fuerte y mostrar solo horarios libres.
 
@@ -461,8 +461,9 @@ Hay una cita de prueba **"Test cierre"** para hoy a las 15:00 para validarlo.
 
 1. Publica **"Bot Telegram"**.
 2. Desde el chat del cliente envía `/consulta`, `/micita` o `/start`.
-3. Si tiene cita: verá fecha, hora, negocio y servicio, más sus estadísticas (última visita, servicios realizados, canceladas, no asistió, frecuencia y cliente desde), con **Reprogramar / Cancelar / Nueva cita**.
+3. Si tiene cita: verá fecha, hora, negocio y servicio, más sus estadísticas (última visita, servicios realizados, canceladas, no asistió, frecuencia y cliente desde), con **Reprogramar / Cancelar**. El botón "Nueva cita" se oculta para evitar una segunda reserva.
 4. Si no tiene cita: verá "No tienes una cita agendada" con **Agendar**.
+5. Si pulsa un botón viejo de "Nueva cita" teniendo una cita activa, el bot responde de inmediato que ya tiene una cita y no muestra fechas.
 5. `/ayuda` lista solo los comandos de cliente: `/consulta`, `/micita`, `/start` y `/ayuda`. El comando de dueño `/agenda` no se muestra.
 
 ## Agregar un cliente nuevo (tercero)

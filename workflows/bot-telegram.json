@@ -1117,12 +1117,6 @@
                     "additionalFields": {
                       "callback_data": "={{ 'cita_cancelar:' + $json.cita_id }}"
                     }
-                  },
-                  {
-                    "text": "Nueva cita",
-                    "additionalFields": {
-                      "callback_data": "={{ 'si:' + $json.cliente_id }}"
-                    }
                   }
                 ]
               }
