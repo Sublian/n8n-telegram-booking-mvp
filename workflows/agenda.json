@@ -353,6 +353,54 @@
               },
               "renameOutput": true,
               "outputKey": "agenda_mes"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "a6b752a2-2984-4869-b692-1c2416bd09ef",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "^mes$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "mes"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "98710a2c-415d-4e40-b12b-8218bd4032a7",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "^agenda_historial$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "agenda_historial"
             }
           ]
         },
@@ -3429,7 +3477,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const first = $now.startOf('month').toFormat('yyyy-MM-dd');\nconst last = $now.endOf('month').toFormat('yyyy-MM-dd');\nconst citas = $('Get citas mes').all().map(i => i.json).filter(c => c.fecha >= first && c.fecha <= last);\nconst realizadas = citas.filter(c => c.estado === 'realizada').length;\nconst confirmadas = citas.filter(c => c.estado === 'confirmada').length;\nconst canceladas = citas.filter(c => c.estado === 'cancelada').length;\nconst noAsistio = citas.filter(c => c.estado === 'no_asistio').length;\nconst grupos = {};\nfor (const c of citas) { (grupos[c.fecha] ||= []).push(c); }\nconst bloques = [];\nfor (const fecha of Object.keys(grupos).sort()) {\n  bloques.push(fecha);\n  for (const c of grupos[fecha].sort((a,b) => String(a.hora_inicio).localeCompare(String(b.hora_inicio)))) {\n    bloques.push(` ${c.hora_inicio} - ${c.nombre} (${c.servicio}) - ${c.estado}`);\n  }\n  bloques.push('');\n}\nconst texto = citas.length\n  ? `Mes actual (${first} a ${last})\\n\\nCitas: ${citas.length}\\nRealizadas: ${realizadas}\\nConfirmadas: ${confirmadas}\\nCanceladas: ${canceladas}\\nNo asistiÃ³: ${noAsistio}\\n\\n${bloques.join('\\n')}`\n  : `No hay citas en el mes actual (${first} a ${last}).`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto } }];"
+        "jsCode": "const t = $('Entrada Agenda').first().json;\nconst periodo = String(t.periodo || '').trim();\nconst valido = /^\\d{4}-\\d{2}$/.test(periodo);\nconst base = valido ? periodo : $now.toFormat('yyyy-MM');\nconst [y, m] = base.split('-').map(Number);\nconst first = `${base}-01`;\nconst last = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);\nconst citas = $('Get citas mes').all().map(i => i.json).filter(c => c.fecha >= first && c.fecha <= last);\nconst realizadas = citas.filter(c => c.estado === 'realizada').length;\nconst confirmadas = citas.filter(c => c.estado === 'confirmada').length;\nconst canceladas = citas.filter(c => c.estado === 'cancelada').length;\nconst noAsistio = citas.filter(c => c.estado === 'no_asistio').length;\nconst grupos = {};\nfor (const c of citas) { (grupos[c.fecha] ||= []).push(c); }\nconst bloques = [];\nfor (const fecha of Object.keys(grupos).sort()) {\n  bloques.push(fecha);\n  for (const c of grupos[fecha].sort((a,b) => String(a.hora_inicio).localeCompare(String(b.hora_inicio)))) {\n    bloques.push(` ${c.hora_inicio} - ${c.nombre} (${c.servicio}) - ${c.estado}`);\n  }\n  bloques.push('');\n}\nconst label = valido ? `Mes ${base}` : `Mes actual (${first} a ${last})`;\nconst texto = citas.length\n  ? `${label}\\n\\nCitas: ${citas.length}\\nRealizadas: ${realizadas}\\nConfirmadas: ${confirmadas}\\nCanceladas: ${canceladas}\\nNo asistió: ${noAsistio}\\n\\n${bloques.join('\\n')}`\n  : `No hay información para ${base}.`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -3439,6 +3487,74 @@
       ],
       "id": "718f57b2-35ac-4557-a7e1-0fcdb88fe9a1",
       "name": "Armar agenda mes"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2820,
+        -360
+      ],
+      "id": "90814cd7-cc14-478a-bf78-e8121af06568",
+      "name": "Get citas historial",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const year = $now.year;\nconst citas = $('Get citas historial').all().map(i => i.json).filter(c => String(c.fecha).startsWith(`${year}-`));\nconst months = [...new Set(citas.map(c => String(c.fecha).slice(0, 7)))].sort();\nconst names = { '01': 'Ene', '02': 'Feb', '03': 'Mar', '04': 'Abr', '05': 'May', '06': 'Jun', '07': 'Jul', '08': 'Ago', '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Dic' };\nconst buttons = months.map(m => ({ text: `${names[m.slice(5, 7)]} ${m.slice(0, 4)}`, additionalFields: { callback_data: `mes:${m}` } }));\nconst rows = [];\nfor (let i = 0; i < buttons.length; i += 3) rows.push({ row: { buttons: buttons.slice(i, i + 3) } });\nconst texto = months.length ? `Historial ${year}: elige un mes.` : `No hay información registrada en ${year}.`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto, keyboard: { rows } } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3060,
+        -360
+      ],
+      "id": "14cac691-3889-415d-a409-f91ff0009a29",
+      "name": "Armar historial"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        },
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": "={{ $json.keyboard }}"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3300,
+        -360
+      ],
+      "id": "45248043-e814-4c47-82ca-1c74ab8fffaf",
+      "name": "Enviar historial",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
     }
   ],
   "connections": {
@@ -3554,6 +3670,20 @@
         [
           {
             "node": "Get citas mes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get citas mes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get citas historial",
             "type": "main",
             "index": 0
           }
@@ -4230,6 +4360,28 @@
         [
           {
             "node": "Enviar agenda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get citas historial": {
+      "main": [
+        [
+          {
+            "node": "Armar historial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar historial": {
+      "main": [
+        [
+          {
+            "node": "Enviar historial",
             "type": "main",
             "index": 0
           }

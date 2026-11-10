@@ -45,6 +45,7 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 - Reactivación 60/90 días: mensaje con **Agendar** y registro en `envios` (workflow "Reactivacion").
 - "Más tarde" deja un seguimiento a 7 días; la **Segunda** escribe al cliente y resume al dueño ese día.
 - `/agenda` incluye **Mes**: resumen del mes actual y detalle de citas por día.
+- `/agenda → Historial`: solo meses del año con datos; al elegir uno muestra el mes completo.
 - Pendiente: idempotencia fuerte, cumpleaños y producción/WhatsApp.
 
 ## Arquitectura
