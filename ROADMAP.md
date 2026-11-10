@@ -37,6 +37,7 @@
 - Agenda demo de la semana: 23 citas (hoy a +7 días) con 5 clientes para `/agenda → Semana`.
 - Reactivación 60/90 días con mensaje, botón Agendar y registro en `envios`.
 - Seguimiento de "Más tarde" a 7 días con la Segunda (mensaje + resumen al dueño).
+- `/agenda` con **Mes**: resumen del mes actual y detalle por día.
 - Watchdog local del túnel (`scripts/tunnel-watchdog.ps1`) para demos sin VPS.
 - Pendiente: **publicar** "Bot Telegram", "Agenda", "Recordatorios de cita" y "Cierre del dia".
 

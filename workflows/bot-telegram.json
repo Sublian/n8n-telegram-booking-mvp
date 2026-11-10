@@ -718,7 +718,7 @@
                   {
                     "id": "3930c0ec-669d-4b31-b82c-b6bc8df12b44",
                     "leftValue": "={{ $json.tipo }}",
-                    "rightValue": "^(si|fecha|hora|dueno_rechazar|dueno_realizada|dueno_no_asistio|agenda_hoy|agenda_semana|agenda_pendientes|agenda_metricas|cita_cancelar|cita_reprogramar|resena)$",
+                    "rightValue": "^(si|fecha|hora|dueno_rechazar|dueno_realizada|dueno_no_asistio|agenda_hoy|agenda_semana|agenda_pendientes|agenda_metricas|agenda_mes|cita_cancelar|cita_reprogramar|resena)$",
                     "operator": {
                       "type": "string",
                       "operation": "regex"
@@ -971,6 +971,18 @@
                     "text": "Métricas",
                     "additionalFields": {
                       "callback_data": "agenda_metricas"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Mes",
+                    "additionalFields": {
+                      "callback_data": "agenda_mes"
                     }
                   }
                 ]

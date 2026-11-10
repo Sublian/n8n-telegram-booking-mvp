@@ -329,6 +329,30 @@
               },
               "renameOutput": true,
               "outputKey": "resena"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "a966ec1d-b132-40bb-a02f-edbc6d9a257c",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "^agenda_mes$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "agenda_mes"
             }
           ]
         },
@@ -617,40 +641,120 @@
             {
               "row": {
                 "buttons": [
-                  { "text": "14:00", "additionalFields": { "callback_data": "={{ 'hora:' + $json.fecha + ':14:00:' + $json.cliente_id }}" } },
-                  { "text": "14:30", "additionalFields": { "callback_data": "={{ 'hora:' + $json.fecha + ':14:30:' + $json.cliente_id }}" } },
-                  { "text": "15:00", "additionalFields": { "callback_data": "={{ 'hora:' + $json.fecha + ':15:00:' + $json.cliente_id }}" } },
-                  { "text": "15:30", "additionalFields": { "callback_data": "={{ 'hora:' + $json.fecha + ':15:30:' + $json.cliente_id }}" } }
+                  {
+                    "text": "14:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':14:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "14:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':14:30:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "15:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':15:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "15:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':15:30:' + $json.cliente_id }}"
+                    }
+                  }
                 ]
               }
             },
             {
               "row": {
                 "buttons": [
-                  { "text": "16:00", "additionalFields": { "callback_data": "={{ 'hora:' + $json.fecha + ':16:00:' + $json.cliente_id }}" } },
-                  { "text": "16:30", "additionalFields": { "callback_data": "={{ 'hora:' + $json.fecha + ':16:30:' + $json.cliente_id }}" } },
-                  { "text": "17:00", "additionalFields": { "callback_data": "={{ 'hora:' + $json.fecha + ':17:00:' + $json.cliente_id }}" } },
-                  { "text": "17:30", "additionalFields": { "callback_data": "={{ 'hora:' + $json.fecha + ':17:30:' + $json.cliente_id }}" } }
+                  {
+                    "text": "16:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':16:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "16:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':16:30:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "17:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':17:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "17:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':17:30:' + $json.cliente_id }}"
+                    }
+                  }
                 ]
               }
             },
             {
               "row": {
                 "buttons": [
-                  { "text": "18:00", "additionalFields": { "callback_data": "={{ 'hora:' + $json.fecha + ':18:00:' + $json.cliente_id }}" } },
-                  { "text": "18:30", "additionalFields": { "callback_data": "={{ 'hora:' + $json.fecha + ':18:30:' + $json.cliente_id }}" } },
-                  { "text": "19:00", "additionalFields": { "callback_data": "={{ 'hora:' + $json.fecha + ':19:00:' + $json.cliente_id }}" } },
-                  { "text": "19:30", "additionalFields": { "callback_data": "={{ 'hora:' + $json.fecha + ':19:30:' + $json.cliente_id }}" } }
+                  {
+                    "text": "18:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':18:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "18:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':18:30:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "19:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':19:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "19:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':19:30:' + $json.cliente_id }}"
+                    }
+                  }
                 ]
               }
             },
             {
               "row": {
                 "buttons": [
-                  { "text": "20:00", "additionalFields": { "callback_data": "={{ 'hora:' + $json.fecha + ':20:00:' + $json.cliente_id }}" } },
-                  { "text": "20:30", "additionalFields": { "callback_data": "={{ 'hora:' + $json.fecha + ':20:30:' + $json.cliente_id }}" } },
-                  { "text": "21:00", "additionalFields": { "callback_data": "={{ 'hora:' + $json.fecha + ':21:00:' + $json.cliente_id }}" } },
-                  { "text": "21:30", "additionalFields": { "callback_data": "={{ 'hora:' + $json.fecha + ':21:30:' + $json.cliente_id }}" } }
+                  {
+                    "text": "20:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':20:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "20:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':20:30:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "21:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':21:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "21:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':21:30:' + $json.cliente_id }}"
+                    }
+                  }
                 ]
               }
             }
@@ -3295,6 +3399,46 @@
       ],
       "id": "038502d1-ddd8-412d-a2f5-8a5faa2888d2",
       "name": "Unir metricas"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1980,
+        -360
+      ],
+      "id": "3fb325ca-6a98-441f-bf8f-42564c0ca422",
+      "name": "Get citas mes",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const first = $now.startOf('month').toFormat('yyyy-MM-dd');\nconst last = $now.endOf('month').toFormat('yyyy-MM-dd');\nconst citas = $('Get citas mes').all().map(i => i.json).filter(c => c.fecha >= first && c.fecha <= last);\nconst realizadas = citas.filter(c => c.estado === 'realizada').length;\nconst confirmadas = citas.filter(c => c.estado === 'confirmada').length;\nconst canceladas = citas.filter(c => c.estado === 'cancelada').length;\nconst noAsistio = citas.filter(c => c.estado === 'no_asistio').length;\nconst grupos = {};\nfor (const c of citas) { (grupos[c.fecha] ||= []).push(c); }\nconst bloques = [];\nfor (const fecha of Object.keys(grupos).sort()) {\n  bloques.push(fecha);\n  for (const c of grupos[fecha].sort((a,b) => String(a.hora_inicio).localeCompare(String(b.hora_inicio)))) {\n    bloques.push(` ${c.hora_inicio} - ${c.nombre} (${c.servicio}) - ${c.estado}`);\n  }\n  bloques.push('');\n}\nconst texto = citas.length\n  ? `Mes actual (${first} a ${last})\\n\\nCitas: ${citas.length}\\nRealizadas: ${realizadas}\\nConfirmadas: ${confirmadas}\\nCanceladas: ${canceladas}\\nNo asistiÃ³: ${noAsistio}\\n\\n${bloques.join('\\n')}`\n  : `No hay citas en el mes actual (${first} a ${last}).`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2220,
+        -360
+      ],
+      "id": "718f57b2-35ac-4557-a7e1-0fcdb88fe9a1",
+      "name": "Armar agenda mes"
     }
   ],
   "connections": {
@@ -3403,6 +3547,13 @@
         [
           {
             "node": "Buscar cita resena",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get citas mes",
             "type": "main",
             "index": 0
           }
@@ -4057,6 +4208,28 @@
         [
           {
             "node": "Armar metricas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get citas mes": {
+      "main": [
+        [
+          {
+            "node": "Armar agenda mes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar agenda mes": {
+      "main": [
+        [
+          {
+            "node": "Enviar agenda",
             "type": "main",
             "index": 0
           }
