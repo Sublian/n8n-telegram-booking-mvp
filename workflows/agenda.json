@@ -3027,7 +3027,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const t = $('Entrada Agenda').first().json;\nconst fecha = String(t.fecha || '');\nconst cliente_id = String(t.cliente_id || '');\nconst chat_id = String(t.chat_id || '');\nconst citas = $('Get citas fecha').all().map(i => i.json).filter(c => c.fecha === fecha && c.estado === 'confirmada');\nconst occupied = new Set(citas.map(c => String(c.hora_inicio)));\nconst [ah, am] = String($env.HORA_APERTURA || '14:00').split(':').map(Number);\nconst [ch, cm] = String($env.HORA_CIERRE || '22:00').split(':').map(Number);\nconst dur = Number($env.DURACION_SERVICIO || 30);\nconst start = ah * 60 + am;\nconst end = ch * 60 + cm;\nconst libres = [];\nfor (let m = start; m + dur <= end; m += dur) {\n  const hh = String(Math.floor(m / 60)).padStart(2, '0');\n  const mm = String(m % 60).padStart(2, '0');\n  const hora = `${hh}:${mm}`;\n  if (!occupied.has(hora)) libres.push(hora);\n}\nconst buttons = libres.map(hora => ({ text: hora, additionalFields: { callback_data: `hora:${fecha}:${hora}:${cliente_id}` } }));\nconst rows = [];\nfor (let i = 0; i < buttons.length; i += 4) rows.push({ row: { buttons: buttons.slice(i, i + 4) } });\nconst hay = libres.length > 0;\nconst texto = hay ? `Horarios disponibles para el ${fecha}. Elige uno:` : `No hay horarios disponibles para el ${fecha}. Elige otro día.`;\nreturn [{ json: { chat_id, cliente_id, fecha, hay, texto, occupied: [...occupied], keyboard: { rows } } }];"
+        "jsCode": "const t = $('Entrada Agenda').first().json;\nconst fecha = String(t.fecha || '');\nconst cliente_id = String(t.cliente_id || '');\nconst chat_id = String(t.chat_id || '');\nconst citas = $('Get citas fecha').all().map(i => i.json).filter(c => c.fecha === fecha && c.estado === 'confirmada');\nconst occupied = new Set(citas.map(c => String(c.hora_inicio)));\nconst today = $now.toFormat('yyyy-MM-dd');\nconst nowMs = Date.now();\nconst [ah, am] = String($env.HORA_APERTURA || '14:00').split(':').map(Number);\nconst [ch, cm] = String($env.HORA_CIERRE || '22:00').split(':').map(Number);\nconst dur = Number($env.DURACION_SERVICIO || 30);\nconst start = ah * 60 + am;\nconst end = ch * 60 + cm;\nconst libres = [];\nfor (let m = start; m + dur <= end; m += dur) {\n  const hh = String(Math.floor(m / 60)).padStart(2, '0');\n  const mm = String(m % 60).padStart(2, '0');\n  const hora = `${hh}:${mm}`;\n  const slotMs = new Date(`${fecha}T${hora}:00-05:00`).getTime();\n  if (fecha === today && slotMs + (dur / 2) * 60000 < nowMs) occupied.add(hora);\n  if (!occupied.has(hora)) libres.push(hora);\n}\nconst buttons = libres.map(hora => ({ text: hora, additionalFields: { callback_data: `hora:${fecha}:${hora}:${cliente_id}` } }));\nconst rows = [];\nfor (let i = 0; i < buttons.length; i += 4) rows.push({ row: { buttons: buttons.slice(i, i + 4) } });\nconst hay = libres.length > 0;\nconst texto = hay ? `Horarios disponibles para el ${fecha}. Elige uno:` : `No hay horarios disponibles para el ${fecha}. Elige otro día.`;\nreturn [{ json: { chat_id, cliente_id, fecha, hay, texto, occupied: [...occupied], keyboard: { rows } } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -3708,6 +3708,66 @@
           "name": "Telegram account"
         }
       }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a4d2bebc-c5c2-467d-bfe2-48ea471f9483",
+              "leftValue": "={{ (() => { const t = $('Entrada Agenda').first().json; const dur = Number($env.DURACION_SERVICIO || 30); const ms = new Date(`${t.fecha}T${t.hora}:00-05:00`).getTime(); return t.fecha === $now.toFormat('yyyy-MM-dd') && ms + (dur / 2) * 60000 < Date.now(); })() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        24
+      ],
+      "id": "5fab7a0f-039d-47c5-80b8-f32361b673b2",
+      "name": "¿Hora vencida?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Entrada Agenda').first().json.chat_id }}",
+        "text": "=Ese horario ya venció. Elige un horario más tarde.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1104,
+        -116
+      ],
+      "id": "eb4bc572-023c-49da-9cc7-7026432de39a",
+      "name": "Responder vencido",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
     }
   ],
   "connections": {
@@ -3891,7 +3951,7 @@
       "main": [
         [
           {
-            "node": "Crear cita",
+            "node": "¿Hora vencida?",
             "type": "main",
             "index": 0
           }
@@ -4553,6 +4613,24 @@
         [
           {
             "node": "Enviar sin pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hora vencida?": {
+      "main": [
+        [
+          {
+            "node": "Responder vencido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crear cita",
             "type": "main",
             "index": 0
           }
