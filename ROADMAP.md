@@ -1,7 +1,7 @@
 # ROADMAP — Automatización de recordatorios para peluquería (n8n + Telegram)
 
-- **Última actualización:** 2026-11-06
-- **Estado:** Fase 1 completada. Fase 1.5 casi cerrada. Fase 2 iniciada.
+- **Última actualización:** 2026-11-10
+- **Estado:** MVP estable. Fases 1, 1.5, 2 y 3 cerradas; Fase 4 parcial; Fase 5 pendiente.
 - **Entorno:** n8n 2.46.6 en Docker, zona horaria `America/Lima`, Data Table `clientes`.
 - **Objetivo:** recordar a cada cliente su próximo servicio, captar su respuesta y agendar la cita.
 
@@ -40,7 +40,10 @@
 - `/agenda` con **Mes**: resumen del mes actual y detalle por día.
 - `/agenda → Historial`: meses del año con datos y vista mensual al elegir uno.
 - Watchdog local del túnel (`scripts/tunnel-watchdog.ps1`) para demos sin VPS.
-- Pendiente: **publicar** "Bot Telegram", "Agenda", "Recordatorios de cita" y "Cierre del dia".
+- Publicados: Bot Telegram, Agenda, Recordatorios de cita, Cierre del dia, Aviso de asistencia, Reactivacion y Segunda.
+- Teclado de horarios **estático** 14:00–21:30; el dinámico de franjas libres se revirtió por fallos de despliegue.
+- Data demo de todo 2026 (Ene–Nov) para probar Historial; limpiar antes de producción.
+- n8n 2.46: la versión activa usa la **publicada**; tras cambios directos en la BD hay que publicar/recargar y sincronizar `nodes` + `connections`.
 
 ## Lecciones operativas
 
@@ -52,6 +55,9 @@
 - Cuando un workflow tiene dos ramas que alimentan un mismo nodo, usar **Merge** para garantizar que ambas se ejecuten antes del nodo consumidor.
 - `cloudflared` puede no quedar en el PATH de PowerShell; usar la ruta completa o `scripts/reconnect-tunnel.ps1`.
 - El quick tunnel se cae cada cierto tiempo. `scripts/reconnect-tunnel.ps1` automatiza reconexión, `.env`, `docker compose up -d` y re-registro del webhook.
+- **n8n 2.46 publica versiones:** la ejecución activa usa `activeVersionId`; editar solo `workflow_entity.nodes` no basta. Sincronizar `nodes` y `connections` en `workflow_entity` y en la fila publicada de `workflow_history`, y recargar (toggle/restart).
+- **Actualizar nodos no es actualizar conexiones:** si se agregan salidas a un Switch, hay que actualizar también `connections`; si no, el switch ejecuta sin salida.
+- **El teclado dinámico del nodo Telegram falló en este entorno;** para el MVP se usa teclado estático (12 meses, 16 horarios).
 
 ---
 
@@ -210,7 +216,7 @@
 - [x] Registro de intención y actualización a `agendada`.
 - [x] Notificación al dueño con botón Rechazar.
 - [x] Rechazo: cita cancelada y el cliente recibe nuevas fechas.
-- [x] Cierre diario 22:15 con botones Realizada / No asistió (workflow "Cierre del dia"). Pendiente publicar.
+- [x] Cierre diario 22:15 con botones Realizada / No asistió (workflow "Cierre del dia").
 - [x] Al marcar Realizada, actualizar `ultimo_servicio` y `proximo_recordatorio`.
 - [x] Aviso de asistencia a la hora de la cita (workflow "Aviso de asistencia" cada 10 min), además del cierre 22:15.
 - [x] `/agenda` con **Pendientes** y **Métricas** (realizadas, no-show, tasa y próximas citas).
@@ -220,9 +226,11 @@
 - [x] Evitar varias citas activas por cliente: bloquea al pulsar Agendar/Nueva cita (no al final), oculta el botón cuando ya hay cita y sugiere `/consulta`.
 - [x] Agenda demo fresca (citas de hoy/mañana) y logs de prueba limpios.
 - [x] Watchdog local del túnel para la demo sin VPS (`scripts/tunnel-watchdog.ps1`).
-- [x] Mostrar solo horarios libres con teclado dinámico; si no hay, pedir otro día.
+- [x] Teclado de horarios **estático** 14:00–21:30; si la franja está ocupada, responde "ocupado".
+- [ ] Filtrado dinámico de franjas libres (revertido por inestabilidad del teclado dinámico en Telegram).
+- [x] `/agenda` con **Mes** (resumen del mes actual) y **Historial** (12 meses estáticos con detalle por mes).
 - [x] Reprogramar/cancelar desde el cliente (botones en el aviso de 24 h).
-- [x] Recordatorios 24 h y 2 h antes (workflow "Recordatorios de cita" cada 15 min, flags `recordatorio_24h`/`recordatorio_2h`). Pendiente publicar.
+- [x] Recordatorios 24 h y 2 h antes (workflow "Recordatorios de cita" cada 15 min, flags `recordatorio_24h`/`recordatorio_2h`).
 - [x] Estado `no_asistio` desde el cierre diario.
 - [x] Métricas de no-show y tasa de asistencia en `/agenda`. Pendiente: métricas por profesional si se agrega esa dimensión.
 - [ ] Tabla `servicios` con duración/precio/frecuencia.
@@ -274,11 +282,11 @@
 
 ## Orden recomendado
 
-1. Fase 1.5 — robustez.
-2. Fase 2 — conversación (CTA con botones).
-3. Fase 3 — agenda.
-4. Fase 5 — producción, en paralelo cuando se necesite 24/7.
-5. Fase 4 y Fase 6 — con uso real.
+1. Fases 1, 1.5, 2 y 3 — cerradas.
+2. Robustez: idempotencia fuerte, backups automáticos y limpieza de datos demo.
+3. Producción 24/7: VPS + dominio + HTTPS (o n8n Cloud).
+4. Fase 4: cumpleaños, frecuencia por servicio, historial de servicios.
+5. Fase 5/6: WhatsApp, panel de KPIs e IA.
 
 ## Decisiones pendientes
 
@@ -287,3 +295,5 @@
 - [ ] Fuente de datos definitiva: Data Table vs Google Sheets.
 - [ ] Nivel de automatización de la agenda: manual (dueño confirma) vs automática.
 - [ ] Qué hacer cuando el cliente pulsa "Sí": notificar al dueño para que contacte, o pedir horario en el chat.
+- [ ] Mantener el teclado estático o reintentar el dinámico de franjas libres.
+- [ ] Limpiar la data demo (`origen = test`, demo de todo 2026) antes de producción.
