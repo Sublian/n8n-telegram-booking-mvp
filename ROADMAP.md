@@ -112,7 +112,7 @@
 - [x] Activar **Retry On Fail** en el nodo Telegram (3 intentos, 5 s).
 - [x] Alerta por Telegram al dueño cuando falla un envío.
 - [x] Configurar **Error Workflow** para fallos no controlados (`Alertas de error`, enlazado en `settings.errorWorkflow`).
-- [ ] Idempotencia: no enviar dos veces el mismo cliente/tipo/día aunque se ejecute de nuevo.
+- [x] Idempotencia: índice único `ux_envios_cliente_tipo_dia` en `envios(cliente_id, tipo, date(enviado_at))` para recordatorios/reactivaciones; el test bloquea duplicados.
 - [ ] Sacar el texto del mensaje a plantilla configurable.
 - [x] Excluir `es_prueba = true` de los envíos reales (o enviarlos a un chat de pruebas).
 - [x] Fijar zona horaria `America/Lima` en el workflow.
@@ -178,7 +178,7 @@
 ### Media prioridad (robustez y operación)
 
 - [x] **Error Workflow para el bot y los recordatorios.** Workflow `Alertas de error` enlazado en `settings.errorWorkflow`.
-- [ ] **Idempotencia fuerte del recordatorio** ante ejecuciones concurrentes o fallo después del envío.
+- [x] **Idempotencia fuerte del recordatorio** ante ejecuciones concurrentes o fallo después del envío: índice único en `envios` por cliente/tipo/día.
 - [x] **Resumen diario que siempre corra**, incluso con 0 enviados o fallos, leyendo `envios` y `conversaciones`.
 - [x] **Agregar `cliente_id`, `estado` y `mensaje_id` a `conversaciones`** para trazabilidad completa.
 - [x] **Mover `Answer callback` antes del Code** para que el spinner se quite aunque el Code falle.

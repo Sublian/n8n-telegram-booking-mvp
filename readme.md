@@ -488,6 +488,36 @@ Luego abre **"Segunda"** en n8n y pulsa **Test workflow** (o actívala para que 
 - El dueño recibe el resumen: "Recordatorios enviados (fecha). Total: 1 - Luis Demo".
 - El envío queda en `envios` con `tipo = recordatorio`.
 
+### Backups e idempotencia
+
+**Backups**
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\backup-n8n.ps1
+```
+
+Crea `backups/n8n_yyyy-MM-dd_HH-mm-ss/` con `database.sqlite` (VACUUM INTO) y `config` (clave de credenciales cifradas). Conserva los últimos 7.
+
+Restaurar:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\restore-n8n.ps1 -BackupDir .\backups\n8n_...
+```
+
+Tarea diaria a las 23:00:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-backup-task.ps1
+```
+
+`backups/` está en `.gitignore`; no lo subas al repo.
+
+**Idempotencia**
+
+- Índice único `ux_envios_cliente_tipo_dia` en `envios(cliente_id, tipo, date(enviado_at))` para `reactivacion_60/90`, `recordatorio`, `cita_24h` y `cita_2h`.
+- Evita duplicados si dos ejecuciones coinciden.
+- Migración: `scripts/migrate-idempotencia.js`.
+
 ### Probar recordatorios de cita
 
 El workflow **"Recordatorios de cita"** corre cada 15 minutos y envía:
@@ -645,7 +675,13 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
     ├── seed-test-citas.js        # citas de prueba puntuales
     ├── seed-demo-week.js         # agenda demo de una semana
     ├── seed-reactivacion.js      # cliente demo para 60/90 días
-    └── seed-seguimiento.js       # deja el demo para probar "Más tarde"
+    ├── seed-seguimiento.js       # deja el demo para probar "Más tarde"
+    ├── seed-historial.js         # citas de prueba de todo el año
+    ├── backup-db.js              # VACUUM INTO dentro del contenedor
+    ├── backup-n8n.ps1            # respaldo diario (DB + config)
+    ├── restore-n8n.ps1           # restaura un respaldo
+    ├── install-backup-task.ps1   # tarea diaria 23:00
+    └── migrate-idempotencia.js   # índice único en envios
 ```
 
 ## Roadmap
