@@ -3530,13 +3530,106 @@
     },
     {
       "parameters": {
-        "chatId": "={{ $json.chat_id }}",
-        "text": "={{ $json.texto }}",
+        "chatId": "={{ $env.DUENO_CHAT_ID }}",
+        "text": "=Historial {{ $now.year }}: elige un mes.",
         "additionalFields": {
           "appendAttribution": false
         },
         "replyMarkup": "inlineKeyboard",
-        "inlineKeyboard": "={{ $json.keyboard }}"
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Ene",
+                    "additionalFields": {
+                      "callback_data": "={{ 'mes:' + $now.year + '-01' }}"
+                    }
+                  },
+                  {
+                    "text": "Feb",
+                    "additionalFields": {
+                      "callback_data": "={{ 'mes:' + $now.year + '-02' }}"
+                    }
+                  },
+                  {
+                    "text": "Mar",
+                    "additionalFields": {
+                      "callback_data": "={{ 'mes:' + $now.year + '-03' }}"
+                    }
+                  },
+                  {
+                    "text": "Abr",
+                    "additionalFields": {
+                      "callback_data": "={{ 'mes:' + $now.year + '-04' }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "May",
+                    "additionalFields": {
+                      "callback_data": "={{ 'mes:' + $now.year + '-05' }}"
+                    }
+                  },
+                  {
+                    "text": "Jun",
+                    "additionalFields": {
+                      "callback_data": "={{ 'mes:' + $now.year + '-06' }}"
+                    }
+                  },
+                  {
+                    "text": "Jul",
+                    "additionalFields": {
+                      "callback_data": "={{ 'mes:' + $now.year + '-07' }}"
+                    }
+                  },
+                  {
+                    "text": "Ago",
+                    "additionalFields": {
+                      "callback_data": "={{ 'mes:' + $now.year + '-08' }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Sep",
+                    "additionalFields": {
+                      "callback_data": "={{ 'mes:' + $now.year + '-09' }}"
+                    }
+                  },
+                  {
+                    "text": "Oct",
+                    "additionalFields": {
+                      "callback_data": "={{ 'mes:' + $now.year + '-10' }}"
+                    }
+                  },
+                  {
+                    "text": "Nov",
+                    "additionalFields": {
+                      "callback_data": "={{ 'mes:' + $now.year + '-11' }}"
+                    }
+                  },
+                  {
+                    "text": "Dic",
+                    "additionalFields": {
+                      "callback_data": "={{ 'mes:' + $now.year + '-12' }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -3683,7 +3776,7 @@
         ],
         [
           {
-            "node": "Get citas historial",
+            "node": "Enviar historial",
             "type": "main",
             "index": 0
           }
