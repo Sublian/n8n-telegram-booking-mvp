@@ -984,18 +984,6 @@
                     "additionalFields": {
                       "callback_data": "agenda_mes"
                     }
-                  }
-                ]
-              }
-            },
-            {
-              "row": {
-                "buttons": [
-                  {
-                    "text": "Mes",
-                    "additionalFields": {
-                      "callback_data": "agenda_mes"
-                    }
                   },
                   {
                     "text": "Historial",
