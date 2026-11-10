@@ -64,7 +64,8 @@
             "chat_id": "={{ $('Preparar registro').first().json.chat_id }}",
             "activo": true,
             "acepta_recordatorios": true,
-            "es_prueba": false
+            "es_prueba": false,
+            "frecuencia_dias": 21
           },
           "matchingColumns": [],
           "schema": [
