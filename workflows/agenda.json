@@ -690,25 +690,25 @@
               "row": {
                 "buttons": [
                   {
-                    "text": "14:00",
+                    "text": "={{ $json.occupied.includes('14:00') ? '🔴 14:00' : '🟢 14:00' }}",
                     "additionalFields": {
                       "callback_data": "={{ 'hora:' + $json.fecha + ':14:00:' + $json.cliente_id }}"
                     }
                   },
                   {
-                    "text": "14:30",
+                    "text": "={{ $json.occupied.includes('14:30') ? '🔴 14:30' : '🟢 14:30' }}",
                     "additionalFields": {
                       "callback_data": "={{ 'hora:' + $json.fecha + ':14:30:' + $json.cliente_id }}"
                     }
                   },
                   {
-                    "text": "15:00",
+                    "text": "={{ $json.occupied.includes('15:00') ? '🔴 15:00' : '🟢 15:00' }}",
                     "additionalFields": {
                       "callback_data": "={{ 'hora:' + $json.fecha + ':15:00:' + $json.cliente_id }}"
                     }
                   },
                   {
-                    "text": "15:30",
+                    "text": "={{ $json.occupied.includes('15:30') ? '🔴 15:30' : '🟢 15:30' }}",
                     "additionalFields": {
                       "callback_data": "={{ 'hora:' + $json.fecha + ':15:30:' + $json.cliente_id }}"
                     }
@@ -720,25 +720,25 @@
               "row": {
                 "buttons": [
                   {
-                    "text": "16:00",
+                    "text": "={{ $json.occupied.includes('16:00') ? '🔴 16:00' : '🟢 16:00' }}",
                     "additionalFields": {
                       "callback_data": "={{ 'hora:' + $json.fecha + ':16:00:' + $json.cliente_id }}"
                     }
                   },
                   {
-                    "text": "16:30",
+                    "text": "={{ $json.occupied.includes('16:30') ? '🔴 16:30' : '🟢 16:30' }}",
                     "additionalFields": {
                       "callback_data": "={{ 'hora:' + $json.fecha + ':16:30:' + $json.cliente_id }}"
                     }
                   },
                   {
-                    "text": "17:00",
+                    "text": "={{ $json.occupied.includes('17:00') ? '🔴 17:00' : '🟢 17:00' }}",
                     "additionalFields": {
                       "callback_data": "={{ 'hora:' + $json.fecha + ':17:00:' + $json.cliente_id }}"
                     }
                   },
                   {
-                    "text": "17:30",
+                    "text": "={{ $json.occupied.includes('17:30') ? '🔴 17:30' : '🟢 17:30' }}",
                     "additionalFields": {
                       "callback_data": "={{ 'hora:' + $json.fecha + ':17:30:' + $json.cliente_id }}"
                     }
@@ -750,25 +750,25 @@
               "row": {
                 "buttons": [
                   {
-                    "text": "18:00",
+                    "text": "={{ $json.occupied.includes('18:00') ? '🔴 18:00' : '🟢 18:00' }}",
                     "additionalFields": {
                       "callback_data": "={{ 'hora:' + $json.fecha + ':18:00:' + $json.cliente_id }}"
                     }
                   },
                   {
-                    "text": "18:30",
+                    "text": "={{ $json.occupied.includes('18:30') ? '🔴 18:30' : '🟢 18:30' }}",
                     "additionalFields": {
                       "callback_data": "={{ 'hora:' + $json.fecha + ':18:30:' + $json.cliente_id }}"
                     }
                   },
                   {
-                    "text": "19:00",
+                    "text": "={{ $json.occupied.includes('19:00') ? '🔴 19:00' : '🟢 19:00' }}",
                     "additionalFields": {
                       "callback_data": "={{ 'hora:' + $json.fecha + ':19:00:' + $json.cliente_id }}"
                     }
                   },
                   {
-                    "text": "19:30",
+                    "text": "={{ $json.occupied.includes('19:30') ? '🔴 19:30' : '🟢 19:30' }}",
                     "additionalFields": {
                       "callback_data": "={{ 'hora:' + $json.fecha + ':19:30:' + $json.cliente_id }}"
                     }
@@ -780,25 +780,25 @@
               "row": {
                 "buttons": [
                   {
-                    "text": "20:00",
+                    "text": "={{ $json.occupied.includes('20:00') ? '🔴 20:00' : '🟢 20:00' }}",
                     "additionalFields": {
                       "callback_data": "={{ 'hora:' + $json.fecha + ':20:00:' + $json.cliente_id }}"
                     }
                   },
                   {
-                    "text": "20:30",
+                    "text": "={{ $json.occupied.includes('20:30') ? '🔴 20:30' : '🟢 20:30' }}",
                     "additionalFields": {
                       "callback_data": "={{ 'hora:' + $json.fecha + ':20:30:' + $json.cliente_id }}"
                     }
                   },
                   {
-                    "text": "21:00",
+                    "text": "={{ $json.occupied.includes('21:00') ? '🔴 21:00' : '🟢 21:00' }}",
                     "additionalFields": {
                       "callback_data": "={{ 'hora:' + $json.fecha + ':21:00:' + $json.cliente_id }}"
                     }
                   },
                   {
-                    "text": "21:30",
+                    "text": "={{ $json.occupied.includes('21:30') ? '🔴 21:30' : '🟢 21:30' }}",
                     "additionalFields": {
                       "callback_data": "={{ 'hora:' + $json.fecha + ':21:30:' + $json.cliente_id }}"
                     }
@@ -3027,7 +3027,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const t = $('Entrada Agenda').first().json;\nconst fecha = String(t.fecha || '');\nconst cliente_id = String(t.cliente_id || '');\nconst chat_id = String(t.chat_id || '');\nconst citas = $('Get citas fecha').all().map(i => i.json).filter(c => c.fecha === fecha && c.estado === 'confirmada');\nconst occupied = new Set(citas.map(c => String(c.hora_inicio)));\nconst [ah, am] = String($env.HORA_APERTURA || '14:00').split(':').map(Number);\nconst [ch, cm] = String($env.HORA_CIERRE || '22:00').split(':').map(Number);\nconst dur = Number($env.DURACION_SERVICIO || 30);\nconst start = ah * 60 + am;\nconst end = ch * 60 + cm;\nconst libres = [];\nfor (let m = start; m + dur <= end; m += dur) {\n  const hh = String(Math.floor(m / 60)).padStart(2, '0');\n  const mm = String(m % 60).padStart(2, '0');\n  const hora = `${hh}:${mm}`;\n  if (!occupied.has(hora)) libres.push(hora);\n}\nconst buttons = libres.map(hora => ({ text: hora, additionalFields: { callback_data: `hora:${fecha}:${hora}:${cliente_id}` } }));\nconst rows = [];\nfor (let i = 0; i < buttons.length; i += 4) rows.push({ row: { buttons: buttons.slice(i, i + 4) } });\nconst hay = libres.length > 0;\nconst texto = hay ? `Horarios disponibles para el ${fecha}. Elige uno:` : `No hay horarios disponibles para el ${fecha}. Elige otro día.`;\nreturn [{ json: { chat_id, cliente_id, fecha, hay, texto, keyboard: { rows } } }];"
+        "jsCode": "const t = $('Entrada Agenda').first().json;\nconst fecha = String(t.fecha || '');\nconst cliente_id = String(t.cliente_id || '');\nconst chat_id = String(t.chat_id || '');\nconst citas = $('Get citas fecha').all().map(i => i.json).filter(c => c.fecha === fecha && c.estado === 'confirmada');\nconst occupied = new Set(citas.map(c => String(c.hora_inicio)));\nconst [ah, am] = String($env.HORA_APERTURA || '14:00').split(':').map(Number);\nconst [ch, cm] = String($env.HORA_CIERRE || '22:00').split(':').map(Number);\nconst dur = Number($env.DURACION_SERVICIO || 30);\nconst start = ah * 60 + am;\nconst end = ch * 60 + cm;\nconst libres = [];\nfor (let m = start; m + dur <= end; m += dur) {\n  const hh = String(Math.floor(m / 60)).padStart(2, '0');\n  const mm = String(m % 60).padStart(2, '0');\n  const hora = `${hh}:${mm}`;\n  if (!occupied.has(hora)) libres.push(hora);\n}\nconst buttons = libres.map(hora => ({ text: hora, additionalFields: { callback_data: `hora:${fecha}:${hora}:${cliente_id}` } }));\nconst rows = [];\nfor (let i = 0; i < buttons.length; i += 4) rows.push({ row: { buttons: buttons.slice(i, i + 4) } });\nconst hay = libres.length > 0;\nconst texto = hay ? `Horarios disponibles para el ${fecha}. Elige uno:` : `No hay horarios disponibles para el ${fecha}. Elige otro día.`;\nreturn [{ json: { chat_id, cliente_id, fecha, hay, texto, occupied: [...occupied], keyboard: { rows } } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
