@@ -563,7 +563,7 @@
     {
       "parameters": {
         "chatId": "={{ $json.chat_id }}",
-        "text": "=Â¿QuÃ© dÃ­a te gustarÃ­a? Elige una fecha de los prÃ³ximos 7 dÃ­as.",
+        "text": "=¿Qué día te gustaría? Elige una fecha de los próximos 7 días.",
         "replyMarkup": "inlineKeyboard",
         "inlineKeyboard": {
           "rows": [
@@ -679,12 +679,135 @@
     {
       "parameters": {
         "chatId": "={{ $json.chat_id }}",
-        "text": "={{ $json.texto }}",
+        "text": "=Elige un horario para el {{ $json.fecha }} (14:00 a 21:30).",
         "additionalFields": {
           "appendAttribution": false
         },
         "replyMarkup": "inlineKeyboard",
-        "inlineKeyboard": "={{ $json.keyboard }}"
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "14:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':14:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "14:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':14:30:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "15:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':15:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "15:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':15:30:' + $json.cliente_id }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "16:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':16:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "16:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':16:30:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "17:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':17:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "17:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':17:30:' + $json.cliente_id }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "18:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':18:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "18:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':18:30:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "19:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':19:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "19:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':19:30:' + $json.cliente_id }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "20:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':20:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "20:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':20:30:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "21:00",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':21:00:' + $json.cliente_id }}"
+                    }
+                  },
+                  {
+                    "text": "21:30",
+                    "additionalFields": {
+                      "callback_data": "={{ 'hora:' + $json.fecha + ':21:30:' + $json.cliente_id }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -776,7 +899,7 @@
         240
       ],
       "id": "fcb6ebdf-be7a-4709-8e4f-f855aee5131a",
-      "name": "Â¿Libre?"
+      "name": "¿Libre?"
     },
     {
       "parameters": {
@@ -974,7 +1097,7 @@
     {
       "parameters": {
         "chatId": "={{ $('Entrada Agenda').first().json.chat_id }}",
-        "text": "=Hola {{ ($('Entrada Agenda').first().json.nombre || '').split(' ')[0] }}, tu cita quedÃ³ confirmada para el {{ $('Entrada Agenda').first().json.fecha }} a las {{ $('Entrada Agenda').first().json.hora }}. Te esperamos en {{ $env.NOMBRE_NEGOCIO }}.",
+        "text": "=Hola {{ ($('Entrada Agenda').first().json.nombre || '').split(' ')[0] }}, tu cita quedó confirmada para el {{ $('Entrada Agenda').first().json.fecha }} a las {{ $('Entrada Agenda').first().json.hora }}. Te esperamos en {{ $env.NOMBRE_NEGOCIO }}.",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -1143,7 +1266,7 @@
     {
       "parameters": {
         "chatId": "={{ $('Entrada Agenda').first().json.chat_id }}",
-        "text": "=Hola {{ ($('Entrada Agenda').first().json.nombre || '').split(' ')[0] }}, ese horario se ocupÃ³. Elige otro.",
+        "text": "=Hola {{ ($('Entrada Agenda').first().json.nombre || '').split(' ')[0] }}, ese horario se ocupó. Elige otro.",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -1347,7 +1470,7 @@
     {
       "parameters": {
         "chatId": "={{ $('Buscar cita dueno').first().json.chat_id }}",
-        "text": "=Hola {{ ($('Buscar cita dueno').first().json.nombre || '').split(' ')[0] }}, el horario no estÃ¡ disponible. Elige otro.",
+        "text": "=Hola {{ ($('Buscar cita dueno').first().json.nombre || '').split(' ')[0] }}, el horario no está disponible. Elige otro.",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -1446,7 +1569,7 @@
         912
       ],
       "id": "e759f82c-5899-4775-8b7b-5c8eba807321",
-      "name": "Â¿Es realizada?"
+      "name": "¿Es realizada?"
     },
     {
       "parameters": {
@@ -1996,7 +2119,7 @@
     {
       "parameters": {
         "chatId": "={{ $env.DUENO_CHAT_ID }}",
-        "text": "=Cita de {{ $('Buscar cita cierre').first().json.nombre }} marcada como no asistiÃ³.",
+        "text": "=Cita de {{ $('Buscar cita cierre').first().json.nombre }} marcada como no asistió.",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -2115,7 +2238,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const today = $now.toFormat('yyyy-MM-dd');\nconst citas = $('Get citas hoy').all().map(i => i.json).filter(c => c.fecha === today && c.estado !== 'cancelada');\ncitas.sort((a,b) => String(a.hora_inicio).localeCompare(String(b.hora_inicio)));\nconst lineas = citas.map(c => `â€¢ ${c.hora_inicio} - ${c.nombre} (${c.servicio}) - ${c.estado}`);\nconst texto = citas.length ? `Agenda de hoy (${today})\\n\\n${lineas.join('\\n')}` : `No hay citas para hoy (${today}).`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto } }];"
+        "jsCode": "const today = $now.toFormat('yyyy-MM-dd');\nconst citas = $('Get citas hoy').all().map(i => i.json).filter(c => c.fecha === today && c.estado !== 'cancelada');\ncitas.sort((a,b) => String(a.hora_inicio).localeCompare(String(b.hora_inicio)));\nconst lineas = citas.map(c => `• ${c.hora_inicio} - ${c.nombre} (${c.servicio}) - ${c.estado}`);\nconst texto = citas.length ? `Agenda de hoy (${today})\\n\\n${lineas.join('\\n')}` : `No hay citas para hoy (${today}).`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -2128,7 +2251,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const today = $now.toFormat('yyyy-MM-dd');\nconst max = $now.plus({days:7}).toFormat('yyyy-MM-dd');\nconst citas = $('Get citas semana').all().map(i => i.json).filter(c => c.fecha >= today && c.fecha <= max && c.estado !== 'cancelada');\nconst grupos = {};\nfor (const c of citas) { (grupos[c.fecha] ||= []).push(c); }\nconst bloques = [];\nfor (const fecha of Object.keys(grupos).sort()) {\n  bloques.push(fecha);\n  for (const c of grupos[fecha].sort((a,b) => String(a.hora_inicio).localeCompare(String(b.hora_inicio)))) {\n    bloques.push(`â€¢ ${c.hora_inicio} - ${c.nombre} (${c.servicio}) - ${c.estado}`);\n  }\n  bloques.push('');\n}\nconst texto = citas.length ? `Agenda ${today} a ${max}\\n\\n${bloques.join('\\n')}` : `No hay citas entre ${today} y ${max}.`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto } }];"
+        "jsCode": "const today = $now.toFormat('yyyy-MM-dd');\nconst max = $now.plus({days:7}).toFormat('yyyy-MM-dd');\nconst citas = $('Get citas semana').all().map(i => i.json).filter(c => c.fecha >= today && c.fecha <= max && c.estado !== 'cancelada');\nconst grupos = {};\nfor (const c of citas) { (grupos[c.fecha] ||= []).push(c); }\nconst bloques = [];\nfor (const fecha of Object.keys(grupos).sort()) {\n  bloques.push(fecha);\n  for (const c of grupos[fecha].sort((a,b) => String(a.hora_inicio).localeCompare(String(b.hora_inicio)))) {\n    bloques.push(`• ${c.hora_inicio} - ${c.nombre} (${c.servicio}) - ${c.estado}`);\n  }\n  bloques.push('');\n}\nconst texto = citas.length ? `Agenda ${today} a ${max}\\n\\n${bloques.join('\\n')}` : `No hay citas entre ${today} y ${max}.`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -2396,12 +2519,12 @@
         1552
       ],
       "id": "fcfd7853-a11d-4f4a-af55-3effa21a50f1",
-      "name": "Â¿Es cancelacion?"
+      "name": "¿Es cancelacion?"
     },
     {
       "parameters": {
         "chatId": "={{ $('Buscar cita cliente').first().json.chat_id }}",
-        "text": "=Hola {{ ($('Buscar cita cliente').first().json.nombre || '').split(' ')[0] }}, tu cita del {{ $('Buscar cita cliente').first().json.fecha }} a las {{ $('Buscar cita cliente').first().json.hora_inicio }} quedÃ³ cancelada.",
+        "text": "=Hola {{ ($('Buscar cita cliente').first().json.nombre || '').split(' ')[0] }}, tu cita del {{ $('Buscar cita cliente').first().json.fecha }} a las {{ $('Buscar cita cliente').first().json.hora_inicio }} quedó cancelada.",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -2428,7 +2551,7 @@
     {
       "parameters": {
         "chatId": "={{ $env.DUENO_CHAT_ID }}",
-        "text": "=El cliente {{ $('Buscar cita cliente').first().json.nombre }} cancelÃ³ la cita del {{ $('Buscar cita cliente').first().json.fecha }} a las {{ $('Buscar cita cliente').first().json.hora_inicio }}.",
+        "text": "=El cliente {{ $('Buscar cita cliente').first().json.nombre }} canceló la cita del {{ $('Buscar cita cliente').first().json.fecha }} a las {{ $('Buscar cita cliente').first().json.hora_inicio }}.",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -2616,7 +2739,7 @@
         160
       ],
       "id": "73e089f7-1c33-430d-982f-bb53f495b43b",
-      "name": "Â¿Tiene cita activa?"
+      "name": "¿Tiene cita activa?"
     },
     {
       "parameters": {
@@ -2717,7 +2840,7 @@
         -416
       ],
       "id": "421e7034-d287-4ad5-8571-47476061164c",
-      "name": "Â¿Tiene cita activa inicio?"
+      "name": "¿Tiene cita activa inicio?"
     },
     {
       "parameters": {
@@ -2756,7 +2879,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const citas = $('Get citas pendientes').all().map(i => i.json).filter(c => c.estado === 'confirmada');\nreturn citas.map(c => ({ json: { cita_id: String(c.id), texto: `Â¿LlegÃ³ ${c.nombre} a su cita de las ${c.hora_inicio}?` } }));"
+        "jsCode": "const citas = $('Get citas pendientes').all().map(i => i.json).filter(c => c.estado === 'confirmada');\nif (!citas.length) return [{ json: { hay: false, texto: 'No hay citas pendientes para hoy.' } }];\nreturn citas.map(c => ({ json: { hay: true, cita_id: String(c.id), texto: `¿Llegó ${c.nombre} a su cita de las ${c.hora_inicio}?` } }));"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -2784,7 +2907,7 @@
                     }
                   },
                   {
-                    "text": "No asistiÃ³",
+                    "text": "No asistió",
                     "additionalFields": {
                       "callback_data": "={{ 'dueno_no_asistio:' + $json.cita_id }}"
                     }
@@ -2856,7 +2979,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const today = $now.toFormat('yyyy-MM-dd');\nconst from = $now.minus({days:7}).toFormat('yyyy-MM-dd');\nconst to = $now.plus({days:7}).toFormat('yyyy-MM-dd');\nconst toDateStr = (v) => { if (!v) return ''; if (v instanceof Date) return v.toISOString().slice(0,10); const s = String(v); const m = s.match(/^(\\d{4}-\\d{2}-\\d{2})/); return m ? m[1] : ''; };\nconst citas = $('Get citas metricas').all().map(i => i.json).filter(c => c.fecha >= from && c.fecha <= to);\nconst pasadas = citas.filter(c => c.fecha < today);\nconst realizadas = pasadas.filter(c => c.estado === 'realizada').length;\nconst noAsistio = pasadas.filter(c => c.estado === 'no_asistio').length;\nconst canceladas = pasadas.filter(c => c.estado === 'cancelada').length;\nconst base = realizadas + noAsistio;\nconst tasa = base ? Math.round((noAsistio / base) * 100) : 0;\nconst futuras = citas.filter(c => c.fecha >= today && c.estado === 'confirmada').length;\nconst resenas = $('Get resenas metricas').all().map(i => i.json).filter(r => toDateStr(r.created_at) >= from);\nconst promedio = resenas.length ? (resenas.reduce((s, r) => s + Number(r.calificacion || 0), 0) / resenas.length).toFixed(1) : 'Sin datos';\nconst texto = `MÃ©tricas (Ãºltimos 7 dÃ­as)\\n\\nRealizadas: ${realizadas}\\nNo asistiÃ³: ${noAsistio}\\nCanceladas: ${canceladas}\\nTasa de no-show: ${tasa}%\\nCalificaciÃ³n promedio: ${promedio}${resenas.length ? ` (${resenas.length})` : ''}\\n\\nPrÃ³ximos 7 dÃ­as: ${futuras} citas confirmadas.`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto } }];"
+        "jsCode": "const today = $now.toFormat('yyyy-MM-dd');\nconst from = $now.minus({days:7}).toFormat('yyyy-MM-dd');\nconst to = $now.plus({days:7}).toFormat('yyyy-MM-dd');\nconst toDateStr = (v) => { if (!v) return ''; if (v instanceof Date) return v.toISOString().slice(0,10); const s = String(v); const m = s.match(/^(\\d{4}-\\d{2}-\\d{2})/); return m ? m[1] : ''; };\nconst citas = $('Get citas metricas').all().map(i => i.json).filter(c => c.fecha >= from && c.fecha <= to);\nconst pasadas = citas.filter(c => c.fecha < today);\nconst realizadas = pasadas.filter(c => c.estado === 'realizada').length;\nconst noAsistio = pasadas.filter(c => c.estado === 'no_asistio').length;\nconst canceladas = pasadas.filter(c => c.estado === 'cancelada').length;\nconst base = realizadas + noAsistio;\nconst tasa = base ? Math.round((noAsistio / base) * 100) : 0;\nconst futuras = citas.filter(c => c.fecha >= today && c.estado === 'confirmada').length;\nconst resenas = $('Get resenas metricas').all().map(i => i.json).filter(r => toDateStr(r.created_at) >= from);\nconst promedio = resenas.length ? (resenas.reduce((s, r) => s + Number(r.calificacion || 0), 0) / resenas.length).toFixed(1) : 'Sin datos';\nconst texto = `Métricas (últimos 7 días)\\n\\nRealizadas: ${realizadas}\\nNo asistió: ${noAsistio}\\nCanceladas: ${canceladas}\\nTasa de no-show: ${tasa}%\\nCalificación promedio: ${promedio}${resenas.length ? ` (${resenas.length})` : ''}\\n\\nPróximos 7 días: ${futuras} citas confirmadas.`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -2904,7 +3027,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const t = $('Entrada Agenda').first().json;\nconst fecha = String(t.fecha || '');\nconst cliente_id = String(t.cliente_id || '');\nconst chat_id = String(t.chat_id || '');\nconst citas = $('Get citas fecha').all().map(i => i.json).filter(c => c.fecha === fecha && c.estado === 'confirmada');\nconst occupied = new Set(citas.map(c => String(c.hora_inicio)));\nconst [ah, am] = String($env.HORA_APERTURA || '14:00').split(':').map(Number);\nconst [ch, cm] = String($env.HORA_CIERRE || '22:00').split(':').map(Number);\nconst dur = Number($env.DURACION_SERVICIO || 30);\nconst start = ah * 60 + am;\nconst end = ch * 60 + cm;\nconst libres = [];\nfor (let m = start; m + dur <= end; m += dur) {\n  const hh = String(Math.floor(m / 60)).padStart(2, '0');\n  const mm = String(m % 60).padStart(2, '0');\n  const hora = `${hh}:${mm}`;\n  if (!occupied.has(hora)) libres.push(hora);\n}\nconst buttons = libres.map(hora => ({ text: hora, additionalFields: { callback_data: `hora:${fecha}:${hora}:${cliente_id}` } }));\nconst rows = [];\nfor (let i = 0; i < buttons.length; i += 4) rows.push({ row: { buttons: buttons.slice(i, i + 4) } });\nconst hay = libres.length > 0;\nconst texto = hay ? `Horarios disponibles para el ${fecha}. Elige uno:` : `No hay horarios disponibles para el ${fecha}. Elige otro dÃ­a.`;\nreturn [{ json: { chat_id, cliente_id, fecha, hay, texto, keyboard: { rows } } }];"
+        "jsCode": "const t = $('Entrada Agenda').first().json;\nconst fecha = String(t.fecha || '');\nconst cliente_id = String(t.cliente_id || '');\nconst chat_id = String(t.chat_id || '');\nconst citas = $('Get citas fecha').all().map(i => i.json).filter(c => c.fecha === fecha && c.estado === 'confirmada');\nconst occupied = new Set(citas.map(c => String(c.hora_inicio)));\nconst [ah, am] = String($env.HORA_APERTURA || '14:00').split(':').map(Number);\nconst [ch, cm] = String($env.HORA_CIERRE || '22:00').split(':').map(Number);\nconst dur = Number($env.DURACION_SERVICIO || 30);\nconst start = ah * 60 + am;\nconst end = ch * 60 + cm;\nconst libres = [];\nfor (let m = start; m + dur <= end; m += dur) {\n  const hh = String(Math.floor(m / 60)).padStart(2, '0');\n  const mm = String(m % 60).padStart(2, '0');\n  const hora = `${hh}:${mm}`;\n  if (!occupied.has(hora)) libres.push(hora);\n}\nconst buttons = libres.map(hora => ({ text: hora, additionalFields: { callback_data: `hora:${fecha}:${hora}:${cliente_id}` } }));\nconst rows = [];\nfor (let i = 0; i < buttons.length; i += 4) rows.push({ row: { buttons: buttons.slice(i, i + 4) } });\nconst hay = libres.length > 0;\nconst texto = hay ? `Horarios disponibles para el ${fecha}. Elige uno:` : `No hay horarios disponibles para el ${fecha}. Elige otro día.`;\nreturn [{ json: { chat_id, cliente_id, fecha, hay, texto, keyboard: { rows } } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -2947,7 +3070,7 @@
         352
       ],
       "id": "db4cba58-e0d9-4065-910f-3efe8070e64f",
-      "name": "Â¿Hay horarios?"
+      "name": "¿Hay horarios?"
     },
     {
       "parameters": {
@@ -3008,12 +3131,12 @@
         700
       ],
       "id": "373966c1-bd4b-43be-94eb-d08475262ebc",
-      "name": "Â¿Pedir resena?"
+      "name": "¿Pedir resena?"
     },
     {
       "parameters": {
         "chatId": "={{ $('Buscar cita cierre').first().json.chat_id }}",
-        "text": "=Gracias por tu visita, {{ ($('Buscar cita cierre').first().json.nombre || '').split(' ')[0] }}. Â¿CÃ³mo calificarÃ­as el servicio?",
+        "text": "=Gracias por tu visita, {{ ($('Buscar cita cierre').first().json.nombre || '').split(' ')[0] }}. ¿Cómo calificarías el servicio?",
         "additionalFields": {
           "appendAttribution": false
         },
@@ -3208,7 +3331,7 @@
     {
       "parameters": {
         "chatId": "={{ $('Entrada Agenda').first().json.chat_id }}",
-        "text": "=Gracias por tu calificaciÃ³n.",
+        "text": "=Gracias por tu calificación.",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -3234,7 +3357,7 @@
     {
       "parameters": {
         "chatId": "={{ $env.DUENO_CHAT_ID }}",
-        "text": "=El cliente {{ $('Buscar cita resena').first().json.nombre }} calificÃ³ con {{ $('Entrada Agenda').first().json.rating }}/5.",
+        "text": "=El cliente {{ $('Buscar cita resena').first().json.nombre }} calificó con {{ $('Entrada Agenda').first().json.rating }}/5.",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -3264,7 +3387,7 @@
         "messageType": "message",
         "chatId": "={{ $('Entrada Agenda').first().json.chat_id }}",
         "messageId": "={{ $('Entrada Agenda').first().json.mensaje_id }}",
-        "text": "={{ $('Entrada Agenda').first().json.texto_original || 'Gracias por tu calificaciÃ³n.' }}",
+        "text": "={{ $('Entrada Agenda').first().json.texto_original || 'Gracias por tu calificación.' }}",
         "replyMarkup": "none",
         "additionalFields": {}
       },
@@ -3354,7 +3477,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const t = $('Entrada Agenda').first().json;\nconst periodo = String(t.periodo || '').trim();\nconst valido = /^\\d{4}-\\d{2}$/.test(periodo);\nconst base = valido ? periodo : $now.toFormat('yyyy-MM');\nconst [y, m] = base.split('-').map(Number);\nconst first = `${base}-01`;\nconst last = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);\nconst citas = $('Get citas mes').all().map(i => i.json).filter(c => c.fecha >= first && c.fecha <= last);\nconst realizadas = citas.filter(c => c.estado === 'realizada').length;\nconst confirmadas = citas.filter(c => c.estado === 'confirmada').length;\nconst canceladas = citas.filter(c => c.estado === 'cancelada').length;\nconst noAsistio = citas.filter(c => c.estado === 'no_asistio').length;\nconst grupos = {};\nfor (const c of citas) { (grupos[c.fecha] ||= []).push(c); }\nconst bloques = [];\nfor (const fecha of Object.keys(grupos).sort()) {\n  bloques.push(fecha);\n  for (const c of grupos[fecha].sort((a,b) => String(a.hora_inicio).localeCompare(String(b.hora_inicio)))) {\n    bloques.push(` ${c.hora_inicio} - ${c.nombre} (${c.servicio}) - ${c.estado}`);\n  }\n  bloques.push('');\n}\nconst label = valido ? `Mes ${base}` : `Mes actual (${first} a ${last})`;\nconst texto = citas.length\n  ? `${label}\\n\\nCitas: ${citas.length}\\nRealizadas: ${realizadas}\\nConfirmadas: ${confirmadas}\\nCanceladas: ${canceladas}\\nNo asistiÃ³: ${noAsistio}\\n\\n${bloques.join('\\n')}`\n  : `No hay informaciÃ³n para ${base}.`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto } }];"
+        "jsCode": "const t = $('Entrada Agenda').first().json;\nconst periodo = String(t.periodo || '').trim();\nconst valido = /^\\d{4}-\\d{2}$/.test(periodo);\nconst base = valido ? periodo : $now.toFormat('yyyy-MM');\nconst [y, m] = base.split('-').map(Number);\nconst first = `${base}-01`;\nconst last = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);\nconst citas = $('Get citas mes').all().map(i => i.json).filter(c => c.fecha >= first && c.fecha <= last);\nconst realizadas = citas.filter(c => c.estado === 'realizada').length;\nconst confirmadas = citas.filter(c => c.estado === 'confirmada').length;\nconst canceladas = citas.filter(c => c.estado === 'cancelada').length;\nconst noAsistio = citas.filter(c => c.estado === 'no_asistio').length;\nconst grupos = {};\nfor (const c of citas) { (grupos[c.fecha] ||= []).push(c); }\nconst bloques = [];\nfor (const fecha of Object.keys(grupos).sort()) {\n  bloques.push(fecha);\n  for (const c of grupos[fecha].sort((a,b) => String(a.hora_inicio).localeCompare(String(b.hora_inicio)))) {\n    bloques.push(` ${c.hora_inicio} - ${c.nombre} (${c.servicio}) - ${c.estado}`);\n  }\n  bloques.push('');\n}\nconst label = valido ? `Mes ${base}` : `Mes actual (${first} a ${last})`;\nconst texto = citas.length\n  ? `${label}\\n\\nCitas: ${citas.length}\\nRealizadas: ${realizadas}\\nConfirmadas: ${confirmadas}\\nCanceladas: ${canceladas}\\nNo asistió: ${noAsistio}\\n\\n${bloques.join('\\n')}`\n  : `No hay información para ${base}.`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -3394,7 +3517,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const year = $now.year;\nconst citas = $('Get citas historial').all().map(i => i.json).filter(c => String(c.fecha).startsWith(`${year}-`));\nconst months = [...new Set(citas.map(c => String(c.fecha).slice(0, 7)))].sort();\nconst names = { '01': 'Ene', '02': 'Feb', '03': 'Mar', '04': 'Abr', '05': 'May', '06': 'Jun', '07': 'Jul', '08': 'Ago', '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Dic' };\nconst buttons = months.map(m => ({ text: `${names[m.slice(5, 7)]} ${m.slice(0, 4)}`, additionalFields: { callback_data: `mes:${m}` } }));\nconst rows = [];\nfor (let i = 0; i < buttons.length; i += 3) rows.push({ row: { buttons: buttons.slice(i, i + 3) } });\nconst texto = months.length ? `Historial ${year}: elige un mes.` : `No hay informaciÃ³n registrada en ${year}.`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto, keyboard: { rows } } }];"
+        "jsCode": "const year = $now.year;\nconst citas = $('Get citas historial').all().map(i => i.json).filter(c => String(c.fecha).startsWith(`${year}-`));\nconst months = [...new Set(citas.map(c => String(c.fecha).slice(0, 7)))].sort();\nconst names = { '01': 'Ene', '02': 'Feb', '03': 'Mar', '04': 'Abr', '05': 'May', '06': 'Jun', '07': 'Jul', '08': 'Ago', '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Dic' };\nconst buttons = months.map(m => ({ text: `${names[m.slice(5, 7)]} ${m.slice(0, 4)}`, additionalFields: { callback_data: `mes:${m}` } }));\nconst rows = [];\nfor (let i = 0; i < buttons.length; i += 3) rows.push({ row: { buttons: buttons.slice(i, i + 3) } });\nconst texto = months.length ? `Historial ${year}: elige un mes.` : `No hay información registrada en ${year}.`;\nreturn [{ json: { chat_id: $env.DUENO_CHAT_ID, texto, keyboard: { rows } } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -3519,6 +3642,66 @@
       "retryOnFail": true,
       "maxTries": 2,
       "waitBetweenTries": 5000,
+      "credentials": {
+        "telegramApi": {
+          "id": "Hct9fXTqmHucg0Z7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "12db3dd1-5689-437c-8493-9ceb1e2638bb",
+              "leftValue": "={{ $json.hay }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2780,
+        560
+      ],
+      "id": "59a34502-d2ec-4fcb-bc35-05c84bfd0779",
+      "name": "¿Hay pendientes?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.DUENO_CHAT_ID }}",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3020,
+        700
+      ],
+      "id": "cbc0dfe7-2d55-4a59-8bdb-895ef5f33fe4",
+      "name": "Enviar sin pendientes",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
       "credentials": {
         "telegramApi": {
           "id": "Hct9fXTqmHucg0Z7",
@@ -3697,14 +3880,14 @@
       "main": [
         [
           {
-            "node": "Â¿Libre?",
+            "node": "¿Libre?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Â¿Libre?": {
+    "¿Libre?": {
       "main": [
         [
           {
@@ -3825,14 +4008,14 @@
       "main": [
         [
           {
-            "node": "Â¿Es realizada?",
+            "node": "¿Es realizada?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Â¿Es realizada?": {
+    "¿Es realizada?": {
       "main": [
         [
           {
@@ -3898,7 +4081,7 @@
       "main": [
         [
           {
-            "node": "Â¿Pedir resena?",
+            "node": "¿Pedir resena?",
             "type": "main",
             "index": 0
           }
@@ -3986,14 +4169,14 @@
       "main": [
         [
           {
-            "node": "Â¿Es cancelacion?",
+            "node": "¿Es cancelacion?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Â¿Es cancelacion?": {
+    "¿Es cancelacion?": {
       "main": [
         [
           {
@@ -4081,14 +4264,14 @@
       "main": [
         [
           {
-            "node": "Â¿Tiene cita activa?",
+            "node": "¿Tiene cita activa?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Â¿Tiene cita activa?": {
+    "¿Tiene cita activa?": {
       "main": [
         [
           {
@@ -4110,14 +4293,14 @@
       "main": [
         [
           {
-            "node": "Â¿Tiene cita activa inicio?",
+            "node": "¿Tiene cita activa inicio?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Â¿Tiene cita activa inicio?": {
+    "¿Tiene cita activa inicio?": {
       "main": [
         [
           {
@@ -4150,7 +4333,7 @@
       "main": [
         [
           {
-            "node": "Enviar pendientes",
+            "node": "¿Hay pendientes?",
             "type": "main",
             "index": 0
           }
@@ -4194,14 +4377,14 @@
       "main": [
         [
           {
-            "node": "Â¿Hay horarios?",
+            "node": "¿Hay horarios?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Â¿Hay horarios?": {
+    "¿Hay horarios?": {
       "main": [
         [
           {
@@ -4219,7 +4402,7 @@
         ]
       ]
     },
-    "Â¿Pedir resena?": {
+    "¿Pedir resena?": {
       "main": [
         [
           {
@@ -4352,6 +4535,24 @@
         [
           {
             "node": "Enviar historial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay pendientes?": {
+      "main": [
+        [
+          {
+            "node": "Enviar pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar sin pendientes",
             "type": "main",
             "index": 0
           }
