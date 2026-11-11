@@ -39,7 +39,8 @@
 - Seguimiento de "Más tarde" a 7 días con la Segunda (mensaje + resumen al dueño).
 - `/agenda` con **Mes**: resumen del mes actual y detalle por día.
 - `/agenda → Historial`: meses del año con datos y vista mensual al elegir uno.
-- Watchdog local del túnel (`scripts/tunnel-watchdog.ps1`) para demos sin VPS.
+- Watchdog local del túnel programado cada 5 minutos (`n8n-tunnel-watchdog`) para demos sin VPS.
+- Índice único parcial `ux_citas_franja_confirmada` en `citas(fecha, hora_inicio)` para `estado='confirmada'`; `Crear cita` responde “horario ocupado” si dos clientes confirman a la vez.
 - Activos: Bot Telegram, Agenda, Recordatorios de cita, Cierre del dia, Aviso de asistencia, Resumen diario, Segunda, Reactivacion, Seguimiento y Backup n8n.
 - Segunda/Reactivacion/Seguimiento activados para el MVP; la data demo no recibe mensajes por los filtros `es_prueba`/`origen='test'`.
 - Backup automático a las 23:00 dentro de n8n (`Backup n8n`), con retención de 7 copias en `backups/`.

@@ -336,10 +336,11 @@ El script detiene `cloudflared`, levanta uno nuevo, actualiza `.env`, recrea n8n
 
 ### Vigilancia automática (demo sin VPS)
 
-`scripts/tunnel-watchdog.ps1` revisa `/healthz`; si el túnel está caído, ejecuta `reconnect-tunnel.ps1` solo. Puedes programarlo cada 5 minutos con el Programador de tareas de Windows:
+`scripts/tunnel-watchdog.ps1` revisa `/healthz`; si el túnel está caído, ejecuta `reconnect-tunnel.ps1` solo (crea túnel nuevo, actualiza `.env` y re-registra el webhook). Ya está programado como tarea de Windows **`n8n-tunnel-watchdog` cada 5 minutos**:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Users\LuisAngelGonzalezPer\Documents\lab2\automatizaciones\scripts\tunnel-watchdog.ps1"
+Get-ScheduledTask -TaskName 'n8n-tunnel-watchdog' | Format-List TaskName,State
+Get-ScheduledTaskInfo -TaskName 'n8n-tunnel-watchdog' | Format-List LastRunTime,LastTaskResult,NextRunTime
 ```
 
 Así una demo local sobrevive a la caída del quick tunnel. Para producción sigue siendo mejor un VPS o un named tunnel con dominio.
@@ -517,11 +518,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-backup-tas
 
 `backups/` está en `.gitignore`; no lo subas al repo. El contenedor lo monta en `/backups` y el script `scripts/backup-container.js` se monta como solo lectura.
 
-**Idempotencia**
+**Idempotencia y doble reserva**
 
 - Índice único `ux_envios_cliente_tipo_dia` en `envios(cliente_id, tipo, date(enviado_at))` para `reactivacion_60/90`, `recordatorio`, `cita_24h` y `cita_2h`.
-- Evita duplicados si dos ejecuciones coinciden.
-- Migración: `scripts/migrate-idempotencia.js`.
+- Índice único parcial `ux_citas_franja_confirmada` en `citas(fecha, hora_inicio)` para `estado='confirmada'`; bloquea dos citas confirmadas en la misma franja.
+- `Crear cita` usa salida de error: si dos clientes confirman a la vez, el segundo recibe “ese horario se ocupó” y se refresca el teclado.
+- Migraciones: `scripts/migrate-idempotencia.js` y `scripts/migrate-citas-unica.js`.
 
 ### Probar recordatorios de cita
 
@@ -695,7 +697,8 @@ Los workflows están versionados en `workflows/`. Para importarlos: **Workflows 
     ├── backup-n8n.ps1            # respaldo manual (DB + config)
     ├── restore-n8n.ps1           # restaura un respaldo
     ├── install-backup-task.ps1   # tarea de Windows opcional (desactivada)
-    └── migrate-idempotencia.js   # índice único en envios
+    ├── migrate-idempotencia.js   # índice único en envios
+    └── migrate-citas-unica.js    # índice único parcial en citas
 ```
 
 ## Roadmap
