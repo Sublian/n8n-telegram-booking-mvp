@@ -1,0 +1,59 @@
+{
+  "name": "Backup n8n",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 23,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d2a4794d-0be7-4bc7-a291-01d1502b4519",
+      "name": "Cada dia 23:00"
+    },
+    {
+      "parameters": {
+        "command": "node /home/node/.n8n/backup-container.js"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        0
+      ],
+      "id": "57302931-b05f-4607-a25f-72d9e0e7f2cd",
+      "name": "Crear backup"
+    }
+  ],
+  "connections": {
+    "Cada dia 23:00": {
+      "main": [
+        [
+          {
+            "node": "Crear backup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "America/Lima",
+    "errorWorkflow": "ZAxBz6A9XuJaLwEO"
+  },
+  "pinData": {},
+  "meta": {}
+}

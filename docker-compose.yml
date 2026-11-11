@@ -27,6 +27,8 @@ services:
       - NOMBRE_SERVICIO=${NOMBRE_SERVICIO}
     volumes:
       - n8n_data:/home/node/.n8n
+      - ./backups:/backups
+      - ./scripts/backup-container.js:/home/node/.n8n/backup-container.js:ro
 
 volumes:
   n8n_data:
