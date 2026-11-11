@@ -40,8 +40,9 @@
 - `/agenda` con **Mes**: resumen del mes actual y detalle por día.
 - `/agenda → Historial`: meses del año con datos y vista mensual al elegir uno.
 - Watchdog local del túnel (`scripts/tunnel-watchdog.ps1`) para demos sin VPS.
-- Activos: Bot Telegram, Agenda, Recordatorios de cita, Cierre del dia, Aviso de asistencia y Resumen diario.
-- Segunda, Reactivacion y Seguimiento quedan listos pero desactivados hasta el lanzamiento (la data demo no recibe mensajes).
+- Activos: Bot Telegram, Agenda, Recordatorios de cita, Cierre del dia, Aviso de asistencia, Resumen diario, Segunda, Reactivacion, Seguimiento y Backup n8n.
+- Segunda/Reactivacion/Seguimiento activados para el MVP; la data demo no recibe mensajes por los filtros `es_prueba`/`origen='test'`.
+- Backup automático a las 23:00 dentro de n8n (`Backup n8n`), con retención de 7 copias en `backups/`.
 - Recordatorios 24 h / 2 h con **Sí asistiré**; Segunda/Reactivacion con **No recibir más** (`acepta_recordatorios = false`) y "No por ahora" a 7 días.
 - Teclado de horarios **estático** 14:00–21:30; el dinámico de franjas libres se revirtió por fallos de despliegue.
 - Data demo de 60 citas en oct–dic 2026; limpiar antes de producción.

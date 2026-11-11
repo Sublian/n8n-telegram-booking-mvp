@@ -48,7 +48,8 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 - Los recordatorios 24 h / 2 h incluyen **Sí asistiré**; el bot registra la confirmación en `conversaciones` y avisa al dueño.
 - `/agenda` incluye **Mes**: resumen del mes actual y detalle de citas por día.
 - `/agenda → Historial`: solo meses del año con datos; al elegir uno muestra el mes completo.
-- Pendiente: cumpleaños, watchdog del webhook, backup programado y producción/WhatsApp.
+- Backup automático diario dentro de n8n a las 23:00 (base + config, retención 7).
+- Pendiente: cumpleaños, watchdog avanzado del webhook y producción/WhatsApp.
 
 ## Arquitectura
 
@@ -494,11 +495,13 @@ Luego abre **"Segunda"** en n8n y pulsa **Test workflow** (o actívala para que 
 
 **Backups**
 
+El workflow **"Backup n8n"** corre a las 23:00 dentro del contenedor. Crea `backups/n8n_yyyy-MM-dd_HH-mm-ss/` con `database.sqlite` (`VACUUM INTO`) y `config` (clave de credenciales cifradas), y conserva los últimos 7. No depende de que la sesión de Windows esté desbloqueada.
+
+El respaldo manual sigue disponible:
+
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\backup-n8n.ps1
 ```
-
-Crea `backups/n8n_yyyy-MM-dd_HH-mm-ss/` con `database.sqlite` (VACUUM INTO) y `config` (clave de credenciales cifradas). Conserva los últimos 7.
 
 Restaurar:
 
@@ -506,13 +509,13 @@ Restaurar:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\restore-n8n.ps1 -BackupDir .\backups\n8n_...
 ```
 
-Tarea diaria a las 23:00:
+Tarea de Windows opcional (se deja desactivada porque el workflow ya cubre el backup):
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-backup-task.ps1
 ```
 
-`backups/` está en `.gitignore`; no lo subas al repo.
+`backups/` está en `.gitignore`; no lo subas al repo. El contenedor lo monta en `/backups` y el script `scripts/backup-container.js` se monta como solo lectura.
 
 **Idempotencia**
 
@@ -636,7 +639,8 @@ Si la respuesta llega después de 48 h, la notificación al dueño se marca como
 - El puerto está publicado en `127.0.0.1`, no en toda la red.
 - El túnel expone n8n a Internet mientras esté activo; ciérralo al terminar y usa una cuenta con contraseña.
 - `.env` no contiene secretos hoy. Si agregas tokens, añade `.env` a `.gitignore`.
-- Respalda el volumen `n8n_data` y exporta los workflows desde la UI.
+- El workflow **"Backup n8n"** respalda base + config cada día a las 23:00 en `backups/` (retención 7).
+- Respalda también el volumen completo `n8n_data` antes de migrar de máquina.
 
 ## Portabilidad y backup
 
@@ -652,7 +656,7 @@ Restaurar en otra máquina:
 docker run --rm -v automatizaciones_n8n_data:/data -v ${PWD}:/backup alpine tar xzf /backup/n8n_data.tar.gz -C /data
 ```
 
-El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Workflows → Import from File**. Después de importar, vuelve a seleccionar la credencial de Telegram y confirma que las Data Tables apunten a `clientes`, `envios` y `config`.
+Los workflows están versionados en `workflows/`. Para importarlos: **Workflows → Import from File**. Después de importar, vuelve a seleccionar la credencial de Telegram y confirma que las Data Tables apunten a `clientes`, `envios` y `config`.
 
 > El JSON no contiene secretos, pero sí referencias a IDs de credenciales del entorno original. Al importarlo en otra instancia hay que reasignar la credencial.
 
@@ -674,7 +678,8 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
 │   ├── recordatorio-citas.json # avisos 24 h y 2 h antes
 │   ├── cierre-del-dia.json    # realizada / no asistió
 │   ├── aviso-asistencia.json  # aviso a la hora de la cita
-│   └── reactivacion.json      # campaña 60/90 días sin servicio
+│   ├── reactivacion.json      # campaña 60/90 días sin servicio
+│   └── backup-n8n.json        # backup diario 23:00 (base + config)
 └── scripts/
     ├── reconnect-tunnel.ps1      # reconecta el túnel y re-registra el webhook
     ├── tunnel-watchdog.ps1       # revisa y reconecta el túnel automáticamente
@@ -685,10 +690,11 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
     ├── seed-seguimiento.js       # deja el demo para probar "Más tarde"
     ├── seed-historial.js         # citas de prueba de todo el año
     ├── seed-mvp.js               # 60 citas demo en 3 meses (Oct–Dic)
+    ├── backup-container.js       # backup diario ejecutado por el workflow
     ├── backup-db.js              # VACUUM INTO dentro del contenedor
-    ├── backup-n8n.ps1            # respaldo diario (DB + config)
+    ├── backup-n8n.ps1            # respaldo manual (DB + config)
     ├── restore-n8n.ps1           # restaura un respaldo
-    ├── install-backup-task.ps1   # tarea diaria 23:00
+    ├── install-backup-task.ps1   # tarea de Windows opcional (desactivada)
     └── migrate-idempotencia.js   # índice único en envios
 ```
 
