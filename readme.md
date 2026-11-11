@@ -677,6 +677,7 @@ El workflow está versionado en `workflows/segunda.json`. Para importarlo: **Wor
     ├── seed-reactivacion.js      # cliente demo para 60/90 días
     ├── seed-seguimiento.js       # deja el demo para probar "Más tarde"
     ├── seed-historial.js         # citas de prueba de todo el año
+    ├── seed-mvp.js               # 60 citas demo en 3 meses (Oct–Dic)
     ├── backup-db.js              # VACUUM INTO dentro del contenedor
     ├── backup-n8n.ps1            # respaldo diario (DB + config)
     ├── restore-n8n.ps1           # restaura un respaldo
