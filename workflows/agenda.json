@@ -1048,7 +1048,8 @@
         144
       ],
       "id": "ab13f9c3-4a74-43e4-8f82-32944786b859",
-      "name": "Crear cita"
+      "name": "Crear cita",
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -3970,6 +3971,13 @@
         [
           {
             "node": "Notificar dueno cita",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder ocupado",
             "type": "main",
             "index": 0
           }
