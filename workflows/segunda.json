@@ -530,6 +530,18 @@
                   }
                 ]
               }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "No recibir más",
+                    "additionalFields": {
+                      "callback_data": "={{ 'baja:' + $json.id }}"
+                    }
+                  }
+                ]
+              }
             }
           ]
         },

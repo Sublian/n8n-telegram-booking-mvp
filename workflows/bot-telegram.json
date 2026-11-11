@@ -224,7 +224,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const q = $('¿Es callback?').first().json.callback_query || {};\nconst msg = q.message || {};\nconst from = q.from || {};\nconst chat = msg.chat || from || {};\nconst raw = String(q.data || '');\nconst [accionRaw, clienteId] = raw.split(':');\nconst data = accionRaw.toLowerCase();\nconst nombre = [from.first_name, from.last_name].filter(Boolean).join(' ').trim() || chat.first_name || 'Cliente';\nconst primer = nombre.split(/\\s+/)[0];\nconst chat_id = String(chat.id ?? '');\nconst mensaje_id = String(msg.message_id ?? '');\nconst texto_original = String(msg.text || '');\nconst negocio = $env.NOMBRE_NEGOCIO || 'la barbería';\nconst msgDate = Number(msg.date || 0);\nconst tardia = msgDate > 0 && (Date.now() / 1000 - msgDate) > 48 * 3600;\nconst prefijo = tardia ? '(respuesta tardía) ' : '';\nconst dias = data === 'luego' ? 7 : 30;\nconst nuevo_proximo = $now.plus({ days: dias }).toFormat('yyyy-MM-dd');\nconst textos = {\n  si: { cliente: `Hola ${primer}, te contactamos de ${negocio} para agendar tu cita.`, dueno: `${prefijo}El cliente ${nombre} (${chat_id}) quiere agendar. Contáctalo.` },\n  luego: { cliente: `Hola ${primer}, entendido, te escribimos en 7 días.`, dueno: `${prefijo}El cliente ${nombre} (${chat_id}) pidió que lo contactemos en 7 días.` },\n  no: { cliente: `Hola ${primer}, entendido, te escribimos en 30 días.`, dueno: `${prefijo}El cliente ${nombre} (${chat_id}) pidió que lo contactemos en 30 días.` },\n};\nconst t = textos[data] || textos.no;\nreturn [{ json: {\n  chat_id, nombre, accion: data || 'desconocido', cliente_id: clienteId || '',\n  estado: data === 'si' ? 'pendiente' : 'informativo',\n  nuevo_proximo, texto_cliente: t.cliente, texto_dueno: t.dueno,\n  mensaje_id, texto_original, tardia,\n} }];"
+        "jsCode": "const q = $('¿Es callback?').first().json.callback_query || {};\nconst msg = q.message || {};\nconst from = q.from || {};\nconst chat = msg.chat || from || {};\nconst raw = String(q.data || '');\nconst [accionRaw, clienteId] = raw.split(':');\nconst data = accionRaw.toLowerCase();\nconst nombre = [from.first_name, from.last_name].filter(Boolean).join(' ').trim() || chat.first_name || 'Cliente';\nconst primer = nombre.split(/\\s+/)[0];\nconst chat_id = String(chat.id ?? '');\nconst mensaje_id = String(msg.message_id ?? '');\nconst texto_original = String(msg.text || '');\nconst negocio = $env.NOMBRE_NEGOCIO || 'la barbería';\nconst msgDate = Number(msg.date || 0);\nconst tardia = msgDate > 0 && (Date.now() / 1000 - msgDate) > 48 * 3600;\nconst prefijo = tardia ? '(respuesta tardía) ' : '';\nconst dias = data === 'si' ? 30 : 7;\nconst nuevo_proximo = ['si','luego','no'].includes(data) ? $now.plus({ days: dias }).toFormat('yyyy-MM-dd') : '';\nconst textos = {\n  si: { cliente: `Hola ${primer}, te contactamos de ${negocio} para agendar tu cita.`, dueno: `${prefijo}El cliente ${nombre} (${chat_id}) quiere agendar. Contáctalo.` },\n  luego: { cliente: `Hola ${primer}, entendido, te escribimos en 7 días.`, dueno: `${prefijo}El cliente ${nombre} (${chat_id}) pidió que lo contactemos en 7 días.` },\n  no: { cliente: `Hola ${primer}, entendido, te escribimos en 7 días.`, dueno: `${prefijo}El cliente ${nombre} (${chat_id}) pidió que lo contactemos en 7 días.` },\n  cliente_ok: { cliente: `Gracias ${primer}, tu asistencia quedó confirmada. ¡Te esperamos!`, dueno: `${prefijo}El cliente ${nombre} (${chat_id}) confirmó su asistencia.` },\n  baja: { cliente: `Listo ${primer}, no volverás a recibir mensajes de promoción ni de reactivación. Si quieres retomar, escríbenos.`, dueno: `${prefijo}El cliente ${nombre} (${chat_id}) pidió no recibir más mensajes.` },\n};\nconst t = textos[data] || { cliente: `Hola ${primer}, no entendimos tu respuesta.`, dueno: `${prefijo}El cliente ${nombre} (${chat_id}) envió una acción no reconocida: ${data}.` };\nreturn [{ json: {\n  chat_id, nombre, accion: data || 'desconocido', cliente_id: clienteId || '', cita_id: data === 'cliente_ok' ? (clienteId || '') : '',\n  estado: data === 'si' ? 'pendiente' : (data === 'cliente_ok' ? 'confirmado' : (data === 'baja' ? 'baja' : 'informativo')),\n  nuevo_proximo, texto_cliente: t.cliente, texto_dueno: t.dueno,\n  mensaje_id, texto_original, tardia,\n} }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -234,6 +234,201 @@
       ],
       "id": "93ec18f6-ddf8-4451-a4f5-02834047c5e8",
       "name": "Preparar respuesta"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1b2c3d4-1111-4a6b-8c9d-0e1f2a3b4c5d",
+              "leftValue": "={{ $json.accion }}",
+              "rightValue": "^(si|luego|no)$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1312,
+        -80
+      ],
+      "id": "7098c2b2-76de-4c09-a2c9-590498817c42",
+      "name": "¿Actualizar fecha?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b2c3d4e5-2222-4a6b-8c9d-0e1f2a3b4c5d",
+              "leftValue": "={{ $json.accion }}",
+              "rightValue": "^baja$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1472,
+        80
+      ],
+      "id": "57317353-d1c2-4d7c-978e-66cad8375ed5",
+      "name": "¿Es baja?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "6cstAztCCZ2dwlr5",
+          "cachedResultName": "clientes",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/6cstAztCCZ2dwlr5"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Preparar respuesta').first().json.cliente_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "acepta_recordatorios": false
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "activo",
+              "displayName": "activo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "frecuencia_dias",
+              "displayName": "frecuencia_dias",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "proximo_recordatorio",
+              "displayName": "proximo_recordatorio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ultimo_recordatorio",
+              "displayName": "ultimo_recordatorio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ultimo_servicio",
+              "displayName": "ultimo_servicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "acepta_recordatorios",
+              "displayName": "acepta_recordatorios",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1648,
+        80
+      ],
+      "id": "1fa9750f-4eec-45d1-adbd-5c3247dc3263",
+      "name": "Marcar baja"
     },
     {
       "parameters": {
@@ -274,6 +469,8 @@
         "filters": {
           "conditions": [
             {
+              "keyName": "id",
+              "condition": "eq",
               "keyValue": "={{ $('Preparar respuesta').first().json.cliente_id }}"
             }
           ]
@@ -692,7 +889,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const q = $('¿Es callback?').first().json.callback_query || {};\nconst raw = String(q.data || '');\nconst parts = raw.split(':');\nconst tipo = parts[0] || '';\nconst msg = q.message || {};\nconst from = q.from || {};\nconst chat = msg.chat || from || {};\nconst chat_id = String(chat.id ?? '');\nconst nombre = [from.first_name, from.last_name].filter(Boolean).join(' ').trim() || chat.first_name || 'Cliente';\nconst mensaje_id = String(msg.message_id ?? '');\nconst texto_original = String(msg.text || '');\nlet rating = '';\nlet cliente_id = '', fecha = '', hora = '', cita_id = '';\nif (['si','luego','no'].includes(tipo)) cliente_id = parts[1] || '';\nif (tipo === 'fecha') { fecha = parts[1] || ''; cliente_id = parts[2] || ''; }\nif (tipo === 'hora') {\n  const m = raw.match(/^hora:(\\d{4}-\\d{2}-\\d{2}):(\\d{2}:\\d{2}):(.+)$/);\n  if (m) { fecha = m[1]; hora = m[2]; cliente_id = m[3]; }\n}\nif (tipo.startsWith('dueno_') || tipo.startsWith('cita_')) cita_id = parts[1] || '';\nlet periodo = '';\nif (tipo === 'mes') periodo = parts[1] || '';\nif (tipo === 'resena') { cita_id = parts[1] || ''; rating = parts[2] || ''; }\nconst dur = Number($env.DURACION_SERVICIO || 30);\nlet hora_fin = '';\nif (hora) { const [h,m] = hora.split(':').map(Number); const total = h*60+m+dur; hora_fin = String(Math.floor(total/60)).padStart(2,'0') + ':' + String(total%60).padStart(2,'0'); }\nreturn [{ json: { tipo, periodo, cliente_id, cita_id, fecha, hora, hora_fin, chat_id, nombre, mensaje_id, texto_original, rating, callback_id: q.id || '', data: raw } }];"
+        "jsCode": "const q = $('¿Es callback?').first().json.callback_query || {};\nconst raw = String(q.data || '');\nconst parts = raw.split(':');\nconst tipo = parts[0] || '';\nconst msg = q.message || {};\nconst from = q.from || {};\nconst chat = msg.chat || from || {};\nconst chat_id = String(chat.id ?? '');\nconst nombre = [from.first_name, from.last_name].filter(Boolean).join(' ').trim() || chat.first_name || 'Cliente';\nconst mensaje_id = String(msg.message_id ?? '');\nconst texto_original = String(msg.text || '');\nlet rating = '';\nlet cliente_id = '', fecha = '', hora = '', cita_id = '';\nif (['si','luego','no'].includes(tipo)) cliente_id = parts[1] || '';\nif (tipo === 'baja') cliente_id = parts[1] || '';\nif (tipo === 'cliente_ok') cita_id = parts[1] || '';\nif (tipo === 'fecha') { fecha = parts[1] || ''; cliente_id = parts[2] || ''; }\nif (tipo === 'hora') {\n  const m = raw.match(/^hora:(\\d{4}-\\d{2}-\\d{2}):(\\d{2}:\\d{2}):(.+)$/);\n  if (m) { fecha = m[1]; hora = m[2]; cliente_id = m[3]; }\n}\nif (tipo.startsWith('dueno_') || tipo.startsWith('cita_')) cita_id = parts[1] || '';\nlet periodo = '';\nif (tipo === 'mes') periodo = parts[1] || '';\nif (tipo === 'resena') { cita_id = parts[1] || ''; rating = parts[2] || ''; }\nconst dur = Number($env.DURACION_SERVICIO || 30);\nlet hora_fin = '';\nif (hora) { const [h,m] = hora.split(':').map(Number); const total = h*60+m+dur; hora_fin = String(Math.floor(total/60)).padStart(2,'0') + ':' + String(total%60).padStart(2,'0'); }\nreturn [{ json: { tipo, periodo, cliente_id, cita_id, fecha, hora, hora_fin, chat_id, nombre, mensaje_id, texto_original, rating, callback_id: q.id || '', data: raw } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -743,7 +940,7 @@
                   {
                     "id": "0b85b7a9-9e7e-42be-bf14-e99eda7d321e",
                     "leftValue": "={{ $json.tipo }}",
-                    "rightValue": "^(luego|no)$",
+                    "rightValue": "^(luego|no|baja|cliente_ok)$",
                     "operator": {
                       "type": "string",
                       "operation": "regex"
@@ -1339,7 +1536,54 @@
       "main": [
         [
           {
+            "node": "¿Actualizar fecha?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Actualizar fecha?": {
+      "main": [
+        [
+          {
             "node": "Actualizar fecha",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "¿Es baja?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es baja?": {
+      "main": [
+        [
+          {
+            "node": "Marcar baja",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar conversacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar baja": {
+      "main": [
+        [
+          {
+            "node": "Registrar conversacion",
             "type": "main",
             "index": 0
           }

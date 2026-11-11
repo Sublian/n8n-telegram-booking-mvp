@@ -51,7 +51,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const negocio = $env.NOMBRE_NEGOCIO || 'la barbería';\nconst nowMs = Date.now();\nconst out = [];\nfor (const c of $('Get citas').all().map(i => i.json)) {\n  if (c.estado !== 'confirmada') continue;\n  if (c.origen === 'test') continue;\n  const chat = String(c.chat_id || '');\n  if (!chat || chat.startsWith('test-')) continue;\n  const appt = new Date(`${c.fecha}T${c.hora_inicio}:00-05:00`).getTime();\n  if (!Number.isFinite(appt)) continue;\n  const diffH = (appt - nowMs) / 3600000;\n  if (diffH <= 0) continue;\n  const f24 = !!c.recordatorio_24h;\n  const f2 = !!c.recordatorio_2h;\n  const nombre = String(c.nombre || '').trim();\n  const primer = nombre ? nombre.split(/\\s+/)[0] : '';\n  const saludo = primer ? `Hola ${primer}, ` : 'Hola, ';\n  if (!f24 && diffH <= 24 && diffH > 2) {\n    out.push({ json: { tipo: 'cita_24h', cita_id: String(c.id), cliente_id: String(c.cliente_id || ''), nombre: c.nombre || '', chat_id: chat, fecha: c.fecha, hora_inicio: c.hora_inicio,\n      texto: `${saludo}te recordamos tu cita en ${negocio} el ${c.fecha} a las ${c.hora_inicio}. Si no puedes asistir, puedes cancelar o reprogramar.`, recordatorio_24h: true, recordatorio_2h: f2 } });\n  }\n  if (!f2 && diffH <= 2 && diffH > 0) {\n    out.push({ json: { tipo: 'cita_2h', cita_id: String(c.id), cliente_id: String(c.cliente_id || ''), nombre: c.nombre || '', chat_id: chat, fecha: c.fecha, hora_inicio: c.hora_inicio,\n      texto: `${saludo}tu cita en ${negocio} es en 2 horas: ${c.fecha} a las ${c.hora_inicio}.`, recordatorio_24h: f24, recordatorio_2h: true } });\n  }\n}\nreturn out;"
+        "jsCode": "const negocio = $env.NOMBRE_NEGOCIO || 'la barbería';\nconst nowMs = Date.now();\nconst out = [];\nfor (const c of $('Get citas').all().map(i => i.json)) {\n  if (c.estado !== 'confirmada') continue;\n  if (c.origen === 'test') continue;\n  const chat = String(c.chat_id || '');\n  if (!chat || chat.startsWith('test-')) continue;\n  const appt = new Date(`${c.fecha}T${c.hora_inicio}:00-05:00`).getTime();\n  if (!Number.isFinite(appt)) continue;\n  const diffH = (appt - nowMs) / 3600000;\n  if (diffH <= 0) continue;\n  const f24 = !!c.recordatorio_24h;\n  const f2 = !!c.recordatorio_2h;\n  const nombre = String(c.nombre || '').trim();\n  const primer = nombre ? nombre.split(/\\s+/)[0] : '';\n  const saludo = primer ? `Hola ${primer}, ` : 'Hola, ';\n  if (!f24 && diffH <= 24 && diffH > 2) {\n    out.push({ json: { tipo: 'cita_24h', cita_id: String(c.id), cliente_id: String(c.cliente_id || ''), nombre: c.nombre || '', chat_id: chat, fecha: c.fecha, hora_inicio: c.hora_inicio,\n      texto: `${saludo}te recordamos tu cita en ${negocio} el ${c.fecha} a las ${c.hora_inicio}. Confirma tu asistencia con el botón Sí asistiré o, si no puedes, cancela o reprograma.`, recordatorio_24h: true, recordatorio_2h: f2 } });\n  }\n  if (!f2 && diffH <= 2 && diffH > 0) {\n    out.push({ json: { tipo: 'cita_2h', cita_id: String(c.id), cliente_id: String(c.cliente_id || ''), nombre: c.nombre || '', chat_id: chat, fecha: c.fecha, hora_inicio: c.hora_inicio,\n      texto: `${saludo}tu cita en ${negocio} es en 2 horas: ${c.fecha} a las ${c.hora_inicio}. Confirma tu asistencia con el botón Sí asistiré o avísanos si no puedes.`, recordatorio_24h: f24, recordatorio_2h: true } });\n  }\n}\nreturn out;"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -451,6 +451,18 @@
               "row": {
                 "buttons": [
                   {
+                    "text": "Sí asistiré",
+                    "additionalFields": {
+                      "callback_data": "={{ 'cliente_ok:' + $json.cita_id }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
                     "text": "Reprogramar",
                     "additionalFields": {
                       "callback_data": "={{ 'cita_reprogramar:' + $json.cita_id }}"
@@ -490,6 +502,41 @@
       "parameters": {
         "chatId": "={{ $json.chat_id }}",
         "text": "={{ $json.texto }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Sí asistiré",
+                    "additionalFields": {
+                      "callback_data": "={{ 'cliente_ok:' + $json.cita_id }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Reprogramar",
+                    "additionalFields": {
+                      "callback_data": "={{ 'cita_reprogramar:' + $json.cita_id }}"
+                    }
+                  },
+                  {
+                    "text": "Cancelar",
+                    "additionalFields": {
+                      "callback_data": "={{ 'cita_cancelar:' + $json.cita_id }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
         "additionalFields": {
           "appendAttribution": false
         }

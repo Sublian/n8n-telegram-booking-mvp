@@ -176,6 +176,18 @@
                   }
                 ]
               }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "No recibir más",
+                    "additionalFields": {
+                      "callback_data": "={{ 'baja:' + $json.cliente_id }}"
+                    }
+                  }
+                ]
+              }
             }
           ]
         }
