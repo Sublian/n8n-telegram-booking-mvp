@@ -31,22 +31,24 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 - Fase 1.5 cerrada: trazabilidad, opt-out, validaciones, reintentos, log de errores, alerta al dueño, resumen, Error Workflow y configuración por variables de entorno.
 - Fase 2 cerrada: auto-registro, CTA con botones, intención persistida, respuesta al cliente, respuestas tardías y seguimiento de no respuesta.
 - Fase 3 iniciada: reserva por botones (Sí → fecha → hora), tabla `citas`, confirmación automática y rechazo del dueño. Pendiente: cierre diario y realizada/no asistió.
-- Recordatorios de cita 24 h / 2 h implementados (cada 15 min, con flags anti-duplicado). Pendiente publicar el workflow.
-- Cierre diario 22:15 con Realizada / No asistió implementado. Pendiente publicar "Cierre del dia".
+- Recordatorios de cita 24 h / 2 h activos (cada 15 min, con flags anti-duplicado y botones **Sí asistiré / Reprogramar / Cancelar**).
+- Cierre diario 22:15 con Realizada / No asistió activo.
 - Comando `/agenda` con menú **Hoy / Semana** y watchdog local del túnel para la demo sin VPS.
 - Cancelar/reprogramar desde el aviso de 24 h y desde el comando del cliente (`/consulta`, `/micita`, `/start`).
 - Datos demo con nombres presentables, agenda fresca de hoy/mañana y watchdog local del túnel.
 - Validación de una sola cita activa por cliente, evaluada al pulsar Agendar/Nueva cita; el botón se oculta cuando ya hay cita.
 - `/consulta` muestra estadísticas del cliente y `/ayuda` lista solo comandos de cliente.
 - Aviso de asistencia a la hora de la cita y opciones **Pendientes / Métricas** en `/agenda`.
-- El teclado de horarios muestra solo franjas libres (dinámico).
+- El teclado de horarios es estático 14:00–21:30 con 🟢 libre y 🔴 ocupado/vencido.
 - Post-servicio: el cliente califica 1–5 tras una cita realizada; promedio en Métricas.
-- Agenda demo de una semana con 23 citas y 5 clientes de prueba.
-- Reactivación 60/90 días: mensaje con **Agendar** y registro en `envios` (workflow "Reactivacion").
-- "Más tarde" deja un seguimiento a 7 días; la **Segunda** escribe al cliente y resume al dueño ese día.
+- Agenda demo de 60 citas en 3 meses (oct–dic 2026) con 10 clientes demo; ver `scripts/seed-mvp.js`.
+- Reactivación 60/90 días: mensaje con **Agendar / Más tarde / No por ahora / No recibir más** y registro en `envios` (workflow "Reactivacion"; activar al lanzar).
+- "Más tarde" deja un seguimiento a 7 días; la **Segunda** escribe al cliente y resume al dueño ese día (activar al lanzar).
+- **No recibir más** pone `acepta_recordatorios = false` y detiene Segunda/Reactivación sin borrar al cliente.
+- Los recordatorios 24 h / 2 h incluyen **Sí asistiré**; el bot registra la confirmación en `conversaciones` y avisa al dueño.
 - `/agenda` incluye **Mes**: resumen del mes actual y detalle de citas por día.
 - `/agenda → Historial`: solo meses del año con datos; al elegir uno muestra el mes completo.
-- Pendiente: idempotencia fuerte, cumpleaños y producción/WhatsApp.
+- Pendiente: cumpleaños, watchdog del webhook, backup programado y producción/WhatsApp.
 
 ## Arquitectura
 
@@ -67,7 +69,7 @@ Flujo diario
     → Telegram: Send Message (retry 3 intentos)
         ├── éxito → Insert envío (log) → Update cliente por id
         └── error → Insert error (log) → Alertar al dueño
-    → también procesa proximo_recordatorio (Más tarde 7 días / No por ahora 30 días)
+    → también procesa proximo_recordatorio (Más tarde 7 días / No por ahora 7 días)
     → Code: resumen (solo envíos exitosos)
     → Telegram: resumen al dueño
 
@@ -136,7 +138,7 @@ Reactivacion
   Cada día 10:30 America/Lima
     → Get clientes + citas + envios
     → Code: 60/90 días sin servicio, sin cita futura y sin envío en el ciclo
-    → Telegram al cliente [Agendar] [Más tarde] [No por ahora]
+    → Telegram al cliente [Agendar] [Más tarde] [No por ahora] [No recibir más]
     → registro en envios (reactivacion_60 / reactivacion_90)
     → resumen al dueño
 ```
@@ -172,7 +174,7 @@ Pares `clave` / `valor`. Reservada para configuración futura. Hoy el dueño y e
 
 ### `conversaciones`
 
-`chat_id`, `cliente_id`, `nombre`, `accion` (`si`, `luego`, `no`, `sin_respuesta`), `estado` (`pendiente` para "Sí", `informativo` para el resto, `seguimiento` para recordatorios sin respuesta, `agendada` al completar la reserva), `mensaje_id`, `created_at`. Registra la respuesta del cliente y permite dar seguimiento a las solicitudes y a los recordatorios sin contestar.
+`chat_id`, `cliente_id`, `nombre`, `accion` (`si`, `luego`, `no`, `baja`, `cliente_ok`, `sin_respuesta`), `estado` (`pendiente` para "Sí", `informativo` para el resto, `confirmado` al confirmar asistencia, `baja` al pedir no recibir más, `seguimiento` para recordatorios sin respuesta, `agendada` al completar la reserva), `mensaje_id`, `created_at`. Registra la respuesta del cliente y permite dar seguimiento a las solicitudes y a los recordatorios sin contestar.
 
 ### `citas`
 
@@ -484,7 +486,7 @@ docker exec n8n node /tmp/seed-seguimiento.js
 
 Luego abre **"Segunda"** en n8n y pulsa **Test workflow** (o actívala para que corra a las 09:00):
 
-- El cliente recibe: "Hola Luis Demo, te escribimos de Barbería Sublian. ¿Quieres agendar tu próxima cita?" con **Sí, agendar / Más tarde / No por ahora**.
+- El cliente recibe: "Hola Luis Demo, te escribimos de Barbería Sublian. ¿Quieres agendar tu próxima cita?" con **Sí, agendar / Más tarde / No por ahora / No recibir más**.
 - El dueño recibe el resumen: "Recordatorios enviados (fecha). Total: 1 - Luis Demo".
 - El envío queda en `envios` con `tipo = recordatorio`.
 
@@ -524,6 +526,8 @@ El workflow **"Recordatorios de cita"** corre cada 15 minutos y envía:
 
 - **24 h antes** de la cita.
 - **2 h antes** de la cita.
+
+Ambos avisos incluyen **Sí asistiré / Reprogramar / Cancelar**. "Sí asistiré" registra `conversaciones` (`accion = cliente_ok`, `estado = confirmado`) y avisa al dueño; no mueve `proximo_recordatorio`.
 
 Para probarlo ahora:
 
@@ -601,13 +605,16 @@ Si la persona ya existía, **no se repite la bienvenida** ni se sobrescriben sus
 
 ## Botones de respuesta
 
-El recordatorio incluye tres botones inline. El `callback_data` lleva la acción y el `id` de la fila del cliente (`si:3`, `luego:3`, `no:3`), para actualizar solo a ese cliente aunque dos personas compartan `chat_id` en pruebas.
+La **Segunda** y **Reactivacion** incluyen cuatro botones inline. El `callback_data` lleva la acción y el `id` de la fila del cliente (`si:3`, `luego:3`, `no:3`, `baja:3`), para actualizar solo a ese cliente aunque dos personas compartan `chat_id` en pruebas.
 
 | Acción | Efecto |
 |---|---|
 | Sí, agendar | Inicia la reserva: muestra los próximos 7 días, luego las franjas de 30 min, crea la cita confirmada y avisa al dueño. |
 | Más tarde | Reprograma `proximo_recordatorio` +7 días. |
-| No por ahora | Reprograma +30 días. **No se da de baja ni se elimina al cliente.** |
+| No por ahora | Reprograma `proximo_recordatorio` +7 días. **No se da de baja ni se elimina al cliente.** |
+| No recibir más | Pone `acepta_recordatorios = false`; deja de enviar Segunda/Reactivación sin borrar al cliente. |
+
+Los recordatorios de cita 24 h / 2 h incluyen **Sí asistiré** (`cliente_ok:<cita_id>`) y **Reprogramar / Cancelar**. Al confirmar, el bot registra `conversaciones` con `accion = cliente_ok`, `estado = confirmado` y avisa al dueño; no modifica `proximo_recordatorio`.
 
 El bot responde al cliente según la acción, registra la respuesta en `conversaciones`, notifica al dueño y **edita el mensaje original para quitar los botones**. Los mensajes al cliente no llevan la atribución "This message was sent automatically with n8n".
 

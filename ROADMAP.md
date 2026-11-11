@@ -34,15 +34,17 @@
 - Comando `/consulta`, `/micita` o `/start` para el cliente: ve su próxima cita y puede cancelar, reprogramar o agendar.
 - Aviso de asistencia a la hora de la cita y `/agenda` con Pendientes / Métricas.
 - Post-servicio: el cliente califica 1–5 al marcar Realizada; promedio en Métricas.
-- Agenda demo de la semana: 23 citas (hoy a +7 días) con 5 clientes para `/agenda → Semana`.
+- Agenda demo de 60 citas en 3 meses (oct–dic 2026) con 10 clientes demo para `/agenda → Mes/Historial`.
 - Reactivación 60/90 días con mensaje, botón Agendar y registro en `envios`.
 - Seguimiento de "Más tarde" a 7 días con la Segunda (mensaje + resumen al dueño).
 - `/agenda` con **Mes**: resumen del mes actual y detalle por día.
 - `/agenda → Historial`: meses del año con datos y vista mensual al elegir uno.
 - Watchdog local del túnel (`scripts/tunnel-watchdog.ps1`) para demos sin VPS.
-- Publicados: Bot Telegram, Agenda, Recordatorios de cita, Cierre del dia, Aviso de asistencia, Reactivacion y Segunda.
+- Activos: Bot Telegram, Agenda, Recordatorios de cita, Cierre del dia, Aviso de asistencia y Resumen diario.
+- Segunda, Reactivacion y Seguimiento quedan listos pero desactivados hasta el lanzamiento (la data demo no recibe mensajes).
+- Recordatorios 24 h / 2 h con **Sí asistiré**; Segunda/Reactivacion con **No recibir más** (`acepta_recordatorios = false`) y "No por ahora" a 7 días.
 - Teclado de horarios **estático** 14:00–21:30; el dinámico de franjas libres se revirtió por fallos de despliegue.
-- Data demo de todo 2026 (Ene–Nov) para probar Historial; limpiar antes de producción.
+- Data demo de 60 citas en oct–dic 2026; limpiar antes de producción.
 - n8n 2.46: la versión activa usa la **publicada**; tras cambios directos en la BD hay que publicar/recargar y sincronizar `nodes` + `connections`.
 
 ## Lecciones operativas
@@ -152,7 +154,8 @@
 - [x] Agregar botones inline al recordatorio (Sí / Más tarde / No), incluyendo el `id` del cliente en el `callback_data`.
 - [x] Al "Sí": notificar al dueño y reprogramar +30 días mientras se contacta manualmente.
 - [x] Al "Más tarde": reprogramar `proximo_recordatorio` +7 días.
-- [x] Al "No": reprogramar +30 días. **No se da de baja ni se elimina al cliente.**
+- [x] Al "No": reprogramar +7 días. **No se da de baja ni se elimina al cliente.**
+- [x] Al "No recibir más": `acepta_recordatorios = false`; detiene Segunda/Reactivacion sin borrar al cliente.
 - [x] Responder `answerCallbackQuery` para quitar el spinner del botón.
 - [x] Tabla `conversaciones` (`chat_id`, `nombre`, `accion`, `created_at`).
 - [x] Timeout: recordatorios sin respuesta después de 48 h se marcan en `conversaciones` (`accion = sin_respuesta`, `estado = seguimiento`) y se avisan al dueño desde el workflow **"Seguimiento"**.
