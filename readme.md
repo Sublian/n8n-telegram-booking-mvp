@@ -6,50 +6,50 @@ Automatización que recuerda a cada cliente su próximo servicio, deja trazabili
 
 Reducir el olvido de citas y aumentar la recompra: que cada cliente reciba un recordatorio oportuno por Telegram, que el negocio sepa qué se envió y a quién, y que la automatización evolucione hacia una conversación real (respuesta del cliente → cita agendada).
 
+## Nicho y modelo
+
+- **Primer cliente:** barbero o manicurista unipersonal, una silla y un servicio base.
+- **Modelo inicial:** instalación + soporte mensual, con una instancia por cliente mientras se validan 3–5 negocios.
+- **Multi-negocio:** el MVP es single-tenant. La tabla `negocios`/`negocio_id` y la configuración en BD quedan para la fase de productización (fase 5); no son requisito para la primera venta.
+- **Multi-servicio/multi-profesional:** se evalúa si el prospecto tiene 2–4 sillas; para un unipersonal alcanza el servicio base.
+
 ## Alcance
 
-**Incluido en esta etapa**
+**Incluido en el MVP**
 
-- n8n en Docker con volumen persistente y zona horaria `America/Lima`.
-- Data Tables `clientes`, `envios` y `config`.
-- Workflow diario: selecciona clientes vencidos, valida, envía por Telegram, registra el envío, actualiza la próxima fecha y envía un resumen al dueño.
-- Opt-out (`acepta_recordatorios`) y validaciones de datos.
-- Prueba local del webhook de Telegram mediante túnel de Cloudflare.
+- Ciclo completo: captación → reserva → recordatorio → confirmación → asistencia/cierre → reseña → recompra/reactivación → seguimiento y administración.
+- n8n en Docker con volumen persistente, SQLite y zona horaria `America/Lima`.
+- Data Tables `clientes`, `citas`, `envios`, `conversaciones`, `resenas` y `config`.
+- Bot de Telegram con auto-registro, comandos, reservas, cancelación/reprogramación, confirmación y opt-out.
+- Agenda con 7 días, franjas de 30 min, 14:00–21:30, bloqueo de doble reserva, rechazo del dueño y vistas **Hoy / Semana / Pendientes / Métricas / Mes / Historial**.
+- Recordatorios 24 h/2 h, aviso de asistencia, cierre 22:15 y reseñas 1–5.
+- Recompra a 21 días, reactivación 60/90, “Más tarde”/“No por ahora” a 7 días y “No recibir más”.
+- Resumen diario, seguimiento de no respuesta, backups automáticos, watchdog de túnel e idempotencia.
+- Data demo de 60 citas / 10 clientes y scripts de siembra y purga.
 
 **Fuera de alcance por ahora**
 
-- Recibir y procesar la respuesta del cliente ("SI", botones, horarios): fase 2.
-- Agenda real, disponibilidad y doble reserva: fase 3.
-- Campañas de reactivación, cumpleaños, reseñas: fase 4.
-- WhatsApp, VPS 24/7 y analítica: fases 5 y 6.
+- WhatsApp, pagos, Google Calendar/Cal.com, IA, multi-sede y panel web.
+- Hosting 24/7 con dominio/HTTPS estable; hoy se usa Quick Tunnel + tarea watchdog (activar para la demo).
+- Cumpleaños y frecuencia por servicio (fases 4/5).
 
 El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 
 ## Estado actual
 
-- Fase 1 completada: envío, filtro por fecha, actualización y resumen.
-- Fase 1.5 cerrada: trazabilidad, opt-out, validaciones, reintentos, log de errores, alerta al dueño, resumen, Error Workflow y configuración por variables de entorno.
-- Fase 2 cerrada: auto-registro, CTA con botones, intención persistida, respuesta al cliente, respuestas tardías y seguimiento de no respuesta.
-- Fase 3 iniciada: reserva por botones (Sí → fecha → hora), tabla `citas`, confirmación automática y rechazo del dueño. Pendiente: cierre diario y realizada/no asistió.
-- Recordatorios de cita 24 h / 2 h activos (cada 15 min, con flags anti-duplicado y botones **Sí asistiré / Reprogramar / Cancelar**).
-- Cierre diario 22:15 con Realizada / No asistió activo.
-- Comando `/agenda` con menú **Hoy / Semana** y watchdog local del túnel para la demo sin VPS.
-- Cancelar/reprogramar desde el aviso de 24 h y desde el comando del cliente (`/consulta`, `/micita`, `/start`).
-- Datos demo con nombres presentables, agenda fresca de hoy/mañana y watchdog local del túnel.
-- Validación de una sola cita activa por cliente, evaluada al pulsar Agendar/Nueva cita; el botón se oculta cuando ya hay cita.
-- `/consulta` muestra estadísticas del cliente y `/ayuda` lista solo comandos de cliente.
-- Aviso de asistencia a la hora de la cita y opciones **Pendientes / Métricas** en `/agenda`.
-- El teclado de horarios es estático 14:00–21:30 con 🟢 libre y 🔴 ocupado/vencido.
-- Post-servicio: el cliente califica 1–5 tras una cita realizada; promedio en Métricas.
-- Agenda demo de 60 citas en 3 meses (oct–dic 2026) con 10 clientes demo; ver `scripts/seed-mvp.js`.
-- Reactivación 60/90 días: mensaje con **Agendar / Más tarde / No por ahora / No recibir más** y registro en `envios` (workflow "Reactivacion"; activar al lanzar).
-- "Más tarde" deja un seguimiento a 7 días; la **Segunda** escribe al cliente y resume al dueño ese día (activar al lanzar).
-- **No recibir más** pone `acepta_recordatorios = false` y detiene Segunda/Reactivación sin borrar al cliente.
-- Los recordatorios 24 h / 2 h incluyen **Sí asistiré**; el bot registra la confirmación en `conversaciones` y avisa al dueño.
-- `/agenda` incluye **Mes**: resumen del mes actual y detalle de citas por día.
-- `/agenda → Historial`: solo meses del año con datos; al elegir uno muestra el mes completo.
-- Backup automático diario dentro de n8n a las 23:00 (base + config, retención 7).
-- Pendiente: cumpleaños, watchdog avanzado del webhook y producción/WhatsApp.
+- **MVP funcional y listo para demo/venta.** Fases 1, 1.5, 2 y 3 cerradas; Fase 4 implementada en su mayoría; Fase 5 pendiente.
+- Workflows activos: Bot Telegram, Agenda, Recordatorios de cita, Aviso de asistencia, Cierre del dia, Resumen diario, Segunda, Reactivacion, Seguimiento y Backup n8n.
+- `Alertas de error` está enlazado como `errorWorkflow`; no necesita estar activo. `My workflow` es un workflow por defecto sin uso.
+- Recordatorios 24 h/2 h con **Sí asistiré / Reprogramar / Cancelar**; confirmación real validada en `conversaciones`.
+- Cierre 22:15 con Realizada/No asistió; reseña 1–5 y promedio en Métricas.
+- `/agenda`: Hoy, Semana, Pendientes, Métricas, Mes e Historial (12 meses estáticos).
+- Recompra/reactivación activos; “No por ahora”/“Más tarde” a 7 días; “No recibir más” desactiva `acepta_recordatorios`.
+- Doble reserva bloqueada por índice único parcial `ux_citas_franja_confirmada`; si dos clientes coinciden, el segundo recibe “horario ocupado”.
+- Backup automático diario a las 23:00 dentro de n8n (base + config, retención 7). La tarea `n8n-backup` de Windows está desactivada.
+- Tarea `n8n-tunnel-watchdog` creada cada 5 minutos, **actualmente desactivada**; para la demo se activa con `Enable-ScheduledTask`/`Start-ScheduledTask`.
+- Onboarding por script (`scripts/onboarding.ps1`) y smoke tests (`scripts/run-smoke-tests.ps1`) disponibles.
+- Data demo: 60 citas (oct–dic 2026) y 10 clientes demo; 2 clientes reales (Cliente Demo y Cliente Demo 2).
+- Pendiente no bloqueante para producción: URL estable/24/7, copia de backup fuera del disco, purga de demo, cumpleaños y WhatsApp.
 
 ## Arquitectura
 
@@ -60,17 +60,20 @@ Docker (n8n 2.46)
         ├── credenciales (token de Telegram cifrado)
         └── Data Tables
               ├── clientes
+              ├── citas
               ├── envios
+              ├── conversaciones
+              ├── resenas
               └── config
 
-Flujo diario
+Segunda (recompra 21 días)
   Schedule Trigger (09:00 America/Lima)
     → Get clientes activos
     → Code: normaliza fechas + valida + filtra vencidos
     → Telegram: Send Message (retry 3 intentos)
         ├── éxito → Insert envío (log) → Update cliente por id
         └── error → Insert error (log) → Alertar al dueño
-    → también procesa proximo_recordatorio (Más tarde 7 días / No por ahora 7 días)
+    → lee proximo_recordatorio; el Bot reprograma Más tarde/No por ahora a 7 días
     → Code: resumen (solo envíos exitosos)
     → Telegram: resumen al dueño
 
@@ -80,14 +83,14 @@ Bot Telegram
     │             → Data table: busca cliente por chat_id
     │                 ├── nuevo  → upsert + bienvenida
     │                 └── existe → si escribe una intención, recuerda usar los botones
-    ├── /agenda (dueño) → menú Hoy / Semana / Pendientes / Métricas
+    ├── /agenda (dueño) → menú Hoy / Semana / Pendientes / Métricas / Mes / Historial
     ├── /consulta, /micita o /start (cliente)
     │     → Mi próxima cita + estadísticas [Reprogramar / Cancelar / Nueva cita]
     │     → o "No tienes cita" [Agendar]
     ├── /ayuda (cliente) → solo comandos de cliente (no muestra /agenda)
     └── callback → answerCallbackQuery
-                  → Code: parsea acción e id del cliente
-                  → Data table: actualiza proximo_recordatorio
+                  → Code: parsea acción e id del cliente/cita
+                  → Data table: actualiza proximo_recordatorio, registra opt-out o confirmación
                   → Data table: registra en conversaciones (con estado)
                   → Telegram: responde al cliente
                   → Telegram: notifica al dueño
@@ -105,23 +108,25 @@ Resumen diario
 Seguimiento
   Schedule Trigger (10:00 America/Lima)
     → Get envios + Get conversaciones
-    → Code: recordatorios con más de 48 h sin respuesta
+    → Code: mensajes de recompra (tipo recordatorio) con más de 48 h sin respuesta
     → conversaciones (accion = sin_respuesta, estado = seguimiento)
     → Telegram al dueño
 
 Agenda (invocada por Bot Telegram)
-  Sí → fechas (próximos 7 días) → horarios (14:00–21:30)
+  Sí → fechas (próximos 7 días) → horarios estáticos 14:00–21:30 con 🟢/🔴
     → valida disponibilidad → crea cita confirmada
+    → índice único parcial evita doble reserva; si choca, responde "ocupado"
     → avisa al dueño (Rechazar) → confirma al cliente
     → si el dueño rechaza: cancela y el cliente elige otro horario
-    → /agenda Hoy / Semana / Pendientes / Métricas → lista de citas al dueño
+    → /agenda Hoy / Semana / Pendientes / Métricas / Mes / Historial
     → al marcar Realizada: pide calificación 1–5 al cliente y guarda en resenas
 
 Recordatorios de cita
   Cada 15 minutos
     → Get citas confirmadas
     → Code: envía 24 h antes y 2 h antes, sin duplicar
-    → Telegram al cliente → registro en envios y flags en citas
+    → Telegram al cliente [Sí asistiré] [Reprogramar] [Cancelar]
+    → registro en envios y flags en citas
 
 Cierre del dia
   Cada día 22:15 America/Lima
@@ -139,9 +144,15 @@ Reactivacion
   Cada día 10:30 America/Lima
     → Get clientes + citas + envios
     → Code: 60/90 días sin servicio, sin cita futura y sin envío en el ciclo
-    → Telegram al cliente [Agendar] [Más tarde] [No por ahora] [No recibir más]
+    → Telegram al cliente [Sí agendar] [Más tarde] [No por ahora] [No recibir más]
     → registro en envios (reactivacion_60 / reactivacion_90)
     → resumen al dueño
+
+Backup n8n
+  Cada día 23:00 America/Lima
+    → Execute Command: scripts/backup-container.js
+    → VACUUM INTO database.sqlite + config
+    → backups/n8n_yyyy-MM-dd_HH-mm-ss/ (retención 7)
 ```
 
 ## Modelo de datos
@@ -175,7 +186,7 @@ Pares `clave` / `valor`. Reservada para configuración futura. Hoy el dueño y e
 
 ### `conversaciones`
 
-`chat_id`, `cliente_id`, `nombre`, `accion` (`si`, `luego`, `no`, `baja`, `cliente_ok`, `sin_respuesta`), `estado` (`pendiente` para "Sí", `informativo` para el resto, `confirmado` al confirmar asistencia, `baja` al pedir no recibir más, `seguimiento` para recordatorios sin respuesta, `agendada` al completar la reserva), `mensaje_id`, `created_at`. Registra la respuesta del cliente y permite dar seguimiento a las solicitudes y a los recordatorios sin contestar.
+`chat_id`, `cliente_id`, `nombre`, `accion` (`si`, `luego`, `no`, `baja`, `cliente_ok`, `sin_respuesta`), `estado` (`pendiente` para "Sí", `informativo` para el resto, `confirmado` al confirmar asistencia, `baja` al pedir no recibir más, `seguimiento` para mensajes de recompra sin respuesta, `agendada` al completar la reserva), `mensaje_id`, `created_at`. Registra la respuesta del cliente y permite dar seguimiento a las solicitudes y a los recordatorios sin contestar.
 
 ### `citas`
 
@@ -240,6 +251,8 @@ La tabla `config` queda reservada para futuras opciones (horarios, plantillas, e
 ### Data Tables y workflow
 
 Las tablas y los workflows viven dentro del volumen de n8n, no en Git. En una instalación nueva hay que crearlos o restaurar el volumen. Ver "Portabilidad y backup".
+
+Tablas usadas: `clientes`, `citas`, `envios`, `conversaciones`, `resenas` y `config`. Los workflows versionados en `workflows/` referencian los IDs de esas tablas; si las recreas, revisa que los nodos sigan apuntando a las tablas correctas. Después de importar un workflow, reasigna la credencial de Telegram.
 
 ## Túnel de Cloudflare (probar en local como productivo)
 
@@ -336,7 +349,14 @@ El script detiene `cloudflared`, levanta uno nuevo, actualiza `.env`, recrea n8n
 
 ### Vigilancia automática (demo sin VPS)
 
-`scripts/tunnel-watchdog.ps1` revisa `/healthz`; si el túnel está caído, ejecuta `reconnect-tunnel.ps1` solo (crea túnel nuevo, actualiza `.env` y re-registra el webhook). Ya está programado como tarea de Windows **`n8n-tunnel-watchdog` cada 5 minutos**:
+`scripts/tunnel-watchdog.ps1` revisa `/healthz`; si el túnel está caído, ejecuta `reconnect-tunnel.ps1` solo (crea túnel nuevo, actualiza `.env` y re-registra el webhook). La tarea `n8n-tunnel-watchdog` está creada cada 5 minutos pero **actualmente desactivada**; para la demo se activa así:
+
+```powershell
+Enable-ScheduledTask -TaskName 'n8n-tunnel-watchdog'
+Start-ScheduledTask -TaskName 'n8n-tunnel-watchdog'
+```
+
+Verificar:
 
 ```powershell
 Get-ScheduledTask -TaskName 'n8n-tunnel-watchdog' | Format-List TaskName,State
@@ -408,37 +428,31 @@ Con URL estable ya se puede publicar el Telegram Trigger de forma permanente.
 
 ## Cómo probar el flujo
 
-Casos preparados (fecha de referencia 2026-11-04):
+### Datos y casos de prueba actuales
 
-| id | Caso | Esperado |
-|---|---|---|
-| 1, 2 | Sin frecuencia | Omitido |
-| 3 | Vencido 30 días | Envía, próximo +30 |
-| 4 | Vence hoy 21 días | Envía, próximo +21 |
-| 5 | Ya enviado hoy | Omitido |
-| 6 | Opt-out | Omitido |
-| 7 | Frecuencia 0 | Omitido |
-| 8 | Sin `chat_id` | Omitido |
-| 9 | `chat_id` inválido (`123456`) | Falla, se registra en `envios` y alerta al dueño |
-
-Resultado esperado: 2 mensajes, 2 filas `ok` en `envios`, 1 fila `error` y un resumen al dueño con solo los 2 enviados.
+- `scripts/seed-mvp.js` crea **10 clientes demo** (ids 11–20, chats `test-*`), **60 citas** (oct–dic 2026) y **10 reseñas**. No toca clientes reales.
+- `scripts/seed-demo-week.js` sigue disponible para una agenda corta de 7 días; `seed-historial.js`, `seed-reactivacion.js` y `seed-seguimiento.js` sirven para pruebas puntuales.
+- `scripts/purge-demo.js` elimina datos demo. `scripts/purge-keep-real.js` conserva ids fijos 1 y 10: **no lo uses si ya incorporaste un cliente real nuevo**.
+- Para la venta se muestra la data demo como ejemplo; antes de operar con un cliente real hay que purgarla.
 
 ### Probar alertas y resumen diario
 
 - **Alertas de error:** abre el workflow y pulsa **Execute workflow**. En modo manual, el Error Trigger devuelve un ejemplo y debe llegarte la alerta al dueño.
-- **Resumen diario:** abre el workflow y pulsa **Execute workflow**. Debe leer `envios` y `conversaciones` y enviar el resumen. Después pulsa **Publish** para que corra todos los días a las 09:10.
-- **Seguimiento:** abre el workflow y pulsa **Execute workflow**. Solo marca recordatorios con más de 48 h sin respuesta. Para probarlo, ajusta temporalmente el `enviado_at` de una fila en `envios` a más de 48 h atrás; luego revisa `conversaciones` (`accion = sin_respuesta`) y el aviso al dueño. Después pulsa **Publish** para que corra a las 10:00.
+- **Resumen diario:** está activo a las 09:10. Para probarlo, pulsa **Execute workflow**: lee `envios` y `conversaciones` y envía el resumen.
+- **Seguimiento:** está activo a las 10:00. Solo procesa mensajes de recompra (`tipo = recordatorio`) con más de 48 h sin respuesta. Para probarlo, ajusta temporalmente el `enviado_at` de una fila en `envios` a más de 48 h atrás; revisa `conversaciones` (`accion = sin_respuesta`) y el aviso al dueño.
 
 ### Probar la agenda
 
-1. Ejecuta **"Segunda"** con un cliente vencido y pulsa **"Sí, agendar"** en Telegram.
-2. Elige una de las fechas (o escríbela como `2026-11-07` o `07/11`). El teclado mostrará **solo las franjas libres**; si no queda ninguna, pedirá elegir otro día.
-3. Al elegir una franja libre, se crea la cita en `citas`, el mensaje del recordatorio pierde los botones y el dueño recibe el aviso con **Rechazar**. Si la franja se ocupó entre el teclado y el clic, se responde "ocupado" y se refresca el teclado.
+1. Desde el cliente usa `/consulta`/`/start` → **Agendar**, o ejecuta **"Segunda"** y pulsa **"Sí, agendar"**.
+2. Elige una fecha (o escríbela como `2026-11-20` o `20/11`). El teclado es estático 14:00–21:30 y muestra 🟢 libre / 🔴 ocupado o vencido.
+3. Al elegir una franja libre, se crea la cita en `citas`, se confirma al cliente y el dueño recibe el aviso con **Rechazar**. Si la franja se ocupó entre el teclado y el clic, el índice único lo bloquea, se responde "ocupado" y se refresca el teclado.
 4. Pulsa **Rechazar** desde el chat del dueño: la cita pasa a `cancelada` y el cliente recibe nuevas fechas para elegir otro horario.
 
 ### Agenda demo de la semana
 
 `scripts/seed-demo-week.js` crea **23 citas** de hoy a +7 días con 5 clientes (Ana Torres, Carlos Ruiz, María López, Diego Salazar y Lucía Ramos), distribuidas entre 14:00 y 21:30.
+
+> Para la demo comercial principal usa `seed-mvp.js` (60 citas / 10 clientes). Este script es una agenda corta de 7 días.
 
 - Solo reemplaza las citas con `origen = test`.
 - No toca tus citas reales (`origen = telegram`) ni las reseñas.
@@ -460,17 +474,10 @@ docker cp scripts/seed-reactivacion.js n8n:/tmp/seed-reactivacion.js
 docker exec n8n node /tmp/seed-reactivacion.js
 ```
 
-Importa el workflow y ábrelo en la UI:
+El workflow **"Reactivacion"** ya está activo a las 10:30. Para probarlo sin esperar, ábrelo en la UI y pulsa **Test workflow**. El comando `n8n execute` de la CLI no puede iniciar un **Schedule Trigger**.
 
-```powershell
-docker cp workflows/reactivacion.json n8n:/tmp/reactivacion.json
-docker exec n8n n8n import:workflow --input=/tmp/reactivacion.json
-```
-
-En n8n abre **"Reactivacion"** y pulsa **Test workflow**. El comando `n8n execute` de la CLI no puede iniciar un **Schedule Trigger**; usa el botón de la UI o activa el workflow para que corra a las 10:30.
-
-- Debe llegar: "Hola Luis, han pasado 2 meses desde tu último corte. ¿Te agendamos una cita?" con **Agendar**.
-- Al pulsar **Agendar** sigue el flujo normal de fechas → horarios → cita.
+- Debe llegar: "Hola Luis, han pasado 2 meses desde tu último corte. ¿Te agendamos una cita?" con **Sí, agendar / Más tarde / No por ahora / No recibir más**.
+- Al pulsar **Sí, agendar** sigue el flujo normal de fechas → horarios → cita.
 - El envío queda en `envios` con `tipo = reactivacion_60` (o `reactivacion_90`).
 - Si el cliente vuelve a tener un servicio, el siguiente ciclo se calcula desde el nuevo `ultimo_servicio`.
 - No se envía si el cliente tiene una cita futura, si es de prueba (`test-`) o si no acepta recordatorios.
@@ -486,7 +493,7 @@ docker cp scripts/seed-seguimiento.js n8n:/tmp/seed-seguimiento.js
 docker exec n8n node /tmp/seed-seguimiento.js
 ```
 
-Luego abre **"Segunda"** en n8n y pulsa **Test workflow** (o actívala para que corra a las 09:00):
+Luego abre **"Segunda"** en n8n y pulsa **Test workflow** (ya está activa para correr a las 09:00):
 
 - El cliente recibe: "Hola Luis Demo, te escribimos de Barbería Sublian. ¿Quieres agendar tu próxima cita?" con **Sí, agendar / Más tarde / No por ahora / No recibir más**.
 - El dueño recibe el resumen: "Recordatorios enviados (fecha). Total: 1 - Luis Demo".
@@ -510,10 +517,11 @@ Restaurar:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\restore-n8n.ps1 -BackupDir .\backups\n8n_...
 ```
 
-Tarea de Windows opcional (se deja desactivada porque el workflow ya cubre el backup):
+Tarea de Windows opcional (si la instalas, puedes desactivarla porque el workflow ya cubre el backup):
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-backup-task.ps1
+Disable-ScheduledTask -TaskName 'n8n-backup'
 ```
 
 `backups/` está en `.gitignore`; no lo subas al repo. El contenedor lo monta en `/backups` y el script `scripts/backup-container.js` se monta como solo lectura.
@@ -536,62 +544,59 @@ Ambos avisos incluyen **Sí asistiré / Reprogramar / Cancelar**. "Sí asistiré
 
 Para probarlo ahora:
 
-1. Publica el workflow.
-2. Ejecútalo manualmente.
-3. Debe enviar el aviso de 24 h para la cita del 2026-11-07 15:30 y el de 2 h para la cita de prueba "Test recordatorio 2h".
-4. Revisa `citas`: `recordatorio_24h` y `recordatorio_2h` pasan a `true`.
-5. Revisa `envios`: aparecen filas con `tipo = cita_24h` y `tipo = cita_2h`.
-6. Si lo ejecutas de nuevo, no debe duplicar.
+1. Crea una cita confirmada para dentro de las próximas 24 h (o 2 h) usando un chat real; no uses `origen='test'`.
+2. Ejecuta **"Recordatorios de cita"** manualmente o espera el tick de 15 minutos.
+3. Verifica `citas`: `recordatorio_24h`/`recordatorio_2h` pasan a `true`.
+4. Verifica `envios`: aparecen filas `tipo = cita_24h` y `tipo = cita_2h`.
+5. Si lo ejecutas de nuevo, no debe duplicar.
 
 ### Probar cierre del día
 
-1. Publica **"Cierre del dia"**.
-2. Ejecútalo manualmente: debe enviarte un mensaje por cada cita de hoy con **Realizada / No asistió**.
-3. Pulsa **Realizada**: la cita pasa a `realizada`, el cliente actualiza `ultimo_servicio` y `proximo_recordatorio`, y los botones desaparecen.
+1. **"Cierre del dia"** está activo a las 22:15; para probarlo, ejecútalo manualmente.
+2. Debe enviar un mensaje por cada cita de hoy confirmada con **Realizada / No asistió**.
+3. Pulsa **Realizada**: la cita pasa a `realizada`, el cliente actualiza `ultimo_servicio`/`proximo_recordatorio` y se pide la reseña.
 4. Si pulsas **No asistió**, la cita queda en `no_asistio` y se avisa al dueño.
-
-Hay una cita de prueba **"Test cierre"** para hoy a las 15:00 para validarlo.
 
 ### Probar /agenda
 
-1. Publica **"Bot Telegram"** y **"Agenda"**.
+1. **"Bot Telegram"** y **"Agenda"** están activos.
 2. Desde el chat del dueño envía `/agenda`.
-3. Debe aparecer el menú con **Hoy / Semana**.
-4. **Hoy** lista las citas del día; **Semana** agrupa las de los próximos 7 días. Las citas canceladas no se muestran.
-5. **Pendientes** envía las citas de hoy aún confirmadas con botones **Realizada / No asistió**.
-6. **Métricas** muestra los últimos 7 días: realizadas, no asistió, canceladas, tasa de no-show y citas confirmadas de los próximos 7 días.
+3. Debe aparecer el menú **Hoy / Semana / Pendientes / Métricas / Mes / Historial**.
+4. **Hoy** y **Semana** listan las citas; las canceladas no se muestran.
+5. **Pendientes** envía las citas de hoy aún confirmadas con **Realizada / No asistió**.
+6. **Métricas** muestra los últimos 7 días: realizadas, no-show, canceladas, tasa de no-show, promedio de reseñas y próximas citas.
+7. **Mes** resume el mes actual con detalle por día; **Historial** muestra el teclado de 12 meses y el detalle del mes elegido.
 
 ### Probar aviso de asistencia
 
-1. Publica **"Aviso de asistencia"**.
+1. **"Aviso de asistencia"** está activo cada 10 minutos.
 2. Cuando una cita de hoy cumpla su hora (o hasta 30 min después), el dueño recibe "¿Llegó ...?" con **Realizada / No asistió**.
 3. Al marcar, la cita se actualiza y el cierre de 22:15 ya no la vuelve a preguntar.
 4. Si nadie la marca, el cierre diario sigue funcionando como respaldo.
 
 ### Probar reseñas
 
-1. Publica **"Agenda"** y **"Bot Telegram"**.
-2. En `/agenda → Pendientes`, marca la cita real de hoy 17:00 como **Realizada**.
-3. El cliente (tu chat) recibe una pregunta con botones **1–5**.
-4. Pulsa una calificación.
-5. `/agenda → Métricas` muestra la **calificación promedio** de los últimos 7 días.
-6. Las citas de prueba no piden reseña.
+1. En `/agenda → Pendientes`, marca una cita real de hoy como **Realizada**.
+2. El cliente recibe la pregunta con botones **1–5**.
+3. Pulsa una calificación.
+4. `/agenda → Métricas` muestra la **calificación promedio** de los últimos 7 días.
+5. Las citas de prueba no piden reseña.
 
 ### Probar cancelar / reprogramar
 
-1. Ejecuta **"Recordatorios de cita"** manualmente (dejé la cita real con `recordatorio_24h = 0`).
-2. Debe llegar el aviso de 24 h con botones **Reprogramar / Cancelar**.
+1. Usa un aviso de 24 h de una cita real o ejecuta **"Recordatorios de cita"** con una cita dentro de 24 h.
+2. Debe llegar el aviso con **Sí asistiré / Reprogramar / Cancelar**.
 3. **Cancelar:** la cita pasa a `cancelada`, el cliente recibe el aviso y el dueño también.
 4. **Reprogramar:** la cita actual se cancela, el cliente recibe las fechas y al elegir una nueva se crea otra cita.
 
 ### Probar /consulta del cliente
 
-1. Publica **"Bot Telegram"**.
+1. **"Bot Telegram"** está activo (si lo editaste, vuelve a publicarlo).
 2. Desde el chat del cliente envía `/consulta`, `/micita` o `/start`.
 3. Si tiene cita: verá fecha, hora, negocio y servicio, más sus estadísticas (última visita, servicios realizados, canceladas, no asistió, frecuencia y cliente desde), con **Reprogramar / Cancelar**. El botón "Nueva cita" se oculta para evitar una segunda reserva.
 4. Si no tiene cita: verá "No tienes una cita agendada" con **Agendar**.
 5. Si pulsa un botón viejo de "Nueva cita" teniendo una cita activa, el bot responde de inmediato que ya tiene una cita y no muestra fechas.
-5. `/ayuda` lista solo los comandos de cliente: `/consulta`, `/micita`, `/start` y `/ayuda`. El comando de dueño `/agenda` no se muestra.
+6. `/ayuda` lista solo los comandos de cliente: `/consulta`, `/micita`, `/start` y `/ayuda`. El comando de dueño `/agenda` no se muestra.
 
 ## Agregar un cliente nuevo (tercero)
 
@@ -604,9 +609,37 @@ Telegram no permite que un bot escriba primero: la persona debe iniciar la conve
    - `es_prueba = false`
    - `frecuencia_dias`, `proximo_recordatorio` y `ultimo_recordatorio` quedan en null hasta que el salón registre el primer servicio.
 3. El cliente recibe una respuesta de bienvenida.
-4. El workflow debe estar **publicado** y el túnel activo para recibir el `/start`.
+4. El workflow **Bot Telegram** debe estar activo y el túnel arriba para recibir el `/start`.
 
 Si la persona ya existía, **no se repite la bienvenida** ni se sobrescriben sus datos. El bot solo responde con una indicación de usar los botones si el mensaje parece una intención ("sí", "no", "luego", "más tarde").
+
+## Onboarding de un negocio
+
+Para una instancia nueva o para cambiar la configuración de una existente:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\onboarding.ps1 `
+  -NombreNegocio "Barbería Sublian" `
+  -DuenoChatId 000000000 `
+  -HoraApertura "14:00" `
+  -HoraCierre "22:00" `
+  -DuracionServicio 30 `
+  -DiasReserva 7 `
+  -NombreServicio "Corte"
+```
+
+- `-DryRun` muestra los valores sin modificar `.env` ni reiniciar n8n.
+- `-PurgeDemo` elimina la data demo al finalizar; úsalo antes de operar con el cliente real.
+- El script actualiza `.env`, recrea n8n y re-registra el webhook. Después revisa la credencial de Telegram y envía `/start` desde el chat del dueño.
+- Esta configuración es **por instancia**. La configuración multi-negocio en BD queda para la fase 5.
+
+## Smoke tests
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-smoke-tests.ps1
+```
+
+Valida workflows activos, índices de idempotencia, doble reserva, confirmación/opt-out, recordatorios 24 h/2 h, Segunda y Reactivacion. Está pensado para correr antes de una demo o después de un cambio.
 
 ## Botones de respuesta
 
@@ -623,7 +656,7 @@ Los recordatorios de cita 24 h / 2 h incluyen **Sí asistiré** (`cliente_ok:<ci
 
 El bot responde al cliente según la acción, registra la respuesta en `conversaciones`, notifica al dueño y **edita el mensaje original para quitar los botones**. Los mensajes al cliente no llevan la atribución "This message was sent automatically with n8n".
 
-Si la respuesta llega después de 48 h, la notificación al dueño se marca como `(respuesta tardía)`. Si el cliente no responde, el workflow **"Seguimiento"** marca el recordatorio como `sin_respuesta` después de 48 h y avisa al dueño.
+Si la respuesta llega después de 48 h, la notificación al dueño se marca como `(respuesta tardía)`. Si el cliente no responde a un mensaje de recompra (`tipo = recordatorio`), el workflow **"Seguimiento"** lo marca como `sin_respuesta` después de 48 h y avisa al dueño.
 
 ## Troubleshooting
 
@@ -631,8 +664,8 @@ Si la respuesta llega después de 48 h, la notificación al dueño se marca como
 - **`409 Conflict: can't use getUpdates while webhook is active`**: el bot tiene webhook. Usa el trigger o ejecuta `deleteWebhook`.
 - **El trigger dispara una sola vez**: en modo prueba escucha una sola petición. Publica el workflow para producción.
 - **Las fechas se ven con hora (`T05:00:00.000Z`)**: es medianoche de Lima en UTC; la fecha es correcta.
-- **Cambió la URL del túnel**: actualiza `.env`, `docker compose up -d` y vuelve a publicar el trigger.
-- **Telegram no recibe nada**: revisa `getWebhookInfo`. Si la URL no es la del túnel actual o hay `pending_update_count`, republica el workflow y verifica `/healthz`.
+- **Cambió la URL del túnel**: ejecuta `scripts/reconnect-tunnel.ps1`; actualiza `.env`, recrea n8n y re-registra el webhook.
+- **Telegram no recibe nada**: revisa `getWebhookInfo`. Si la URL no es la del túnel actual o hay `pending_update_count`, ejecuta `reconnect-tunnel.ps1` y verifica `/healthz`.
 - **El puerto 5678 no responde**: `docker compose ps` y `docker logs n8n`.
 
 ## Seguridad y backups
@@ -658,7 +691,7 @@ Restaurar en otra máquina:
 docker run --rm -v automatizaciones_n8n_data:/data -v ${PWD}:/backup alpine tar xzf /backup/n8n_data.tar.gz -C /data
 ```
 
-Los workflows están versionados en `workflows/`. Para importarlos: **Workflows → Import from File**. Después de importar, vuelve a seleccionar la credencial de Telegram y confirma que las Data Tables apunten a `clientes`, `envios` y `config`.
+Los workflows están versionados en `workflows/`. Para importarlos: **Workflows → Import from File**. Después de importar, vuelve a seleccionar la credencial de Telegram y confirma que las Data Tables apunten a `clientes`, `citas`, `envios`, `conversaciones`, `resenas` y `config`.
 
 > El JSON no contiene secretos, pero sí referencias a IDs de credenciales del entorno original. Al importarlo en otra instancia hay que reasignar la credencial.
 
@@ -675,7 +708,7 @@ Los workflows están versionados en `workflows/`. Para importarlos: **Workflows 
 │   ├── bot-telegram.json      # alta de clientes + respuestas a botones
 │   ├── alertas-error.json     # Error Workflow
 │   ├── resumen-diario.json    # resumen operativo diario
-│   ├── seguimiento.json       # recordatorios sin respuesta
+│   ├── seguimiento.json       # mensajes de recompra sin respuesta
 │   ├── agenda.json            # reserva de citas
 │   ├── recordatorio-citas.json # avisos 24 h y 2 h antes
 │   ├── cierre-del-dia.json    # realizada / no asistió
@@ -686,6 +719,9 @@ Los workflows están versionados en `workflows/`. Para importarlos: **Workflows 
     ├── reconnect-tunnel.ps1      # reconecta el túnel y re-registra el webhook
     ├── tunnel-watchdog.ps1       # revisa y reconecta el túnel automáticamente
     ├── set-telegram-webhook.js   # setWebhook dinámico (se ejecuta en el contenedor)
+    ├── onboarding.ps1            # configura negocio, reinicia n8n y registra webhook
+    ├── run-smoke-tests.ps1       # ejecuta smoke tests contra la instancia
+    ├── smoke-tests.js            # pruebas de workflows, índices y callbacks
     ├── seed-test-citas.js        # citas de prueba puntuales
     ├── seed-demo-week.js         # agenda demo de una semana
     ├── seed-reactivacion.js      # cliente demo para 60/90 días
@@ -703,4 +739,4 @@ Los workflows están versionados en `workflows/`. Para importarlos: **Workflows 
 
 ## Roadmap
 
-Ver [`ROADMAP.md`](./ROADMAP.md). Fase 3 en curso: reserva de citas implementada; siguiente: cierre diario con realizada/no asistió.
+Ver [`ROADMAP.md`](./ROADMAP.md). El MVP está completo y activo; las siguientes fases son producción 24/7, WhatsApp y mejoras de segmentación.

@@ -1,9 +1,9 @@
 # ROADMAP — Automatización de recordatorios para peluquería (n8n + Telegram)
 
-- **Última actualización:** 2026-11-10
-- **Estado:** MVP estable. Fases 1, 1.5, 2 y 3 cerradas; Fase 4 parcial; Fase 5 pendiente.
-- **Entorno:** n8n 2.46.6 en Docker, zona horaria `America/Lima`, Data Table `clientes`.
-- **Objetivo:** recordar a cada cliente su próximo servicio, captar su respuesta y agendar la cita.
+- **Última actualización:** 2026-11-12
+- **Estado:** MVP funcional y listo para demo/venta. Fases 1, 1.5, 2 y 3 cerradas; Fase 4 implementada en su mayoría; Fase 5 pendiente.
+- **Entorno:** n8n 2.46.6 en Docker, zona horaria `America/Lima`, Data Tables sobre SQLite.
+- **Objetivo:** recordar, agendar, confirmar, cerrar, pedir reseña y recuperar clientes por Telegram.
 
 ## Leyenda
 
@@ -17,29 +17,29 @@
 
 - n8n corriendo en Docker con volumen persistente `n8n_data`.
 - Bot de Telegram creado y credencial `Telegram account` configurada.
-- Data Table `clientes` con 10 filas: casos de prueba, el chat del dueño y un tercero real ("Cliente Demo 2", `chat_id 000000002`).
+- Data Table `clientes` con 12 filas: 2 reales (Cliente Demo y Cliente Demo 2) y 10 demo (`es_prueba = 1`, chats `test-*`).
 - Workflow **"Segunda"**: `Schedule Trigger → Get row(s) → Filtrar vencidos (Code) → Enviar notificacion → Insert row (éxito) / Registrar error → Alertar error → Update row(s) → Resumen lote → Enviar resumen`.
 - Validado: envía recordatorios, registra éxitos/errores, alerta al dueño y resume el lote.
-- Workflow **"Bot Telegram"** (antes "Registro de clientes"): `Telegram Trigger (message + callback_query) → ¿Es callback?`. Rama mensaje: registro con upsert y bienvenida. Rama callback: `answerCallbackQuery → actualizar fecha → registrar conversación → responder al cliente → notificar al dueño`.
+- Workflow **"Bot Telegram"** (antes "Registro de clientes"): `Telegram Trigger (message + callback_query) → ¿Es callback?`. Rama mensaje: registro con upsert y bienvenida. Rama callback: `answerCallbackQuery → actualizar fecha/opt-out → registrar conversación → responder al cliente → notificar al dueño`.
 - Validado: un tercero envió su primer mensaje, quedó registrado y recibió la bienvenida.
-- Implementado el CTA con botones Sí / Más tarde / No.
+- Implementado el CTA con botones Sí / Más tarde / No / No recibir más.
 - Implementado el bloque UX: bienvenida solo para clientes nuevos, sin atribución de n8n, botones que se desactivan al responder, intención persistida en `conversaciones.estado`, manejo básico de texto libre y textos con acentos.
-- Creados los workflows **"Alertas de error"** (Error Trigger → Telegram), **"Resumen diario"** (09:10, envios + conversaciones → Telegram) y **"Seguimiento"** (10:00, recordatorios sin respuesta >48 h).
+- Creados los workflows **"Alertas de error"** (Error Trigger → Telegram), **"Resumen diario"** (09:10, envios + conversaciones → Telegram) y **"Seguimiento"** (10:00, mensajes de recompra sin respuesta >48 h).
 - Dueño y nombre del negocio salen de `DUENO_CHAT_ID` y `NOMBRE_NEGOCIO` en `.env`, referenciados con `$env`.
 - Las respuestas después de 48 h se marcan como `(respuesta tardía)` en la notificación al dueño.
-- Fase 3 iniciada: tabla `citas`, workflow **"Agenda"** (Sí → fechas → horarios → cita confirmada) y notificación al dueño con botón Rechazar.
-- Workflow **"Recordatorios de cita"** creado: cada 15 min envía 24 h y 2 h antes, con flags anti-duplicado y registro en `envios`.
-- Workflow **"Cierre del dia"** creado: 22:15, pide Realizada / No asistió; al marcar Realizada actualiza `ultimo_servicio` y `proximo_recordatorio` del cliente.
-- Comando `/agenda` creado para el dueño, con menú Hoy / Semana y listados.
+- Fase 3 cerrada: tabla `citas`, workflow **"Agenda"** (Sí → fechas → horarios → cita confirmada), rechazo del dueño y bloqueo de doble reserva con índice único parcial.
+- Workflow **"Recordatorios de cita"** activo: cada 15 min envía 24 h y 2 h antes, con **Sí asistiré / Reprogramar / Cancelar** y flags anti-duplicado.
+- Workflow **"Cierre del dia"** activo: 22:15, pide Realizada / No asistió; al marcar Realizada actualiza `ultimo_servicio` y `proximo_recordatorio` del cliente.
+- Comando `/agenda` para el dueño con **Hoy / Semana / Pendientes / Métricas / Mes / Historial**.
 - Comando `/consulta`, `/micita` o `/start` para el cliente: ve su próxima cita y puede cancelar, reprogramar o agendar.
 - Aviso de asistencia a la hora de la cita y `/agenda` con Pendientes / Métricas.
 - Post-servicio: el cliente califica 1–5 al marcar Realizada; promedio en Métricas.
 - Agenda demo de 60 citas en 3 meses (oct–dic 2026) con 10 clientes demo para `/agenda → Mes/Historial`.
-- Reactivación 60/90 días con mensaje, botón Agendar y registro en `envios`.
+- Reactivación 60/90 días con botones Sí agendar / Más tarde / No por ahora / No recibir más y registro en `envios`.
 - Seguimiento de "Más tarde" a 7 días con la Segunda (mensaje + resumen al dueño).
 - `/agenda` con **Mes**: resumen del mes actual y detalle por día.
-- `/agenda → Historial`: meses del año con datos y vista mensual al elegir uno.
-- Watchdog local del túnel programado cada 5 minutos (`n8n-tunnel-watchdog`) para demos sin VPS.
+- `/agenda → Historial`: teclado estático de 12 meses con detalle del mes elegido.
+- Tarea `n8n-tunnel-watchdog` creada cada 5 minutos; **actualmente desactivada**. Para la demo se activa con `Enable-ScheduledTask` + `Start-ScheduledTask`.
 - Índice único parcial `ux_citas_franja_confirmada` en `citas(fecha, hora_inicio)` para `estado='confirmada'`; `Crear cita` responde “horario ocupado” si dos clientes confirman a la vez.
 - Activos: Bot Telegram, Agenda, Recordatorios de cita, Cierre del dia, Aviso de asistencia, Resumen diario, Segunda, Reactivacion, Seguimiento y Backup n8n.
 - Segunda/Reactivacion/Seguimiento activados para el MVP; la data demo no recibe mensajes por los filtros `es_prueba`/`origen='test'`.
@@ -48,6 +48,15 @@
 - Teclado de horarios **estático** 14:00–21:30; el dinámico de franjas libres se revirtió por fallos de despliegue.
 - Data demo de 60 citas en oct–dic 2026; limpiar antes de producción.
 - n8n 2.46: la versión activa usa la **publicada**; tras cambios directos en la BD hay que publicar/recargar y sincronizar `nodes` + `connections`.
+
+## Nicho y modelo
+
+- [x] Primer cliente: barbero o manicurista unipersonal, una silla y un servicio base.
+- [x] Modelo inicial: instalación + soporte mensual; una instancia por cliente mientras se validan 3–5 negocios.
+- [x] Onboarding por script (`scripts/onboarding.ps1`) y smoke tests (`scripts/run-smoke-tests.ps1`).
+- [ ] Multi-negocio: `negocio_id` en todas las tablas, configuración en BD y bot por negocio o multi-tenant. Fase 5.
+- [ ] Multi-servicio/multi-profesional: evaluar si el prospecto tiene 2–4 sillas.
+- [ ] Backup fuera del disco y restore probado antes del primer cliente que paga.
 
 ## Lecciones operativas
 
@@ -80,7 +89,7 @@
 
 ---
 
-## Fase 1.5 — Robustez (en curso)
+## Fase 1.5 — Robustez (cerrada)
 
 ### 1.5.1 Modelo de datos
 
@@ -121,7 +130,9 @@
 - [x] Excluir `es_prueba = true` de los envíos reales (o enviarlos a un chat de pruebas).
 - [x] Fijar zona horaria `America/Lima` en el workflow.
 
-### 1.5.3 Casos de prueba preparados (2026-11-04)
+### 1.5.3 Casos de prueba preparados (histórico 2026-11-04)
+
+> Estos casos fueron de la fase 1 y ya no están en la base. La data actual es demo (`scripts/seed-mvp.js`).
 
 | id | Caso | Esperado |
 |---|---|---|
@@ -160,7 +171,7 @@
 - [x] Al "No recibir más": `acepta_recordatorios = false`; detiene Segunda/Reactivacion sin borrar al cliente.
 - [x] Responder `answerCallbackQuery` para quitar el spinner del botón.
 - [x] Tabla `conversaciones` (`chat_id`, `nombre`, `accion`, `created_at`).
-- [x] Timeout: recordatorios sin respuesta después de 48 h se marcan en `conversaciones` (`accion = sin_respuesta`, `estado = seguimiento`) y se avisan al dueño desde el workflow **"Seguimiento"**.
+- [x] Timeout: mensajes de recompra sin respuesta después de 48 h se marcan en `conversaciones` (`accion = sin_respuesta`, `estado = seguimiento`) y se avisan al dueño desde el workflow **"Seguimiento"**.
 - [x] Manejar respuestas tardías: si el callback llega después de 48 h, la notificación al dueño se marca como `(respuesta tardía)`.
 - [ ] Requisito: URL HTTPS estable (VPS o dominio propio). Diferido a producción.
 
@@ -188,15 +199,16 @@
 - [x] **Agregar `cliente_id`, `estado` y `mensaje_id` a `conversaciones`** para trazabilidad completa.
 - [x] **Mover `Answer callback` antes del Code** para que el spinner se quite aunque el Code falle.
 - [x] **Sacar dueño y negocio de los nodos.** Se usan `DUENO_CHAT_ID` y `NOMBRE_NEGOCIO` desde `.env` con `$env`.
-- [ ] **Limpiar datos de prueba**: un `chat_id` por cliente; los 7 casos comparten el chat del dueño.
+- [x] **Datos demo separados**: 10 clientes con chats `test-*`; purgar antes de producción.
 - [x] **Script de reconexión + re-registro del webhook** (`scripts/reconnect-tunnel.ps1`).
+- [x] **Índice único parcial en `citas`** para bloquear doble reserva (`ux_citas_franja_confirmada`).
 - [ ] **Túnel con dominio estable** (named tunnel) para producción.
 
 ### Baja prioridad / futuro
 
 - [ ] Rate limiting del auto-registro para evitar spam.
 - [ ] Guardar consentimiento (`acepta_desde`) y origen del cliente.
-- [ ] Agenda real (fase 3) y WhatsApp (fase 5).
+- [ ] WhatsApp (fase 5).
 
 ---
 
@@ -207,7 +219,7 @@
 - [x] Confirmación automática de horarios libres; el dueño puede rechazar.
 - [x] Un barbero, una cita por franja de 30 min.
 - [x] Horario 14:00–22:00, franjas de 30 min.
-- [x] Próximos 7 días, 1 h de anticipación.
+- [x] Próximos 7 días; horarios vencidos del día se bloquean con gracia de 15 min.
 - [x] Un solo servicio base de 30 min (`Corte`).
 - [x] El dueño gestiona por botones de Telegram.
 - [x] Cierre diario 22:15 con Realizada / No asistió.
@@ -230,8 +242,9 @@
 - [x] Comando `/ayuda` con solo comandos de cliente; `/agenda` queda oculto para clientes.
 - [x] Evitar varias citas activas por cliente: bloquea al pulsar Agendar/Nueva cita (no al final), oculta el botón cuando ya hay cita y sugiere `/consulta`.
 - [x] Agenda demo fresca (citas de hoy/mañana) y logs de prueba limpios.
-- [x] Watchdog local del túnel para la demo sin VPS (`scripts/tunnel-watchdog.ps1`).
+- [x] Tarea `n8n-tunnel-watchdog` creada cada 5 min; **actualmente desactivada**; activar para la demo.
 - [x] Teclado de horarios **estático** 14:00–21:30; si la franja está ocupada, responde "ocupado".
+- [x] Índice único parcial `ux_citas_franja_confirmada` y salida de error de `Crear cita` hacia "horario ocupado".
 - [ ] Filtrado dinámico de franjas libres (revertido por inestabilidad del teclado dinámico en Telegram).
 - [x] `/agenda` con **Mes** (resumen del mes actual) y **Historial** (12 meses estáticos con detalle por mes).
 - [x] Reprogramar/cancelar desde el cliente (botones en el aviso de 24 h).
@@ -247,8 +260,10 @@
 
 ## Fase 4 — CRM y campañas
 
-- [x] Reactivación de clientes sin servicio hace 60/90 días (workflow "Reactivacion", diario 10:30, botón Agendar y log en `envios`).
+- [x] Reactivación de clientes sin servicio hace 60/90 días (workflow "Reactivacion", diario 10:30, botones Sí agendar / Más tarde / No por ahora / No recibir más y log en `envios`).
 - [x] Seguimiento de "Más tarde" a los 7 días (workflow "Segunda", 09:00): mensaje al cliente y resumen al dueño.
+- [x] Confirmación de asistencia con **Sí asistiré** y opt-out **No recibir más**.
+- [x] "No por ahora" y "Más tarde" reprograman a 7 días.
 - [ ] Mensaje de cumpleaños.
 - [x] Seguimiento post-servicio y solicitud de reseña (1–5) con promedio en `/agenda → Métricas`.
 - [ ] Frecuencia distinta por tipo de servicio.
@@ -263,7 +278,9 @@
 
 - [ ] VPS pequeño + dominio + Caddy/Let's Encrypt, o n8n Cloud.
 - [ ] Postgres en lugar de SQLite si hay varios workflows o volumen.
-- [ ] Backups automáticos de base y volumen.
+- [ ] Multi-negocio: `negocio_id` en tablas, configuración en BD y aislamiento por cliente.
+- [x] Backup automático local de base + config (workflow `Backup n8n`, retención 7).
+- [ ] Copia del backup fuera del disco y backup del volumen completo.
 - [ ] Monitoreo de disponibilidad y alertas de caída.
 - [ ] Gestión de secretos y rotación de tokens.
 - [ ] Evaluar WhatsApp Cloud API (Meta) o Twilio como canal principal en Perú.
@@ -288,7 +305,7 @@
 ## Orden recomendado
 
 1. Fases 1, 1.5, 2 y 3 — cerradas.
-2. Robustez: idempotencia fuerte, backups automáticos y limpieza de datos demo.
+2. Robustez: idempotencia y backup automático listos; falta copia fuera del disco y limpieza de demo.
 3. Producción 24/7: VPS + dominio + HTTPS (o n8n Cloud).
 4. Fase 4: cumpleaños, frecuencia por servicio, historial de servicios.
 5. Fase 5/6: WhatsApp, panel de KPIs e IA.
@@ -297,8 +314,10 @@
 
 - [ ] Canal final: Telegram (aprendizaje) vs WhatsApp (clientes reales).
 - [ ] Hosting 24/7: VPS propio vs n8n Cloud.
+- [ ] Multi-negocio ahora vs una instancia por cliente; recomendación: una instancia por cliente hasta validar 3–5 negocios.
 - [ ] Fuente de datos definitiva: Data Table vs Google Sheets.
 - [ ] Nivel de automatización de la agenda: manual (dueño confirma) vs automática.
-- [ ] Qué hacer cuando el cliente pulsa "Sí": notificar al dueño para que contacte, o pedir horario en el chat.
+- [x] Qué hacer cuando el cliente pulsa "Sí": se pide fecha y horario en el chat y se crea la cita.
 - [ ] Mantener el teclado estático o reintentar el dinámico de franjas libres.
+- [ ] Limpiar la data demo (60 citas oct–dic 2026, 10 clientes `test-*`) antes de operar con un cliente real.
 - [ ] Limpiar la data demo (`origen = test`, demo de todo 2026) antes de producción.
