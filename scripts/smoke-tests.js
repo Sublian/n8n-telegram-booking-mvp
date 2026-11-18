@@ -202,6 +202,40 @@ function evaluate(code, argNames, args) {
     assert(conns && conns.main && conns.main[1] && conns.main[1][0] && conns.main[1][0].node === 'Responder ocupado', 'la salida de error no apunta a Responder ocupado');
   });
 
+  const armarFechas = node(agenda, 'Armar fechas').parameters.jsCode;
+  await test('Agenda marca días completos', async () => {
+    const base = new Date('2026-11-12T00:00:00Z');
+    const plusDays = (n) => {
+      const d = new Date(base);
+      d.setUTCDate(d.getUTCDate() + n);
+      return d.toISOString().slice(0, 10);
+    };
+    const now = {
+      toFormat: () => '2026-11-12',
+      plus: ({ days }) => ({ toFormat: (fmt) => {
+        const iso = plusDays(days);
+        return fmt === 'yyyy-MM-dd' ? iso : iso.slice(8, 10) + '/' + iso.slice(5, 7);
+      } }),
+    };
+    const [ah, am] = String(process.env.HORA_APERTURA || '14:00').split(':').map(Number);
+    const [ch, cm] = String(process.env.HORA_CIERRE || '22:00').split(':').map(Number);
+    const dur = Number(process.env.DURACION_SERVICIO || 30);
+    const slots = [];
+    for (let m = ah * 60 + am; m + dur <= ch * 60 + cm; m += dur) {
+      slots.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
+    }
+    const citas = slots.map((hora_inicio, id) => ({ id, fecha: plusDays(1), hora_inicio, estado: 'confirmada' }));
+    const $ = (name) => {
+      if (name === 'Destino fechas') return { first: () => ({ json: { chat_id: '1', cliente_id: '1' } }) };
+      if (name === 'Get citas proximas') return { all: () => citas.map((json) => ({ json })) };
+      throw new Error(`nodo no mockeado: ${name}`);
+    };
+    const out = evaluate(armarFechas, ['$', '$env', '$now'], [$, { HORA_APERTURA: process.env.HORA_APERTURA, HORA_CIERRE: process.env.HORA_CIERRE, DURACION_SERVICIO: process.env.DURACION_SERVICIO }, now])[0].json;
+    assert(out.days.length === 7, `días=${out.days.length}`);
+    assert(out.days[0].full && out.days[0].label.includes('Completo'), 'el día lleno no se marcó');
+    assert(!out.days[1].full, 'un día sin citas quedó marcado como lleno');
+  });
+
   db.close();
   if (failures) {
     console.error(`\n${failures} smoke test(s) fallaron.`);

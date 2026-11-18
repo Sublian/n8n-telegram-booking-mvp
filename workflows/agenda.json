@@ -562,8 +562,53 @@
     },
     {
       "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "zesWyJdC5ADqb28X",
+          "cachedResultName": "citas",
+          "cachedResultUrl": "/projects/NWJOaNSGVjZwPgKj/datatables/zesWyJdC5ADqb28X"
+        },
+        "returnAll": true,
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "estado",
+              "keyValue": "confirmada"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1568,
+        -224
+      ],
+      "id": "e12596b3-1db8-46be-a960-2686b9ba2eba",
+      "name": "Get citas proximas",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const t = $('Destino fechas').first().json;\nconst citas = $('Get citas proximas').all().map(i => i.json).filter(c => c.estado === 'confirmada');\nconst [ah, am] = String($env.HORA_APERTURA || '14:00').split(':').map(Number);\nconst [ch, cm] = String($env.HORA_CIERRE || '22:00').split(':').map(Number);\nconst dur = Number($env.DURACION_SERVICIO || 30);\nconst start = ah * 60 + am;\nconst end = ch * 60 + cm;\nconst today = $now.toFormat('yyyy-MM-dd');\nconst nowMs = Date.now();\nconst days = [];\nfor (let i = 1; i <= 7; i++) {\n  const fecha = $now.plus({ days: i }).toFormat('yyyy-MM-dd');\n  const occupied = new Set(citas.filter(c => String(c.fecha) === fecha).map(c => String(c.hora_inicio)));\n  let libres = 0;\n  for (let m = start; m + dur <= end; m += dur) {\n    const hh = String(Math.floor(m / 60)).padStart(2, '0');\n    const mm = String(m % 60).padStart(2, '0');\n    const hora = `${hh}:${mm}`;\n    const slotMs = new Date(`${fecha}T${hora}:00-05:00`).getTime();\n    if (fecha === today && slotMs + (dur / 2) * 60000 < nowMs) continue;\n    if (!occupied.has(hora)) libres++;\n  }\n  const full = libres === 0;\n  days.push({ fecha, label: full ? '🔴 Completo' : $now.plus({ days: i }).toFormat('dd/MM'), callback: `fecha:${fecha}:${t.cliente_id}`, full, libres });\n}\nconst fullDays = days.filter(d => d.full).length;\nconst texto = fullDays === 7 ? 'No hay disponibilidad en los próximos 7 días.' : '¿Qué día te gustaría? Elige una fecha. 🔴 = sin disponibilidad.';\nreturn [{ json: { chat_id: t.chat_id, cliente_id: t.cliente_id, days, texto } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        -80
+      ],
+      "id": "c10fc631-63c6-4709-8e50-9275e00fe636",
+      "name": "Armar fechas"
+    },
+    {
+      "parameters": {
         "chatId": "={{ $json.chat_id }}",
-        "text": "=¿Qué día te gustaría? Elige una fecha de los próximos 7 días.",
+        "text": "={{ $json.texto }}",
         "replyMarkup": "inlineKeyboard",
         "inlineKeyboard": {
           "rows": [
@@ -571,9 +616,9 @@
               "row": {
                 "buttons": [
                   {
-                    "text": "={{ $now.plus({days:1}).toFormat('dd/MM') }}",
+                    "text": "={{ $json.days[0].label }}",
                     "additionalFields": {
-                      "callback_data": "={{ 'fecha:' + $now.plus({days:1}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
+                      "callback_data": "={{ $json.days[0].callback }}"
                     }
                   }
                 ]
@@ -583,9 +628,9 @@
               "row": {
                 "buttons": [
                   {
-                    "text": "={{ $now.plus({days:2}).toFormat('dd/MM') }}",
+                    "text": "={{ $json.days[1].label }}",
                     "additionalFields": {
-                      "callback_data": "={{ 'fecha:' + $now.plus({days:2}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
+                      "callback_data": "={{ $json.days[1].callback }}"
                     }
                   }
                 ]
@@ -595,9 +640,9 @@
               "row": {
                 "buttons": [
                   {
-                    "text": "={{ $now.plus({days:3}).toFormat('dd/MM') }}",
+                    "text": "={{ $json.days[2].label }}",
                     "additionalFields": {
-                      "callback_data": "={{ 'fecha:' + $now.plus({days:3}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
+                      "callback_data": "={{ $json.days[2].callback }}"
                     }
                   }
                 ]
@@ -607,9 +652,9 @@
               "row": {
                 "buttons": [
                   {
-                    "text": "={{ $now.plus({days:4}).toFormat('dd/MM') }}",
+                    "text": "={{ $json.days[3].label }}",
                     "additionalFields": {
-                      "callback_data": "={{ 'fecha:' + $now.plus({days:4}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
+                      "callback_data": "={{ $json.days[3].callback }}"
                     }
                   }
                 ]
@@ -619,9 +664,9 @@
               "row": {
                 "buttons": [
                   {
-                    "text": "={{ $now.plus({days:5}).toFormat('dd/MM') }}",
+                    "text": "={{ $json.days[4].label }}",
                     "additionalFields": {
-                      "callback_data": "={{ 'fecha:' + $now.plus({days:5}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
+                      "callback_data": "={{ $json.days[4].callback }}"
                     }
                   }
                 ]
@@ -631,9 +676,9 @@
               "row": {
                 "buttons": [
                   {
-                    "text": "={{ $now.plus({days:6}).toFormat('dd/MM') }}",
+                    "text": "={{ $json.days[5].label }}",
                     "additionalFields": {
-                      "callback_data": "={{ 'fecha:' + $now.plus({days:6}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
+                      "callback_data": "={{ $json.days[5].callback }}"
                     }
                   }
                 ]
@@ -643,9 +688,9 @@
               "row": {
                 "buttons": [
                   {
-                    "text": "={{ $now.plus({days:7}).toFormat('dd/MM') }}",
+                    "text": "={{ $json.days[6].label }}",
                     "additionalFields": {
-                      "callback_data": "={{ 'fecha:' + $now.plus({days:7}).toFormat('yyyy-MM-dd') + ':' + $json.cliente_id }}"
+                      "callback_data": "={{ $json.days[6].callback }}"
                     }
                   }
                 ]
@@ -3927,6 +3972,28 @@
       ]
     },
     "Destino fechas": {
+      "main": [
+        [
+          {
+            "node": "Get citas proximas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get citas proximas": {
+      "main": [
+        [
+          {
+            "node": "Armar fechas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar fechas": {
       "main": [
         [
           {
