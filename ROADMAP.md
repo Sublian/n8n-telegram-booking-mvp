@@ -4,6 +4,7 @@
 - **Estado:** MVP funcional y listo para demo/venta. Fases 1, 1.5, 2 y 3 cerradas; Fase 4 implementada en su mayoría; Fase 5 pendiente.
 - **Entorno:** n8n 2.46.6 en Docker, zona horaria `America/Lima`, Data Tables sobre SQLite.
 - **Objetivo:** recordar, agendar, confirmar, cerrar, pedir reseña y recuperar clientes por Telegram.
+- **Runbook:** [`RUNBOOK.md`](./RUNBOOK.md) para operación, demo, onboarding, backup y VPS.
 
 ## Leyenda
 
@@ -56,6 +57,9 @@
 - [x] Onboarding por script (`scripts/onboarding.ps1`) y smoke tests (`scripts/run-smoke-tests.ps1`).
 - [ ] Multi-negocio: `negocio_id` en todas las tablas, configuración en BD y bot por negocio o multi-tenant. Fase 5.
 - [ ] Multi-servicio/multi-profesional: evaluar si el prospecto tiene 2–4 sillas.
+- [ ] Horario: MVP fijo 14:00–22:00; si el cliente necesita otro, ajustar `Enviar horarios` o generar el teclado desde config (fase 2).
+- [ ] Multi-instancia: bot, token, credencial, URL e instancia propios por cliente.
+- [ ] VPS/URL estable: bloqueante para un cliente que paga; Quick Tunnel solo para demo.
 - [ ] Backup fuera del disco y restore probado antes del primer cliente que paga.
 
 ## Lecciones operativas
@@ -244,6 +248,8 @@
 - [x] Agenda demo fresca (citas de hoy/mañana) y logs de prueba limpios.
 - [x] Tarea `n8n-tunnel-watchdog` creada cada 5 min; **actualmente desactivada**; activar para la demo.
 - [x] Teclado de horarios **estático** 14:00–21:30; si la franja está ocupada, responde "ocupado".
+- [x] Teclado de fechas marca **🔴 Completo** cuando el día no tiene franjas libres.
+- [x] Script `seed-full-day.js` para probar el indicador y limpiar con `--cleanup`.
 - [x] Índice único parcial `ux_citas_franja_confirmada` y salida de error de `Crear cita` hacia "horario ocupado".
 - [ ] Filtrado dinámico de franjas libres (revertido por inestabilidad del teclado dinámico en Telegram).
 - [x] `/agenda` con **Mes** (resumen del mes actual) y **Historial** (12 meses estáticos con detalle por mes).
@@ -276,11 +282,11 @@
 
 ## Fase 5 — Producción 24/7 y multicanal
 
-- [ ] VPS pequeño + dominio + Caddy/Let's Encrypt, o n8n Cloud.
+- [ ] VPS pequeño + dominio + Caddy/Let's Encrypt, o n8n Cloud. **Bloqueante para un cliente que paga; Quick Tunnel solo demo.**
 - [ ] Postgres en lugar de SQLite si hay varios workflows o volumen.
 - [ ] Multi-negocio: `negocio_id` en tablas, configuración en BD y aislamiento por cliente.
 - [x] Backup automático local de base + config (workflow `Backup n8n`, retención 7).
-- [ ] Copia del backup fuera del disco y backup del volumen completo.
+- [ ] Copia del backup fuera del disco y backup del volumen completo. Recomendado antes del primer cliente que paga; sin cliente/VPS, el backup local alcanza para demo.
 - [ ] Monitoreo de disponibilidad y alertas de caída.
 - [ ] Gestión de secretos y rotación de tokens.
 - [ ] Evaluar WhatsApp Cloud API (Meta) o Twilio como canal principal en Perú.
@@ -319,5 +325,5 @@
 - [ ] Nivel de automatización de la agenda: manual (dueño confirma) vs automática.
 - [x] Qué hacer cuando el cliente pulsa "Sí": se pide fecha y horario en el chat y se crea la cita.
 - [ ] Mantener el teclado estático o reintentar el dinámico de franjas libres.
+- [ ] Horario del primer cliente: 14:00–22:00 (MVP) vs ajuste de `Enviar horarios` para otro horario.
 - [ ] Limpiar la data demo (60 citas oct–dic 2026, 10 clientes `test-*`) antes de operar con un cliente real.
-- [ ] Limpiar la data demo (`origen = test`, demo de todo 2026) antes de producción.

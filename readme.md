@@ -12,6 +12,7 @@ Reducir el olvido de citas y aumentar la recompra: que cada cliente reciba un re
 - **Modelo inicial:** instalación + soporte mensual, con una instancia por cliente mientras se validan 3–5 negocios.
 - **Multi-negocio:** el MVP es single-tenant. La tabla `negocios`/`negocio_id` y la configuración en BD quedan para la fase de productización (fase 5); no son requisito para la primera venta.
 - **Multi-servicio/multi-profesional:** se evalúa si el prospecto tiene 2–4 sillas; para un unipersonal alcanza el servicio base.
+- **Horario MVP:** 14:00–22:00 (última franja 21:30). El onboarding avisa si se configura otro horario porque el teclado estático todavía no se genera desde la config; eso queda para fase 2.
 
 ## Alcance
 
@@ -30,10 +31,10 @@ Reducir el olvido de citas y aumentar la recompra: que cada cliente reciba un re
 **Fuera de alcance por ahora**
 
 - WhatsApp, pagos, Google Calendar/Cal.com, IA, multi-sede y panel web.
-- Hosting 24/7 con dominio/HTTPS estable; hoy se usa Quick Tunnel + tarea watchdog (activar para la demo).
+- Hosting 24/7 con dominio/HTTPS estable. Para la demo se usa Quick Tunnel + tarea watchdog (activar); para un cliente que paga es **bloqueante**.
 - Cumpleaños y frecuencia por servicio (fases 4/5).
 
-El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
+El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md); la operación diaria, demo, onboarding y migración están en [`RUNBOOK.md`](./RUNBOOK.md).
 
 ## Estado actual
 
@@ -43,13 +44,14 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md).
 - Recordatorios 24 h/2 h con **Sí asistiré / Reprogramar / Cancelar**; confirmación real validada en `conversaciones`.
 - Cierre 22:15 con Realizada/No asistió; reseña 1–5 y promedio en Métricas.
 - `/agenda`: Hoy, Semana, Pendientes, Métricas, Mes e Historial (12 meses estáticos).
+- El teclado de fechas marca **🔴 Completo** cuando un día ya no tiene franjas libres.
 - Recompra/reactivación activos; “No por ahora”/“Más tarde” a 7 días; “No recibir más” desactiva `acepta_recordatorios`.
 - Doble reserva bloqueada por índice único parcial `ux_citas_franja_confirmada`; si dos clientes coinciden, el segundo recibe “horario ocupado”.
 - Backup automático diario a las 23:00 dentro de n8n (base + config, retención 7). La tarea `n8n-backup` de Windows está desactivada.
 - Tarea `n8n-tunnel-watchdog` creada cada 5 minutos, **actualmente desactivada**; para la demo se activa con `Enable-ScheduledTask`/`Start-ScheduledTask`.
 - Onboarding por script (`scripts/onboarding.ps1`) y smoke tests (`scripts/run-smoke-tests.ps1`) disponibles.
 - Data demo: 60 citas (oct–dic 2026) y 10 clientes demo; 2 clientes reales (Cliente Demo y Cliente Demo 2).
-- Pendiente no bloqueante para producción: URL estable/24/7, copia de backup fuera del disco, purga de demo, cumpleaños y WhatsApp.
+- Para **demo**: Quick Tunnel y backup local alcanzan. Para un **cliente que paga** son bloqueantes la URL 24/7 estable y el backup fuera del disco; la purga de demo es obligatoria antes de operar.
 
 ## Arquitectura
 
@@ -113,7 +115,7 @@ Seguimiento
     → Telegram al dueño
 
 Agenda (invocada por Bot Telegram)
-  Sí → fechas (próximos 7 días) → horarios estáticos 14:00–21:30 con 🟢/🔴
+  Sí → fechas (próximos 7 días; 🔴 Completo si no hay franjas) → horarios estáticos 14:00–21:30 con 🟢/🔴
     → valida disponibilidad → crea cita confirmada
     → índice único parcial evita doble reserva; si choca, responde "ocupado"
     → avisa al dueño (Rechazar) → confirma al cliente
@@ -444,8 +446,21 @@ Con URL estable ya se puede publicar el Telegram Trigger de forma permanente.
 ### Probar la agenda
 
 1. Desde el cliente usa `/consulta`/`/start` → **Agendar**, o ejecuta **"Segunda"** y pulsa **"Sí, agendar"**.
-2. Elige una fecha (o escríbela como `2026-11-20` o `20/11`). El teclado es estático 14:00–21:30 y muestra 🟢 libre / 🔴 ocupado o vencido.
+2. Elige una fecha (o escríbela como `2026-11-20` o `20/11`). Los días sin disponibilidad aparecen como **🔴 Completo**. El teclado de horarios es estático 14:00–21:30 y muestra 🟢 libre / 🔴 ocupado o vencido.
 3. Al elegir una franja libre, se crea la cita en `citas`, se confirma al cliente y el dueño recibe el aviso con **Rechazar**. Si la franja se ocupó entre el teclado y el clic, el índice único lo bloquea, se responde "ocupado" y se refresca el teclado.
+
+Para probar un día completo:
+
+```powershell
+docker cp scripts/seed-full-day.js n8n:/tmp/seed-full-day.js
+docker exec -e NODE_PATH=/usr/local/lib/node_modules/n8n/node_modules n8n node /tmp/seed-full-day.js
+```
+
+Luego abre el teclado de fechas: el día de mañana debe salir **🔴 Completo**. Limpieza:
+
+```powershell
+docker exec -e NODE_PATH=/usr/local/lib/node_modules/n8n/node_modules n8n node /tmp/seed-full-day.js --cleanup
+```
 4. Pulsa **Rechazar** desde el chat del dueño: la cita pasa a `cancelada` y el cliente recibe nuevas fechas para elegir otro horario.
 
 ### Agenda demo de la semana
@@ -525,6 +540,8 @@ Disable-ScheduledTask -TaskName 'n8n-backup'
 ```
 
 `backups/` está en `.gitignore`; no lo subas al repo. El contenedor lo monta en `/backups` y el script `scripts/backup-container.js` se monta como solo lectura.
+
+Sin cliente/VPS, el backup local es suficiente para la demo. Antes del primer cliente que paga, copia los backups a OneDrive/USB/otro disco y prueba un **restore**; no es urgente hoy, pero sí antes de cobrar.
 
 **Idempotencia y doble reserva**
 
@@ -631,7 +648,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\onboarding.ps1 `
 - `-DryRun` muestra los valores sin modificar `.env` ni reiniciar n8n.
 - `-PurgeDemo` elimina la data demo al finalizar; úsalo antes de operar con el cliente real.
 - El script actualiza `.env`, recrea n8n y re-registra el webhook. Después revisa la credencial de Telegram y envía `/start` desde el chat del dueño.
+- **Horario soportado:** 14:00–22:00. Si pasas otro horario, el script avisa porque el teclado estático aún muestra 14:00–21:30; en ese caso hay que ajustar `Enviar horarios` o implementar el teclado desde config antes de vender.
 - Esta configuración es **por instancia**. La configuración multi-negocio en BD queda para la fase 5.
+
+## Multi-instancia (para 3–5 clientes)
+
+Cada cliente necesita:
+
+- bot de Telegram propio y token propio;
+- credencial de Telegram en su instancia;
+- URL estable propia (VPS/dominio o named tunnel; Quick Tunnel solo para demo);
+- `.env`, volumen y contenedor propios;
+- onboarding, purga de demo, smoke tests y prueba end-to-end;
+- backup fuera del disco.
+
+El MVP es single-tenant. `onboarding.ps1` configura una instancia, pero **no crea bots ni credenciales**; eso forma parte del checklist de instalación.
 
 ## Smoke tests
 
@@ -703,6 +734,7 @@ Los workflows están versionados en `workflows/`. Para importarlos: **Workflows 
 ├── .env                    # URL del túnel y proxy hops
 ├── readme.md               # este documento
 ├── ROADMAP.md              # fases, checkboxes y criterios de aceptación
+├── RUNBOOK.md              # operación, demo, onboarding, VPS, backup y multi-instancia
 ├── workflows/
 │   ├── segunda.json           # seguimiento de "Más tarde" y recordatorios
 │   ├── bot-telegram.json      # alta de clientes + respuestas a botones
@@ -728,6 +760,7 @@ Los workflows están versionados en `workflows/`. Para importarlos: **Workflows 
     ├── seed-seguimiento.js       # deja el demo para probar "Más tarde"
     ├── seed-historial.js         # citas de prueba de todo el año
     ├── seed-mvp.js               # 60 citas demo en 3 meses (Oct–Dic)
+    ├── seed-full-day.js          # llena un día para probar 🔴 Completo (--cleanup)
     ├── backup-container.js       # backup diario ejecutado por el workflow
     ├── backup-db.js              # VACUUM INTO dentro del contenedor
     ├── backup-n8n.ps1            # respaldo manual (DB + config)
