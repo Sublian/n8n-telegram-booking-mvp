@@ -19,6 +19,9 @@ if ($HoraApertura -notmatch '^\d{2}:\d{2}$' -or $HoraCierre -notmatch '^\d{2}:\d
 $abre = [int]($HoraApertura.Split(':')[0]) * 60 + [int]($HoraApertura.Split(':')[1])
 $cierra = [int]($HoraCierre.Split(':')[0]) * 60 + [int]($HoraCierre.Split(':')[1])
 if ($cierra -le $abre) { throw 'HoraCierre debe ser mayor que HoraApertura.' }
+if ($HoraApertura -ne '14:00' -or $HoraCierre -ne '22:00') {
+  Write-Warning 'El teclado estático del MVP está fijado a 14:00–21:30. Si usas otro horario, actualiza el nodo "Enviar horarios" antes de operar.'
+}
 
 $values = [ordered]@{
   NOMBRE_NEGOCIO    = $NombreNegocio
