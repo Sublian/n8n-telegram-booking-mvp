@@ -51,6 +51,7 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md); la operación diar
 - Tarea `n8n-tunnel-watchdog` creada cada 5 minutos, **actualmente desactivada**; para la demo se activa con `Enable-ScheduledTask`/`Start-ScheduledTask`.
 - Onboarding por script (`scripts/onboarding.ps1`) y smoke tests (`scripts/run-smoke-tests.ps1`) disponibles.
 - Data demo: 60 citas (oct–dic 2026) y 10 clientes demo; 2 clientes reales (Cliente Demo y Cliente Demo 2).
+- Instancia **Delsya** (demo) en `127.0.0.1:5679` con bot propio, servicio **Cejas** 10:00–22:00 y 60 citas demo.
 - Para **demo**: Quick Tunnel y backup local alcanzan. Para un **cliente que paga** son bloqueantes la URL 24/7 estable y el backup fuera del disco; la purga de demo es obligatoria antes de operar.
 
 ## Arquitectura
@@ -433,6 +434,7 @@ Con URL estable ya se puede publicar el Telegram Trigger de forma permanente.
 ### Datos y casos de prueba actuales
 
 - `scripts/seed-mvp.js` crea **10 clientes demo** (ids 11–20, chats `test-*`), **60 citas** (oct–dic 2026) y **10 reseñas**. No toca clientes reales.
+- `scripts/seed-delsya.js` crea la misma demo para Delsya, con servicio **Cejas** y chats `test-delsya-*`.
 - `scripts/seed-demo-week.js` sigue disponible para una agenda corta de 7 días; `seed-historial.js`, `seed-reactivacion.js` y `seed-seguimiento.js` sirven para pruebas puntuales.
 - `scripts/purge-demo.js` elimina datos demo. `scripts/purge-keep-real.js` conserva ids fijos 1 y 10: **no lo uses si ya incorporaste un cliente real nuevo**.
 - Para la venta se muestra la data demo como ejemplo; antes de operar con un cliente real hay que purgarla.
@@ -664,13 +666,28 @@ Cada cliente necesita:
 
 El MVP es single-tenant. `onboarding.ps1` configura una instancia, pero **no crea bots ni credenciales**; eso forma parte del checklist de instalación.
 
+La instancia **Delsya** ya está creada en local:
+
+```powershell
+docker compose -f .\instances\delsya\docker-compose.yml up -d
+```
+
+- n8n: `http://localhost:5679`
+- Config: `instances/delsya/.env`
+- Seed: `scripts/seed-delsya.js`
+- Smoke tests: `scripts/run-smoke-tests.ps1 -Container n8n-delsya`
+
 ## Smoke tests
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-smoke-tests.ps1
+# Barbería
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-smoke-tests.ps1 -Container n8n
+
+# Delsya
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-smoke-tests.ps1 -Container n8n-delsya
 ```
 
-Valida workflows activos, índices de idempotencia, doble reserva, confirmación/opt-out, recordatorios 24 h/2 h, Segunda y Reactivacion. Está pensado para correr antes de una demo o después de un cambio.
+Valida workflows activos, índices de idempotencia, doble reserva, confirmación/opt-out, recordatorios 24 h/2 h, Segunda, Reactivacion, día completo y cantidad de botones del teclado según la config (16 en barbería, 24 en Delsya).
 
 ## Botones de respuesta
 
@@ -735,13 +752,16 @@ Los workflows están versionados en `workflows/`. Para importarlos: **Workflows 
 ├── readme.md               # este documento
 ├── ROADMAP.md              # fases, checkboxes y criterios de aceptación
 ├── RUNBOOK.md              # operación, demo, onboarding, VPS, backup y multi-instancia
+├── instances/
+│   └── delsya/             # segunda instancia (n8n 5679, Cejas, bot propio)
 ├── workflows/
 │   ├── segunda.json           # seguimiento de "Más tarde" y recordatorios
 │   ├── bot-telegram.json      # alta de clientes + respuestas a botones
 │   ├── alertas-error.json     # Error Workflow
 │   ├── resumen-diario.json    # resumen operativo diario
 │   ├── seguimiento.json       # mensajes de recompra sin respuesta
-│   ├── agenda.json            # reserva de citas
+│   ├── agenda.json            # reserva de citas (barbería, 14:00–21:30)
+│   ├── agenda-delsya.json     # reserva de citas para Delsya (10:00–21:30)
 │   ├── recordatorio-citas.json # avisos 24 h y 2 h antes
 │   ├── cierre-del-dia.json    # realizada / no asistió
 │   ├── aviso-asistencia.json  # aviso a la hora de la cita
@@ -760,7 +780,10 @@ Los workflows están versionados en `workflows/`. Para importarlos: **Workflows 
     ├── seed-seguimiento.js       # deja el demo para probar "Más tarde"
     ├── seed-historial.js         # citas de prueba de todo el año
     ├── seed-mvp.js               # 60 citas demo en 3 meses (Oct–Dic)
+    ├── seed-delsya.js            # 60 citas demo para Delsya (Cejas)
     ├── seed-full-day.js          # llena un día para probar 🔴 Completo (--cleanup)
+    ├── purge-all-business-data.js # limpia una instancia clonada
+    ├── set-telegram-token.js     # reemplaza el token de Telegram en una instancia clonada
     ├── backup-container.js       # backup diario ejecutado por el workflow
     ├── backup-db.js              # VACUUM INTO dentro del contenedor
     ├── backup-n8n.ps1            # respaldo manual (DB + config)

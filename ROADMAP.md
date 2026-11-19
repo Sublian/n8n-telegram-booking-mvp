@@ -43,6 +43,7 @@
 - Tarea `n8n-tunnel-watchdog` creada cada 5 minutos; **actualmente desactivada**. Para la demo se activa con `Enable-ScheduledTask` + `Start-ScheduledTask`.
 - Índice único parcial `ux_citas_franja_confirmada` en `citas(fecha, hora_inicio)` para `estado='confirmada'`; `Crear cita` responde “horario ocupado” si dos clientes confirman a la vez.
 - Activos: Bot Telegram, Agenda, Recordatorios de cita, Cierre del dia, Aviso de asistencia, Resumen diario, Segunda, Reactivacion, Seguimiento y Backup n8n.
+- Instancia **Delsya** local (5679) con bot propio, servicio **Cejas** 10:00–22:00, 60 citas demo y smoke tests parametrizados (`-Container n8n-delsya`).
 - Segunda/Reactivacion/Seguimiento activados para el MVP; la data demo no recibe mensajes por los filtros `es_prueba`/`origen='test'`.
 - Backup automático a las 23:00 dentro de n8n (`Backup n8n`), con retención de 7 copias en `backups/`.
 - Recordatorios 24 h / 2 h con **Sí asistiré**; Segunda/Reactivacion con **No recibir más** (`acepta_recordatorios = false`) y "No por ahora" a 7 días.
@@ -54,7 +55,8 @@
 
 - [x] Primer cliente: barbero o manicurista unipersonal, una silla y un servicio base.
 - [x] Modelo inicial: instalación + soporte mensual; una instancia por cliente mientras se validan 3–5 negocios.
-- [x] Onboarding por script (`scripts/onboarding.ps1`) y smoke tests (`scripts/run-smoke-tests.ps1`).
+- [x] Onboarding por script (`scripts/onboarding.ps1`) y smoke tests parametrizados (`-Container`).
+- [x] Segunda instancia demo: Delsya (Cejas 10:00–22:00) con `seed-delsya.js` y bot propio.
 - [ ] Multi-negocio: `negocio_id` en todas las tablas, configuración en BD y bot por negocio o multi-tenant. Fase 5.
 - [ ] Multi-servicio/multi-profesional: evaluar si el prospecto tiene 2–4 sillas.
 - [ ] Horario: MVP fijo 14:00–22:00; si el cliente necesita otro, ajustar `Enviar horarios` o generar el teclado desde config (fase 2).

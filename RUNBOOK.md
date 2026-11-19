@@ -21,8 +21,19 @@ El alcance funcional está en [`readme.md`](./readme.md) y las fases en [`ROADMA
 docker start n8n
 docker ps --filter "name=^/n8n$"
 
-# 2. Salud local
+# 2. Salud local barbería
 Invoke-WebRequest http://localhost:5678/healthz -UseBasicParsing
+
+# 3. Delsya
+docker compose -f .\instances\delsya\docker-compose.yml up -d
+Invoke-WebRequest http://localhost:5679/healthz -UseBasicParsing
+```
+
+Smoke tests:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-smoke-tests.ps1 -Container n8n
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-smoke-tests.ps1 -Container n8n-delsya
 ```
 
 Si no hay túnel o cambió la URL:
@@ -157,6 +168,17 @@ Cada cliente necesita:
 - backup externo y restore probado.
 
 `onboarding.ps1` configura una instancia, pero **no crea bots ni credenciales**. Ese paso es manual y forma parte del checklist de instalación.
+
+### Instancia Delsya (demo local)
+
+- n8n: `http://localhost:5679`
+- contenedor: `n8n-delsya`
+- compose: `instances/delsya/docker-compose.yml`
+- config: `instances/delsya/.env`
+- bot: `@Sublian2Bot`
+- servicio: `Cejas`, 10:00–22:00, 30 min
+- seed: `scripts/seed-delsya.js`
+- smoke tests: `-Container n8n-delsya`
 
 Multi-negocio en una sola instancia (`negocio_id`, config en BD) es fase 5; no es requisito para la primera venta.
 
