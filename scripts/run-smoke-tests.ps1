@@ -1,12 +1,15 @@
+param(
+  [string]$Container = 'n8n'
+)
+
 $ErrorActionPreference = 'Stop'
 
-$root = Split-Path -Parent $PSScriptRoot
 $script = Join-Path $PSScriptRoot 'smoke-tests.js'
 
-if (-not (docker ps --filter 'name=^/n8n$' --format '{{.Names}}' 2>$null)) {
-  throw 'n8n no está corriendo. Inicia Docker Desktop y el contenedor n8n.'
+if (-not (docker ps --filter "name=^/$Container$" --format '{{.Names}}' 2>$null)) {
+  throw "El contenedor $Container no está corriendo. Inicia Docker Desktop y el contenedor."
 }
 
-docker cp $script n8n:/tmp/smoke-tests.js | Out-Null
-docker exec -e NODE_PATH=/usr/local/lib/node_modules/n8n/node_modules n8n node /tmp/smoke-tests.js
+docker cp $script "${Container}:/tmp/smoke-tests.js" | Out-Null
+docker exec -e NODE_PATH=/usr/local/lib/node_modules/n8n/node_modules $Container node /tmp/smoke-tests.js
 exit $LASTEXITCODE

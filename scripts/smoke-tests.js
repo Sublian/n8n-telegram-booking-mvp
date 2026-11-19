@@ -236,6 +236,20 @@ function evaluate(code, argNames, args) {
     assert(!out.days[1].full, 'un día sin citas quedó marcado como lleno');
   });
 
+  await test('Agenda teclado de horarios coincide con config', async () => {
+    const horarios = node(agenda, 'Enviar horarios');
+    const rows = horarios.parameters.inlineKeyboard.rows || [];
+    const count = rows.reduce((n, r) => n + (r.row.buttons || []).length, 0);
+    const [ah, am] = String(process.env.HORA_APERTURA || '14:00').split(':').map(Number);
+    const [ch, cm] = String(process.env.HORA_CIERRE || '22:00').split(':').map(Number);
+    const dur = Number(process.env.DURACION_SERVICIO || 30);
+    const expected = Math.floor((((ch * 60 + cm) - (ah * 60 + am)) / dur));
+    assert(count === expected, `botones=${count}, esperado=${expected}`);
+    const first = rows[0] && rows[0].row.buttons[0] && rows[0].row.buttons[0].text;
+    const firstLabel = String(ah).padStart(2, '0') + ':' + String(am).padStart(2, '0');
+    assert(String(first).includes(firstLabel), `primer botón=${first}`);
+  });
+
   db.close();
   if (failures) {
     console.error(`\n${failures} smoke test(s) fallaron.`);
