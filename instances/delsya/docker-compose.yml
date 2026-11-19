@@ -1,0 +1,26 @@
+name: automatizaciones_delsya
+
+services:
+  n8n-delsya:
+    image: docker.n8n.io/n8nio/n8n
+    container_name: n8n-delsya
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5679:5678"
+    env_file:
+      - .env
+    environment:
+      - GENERIC_TIMEZONE=America/Lima
+      - TZ=America/Lima
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - N8N_PROXY_HOPS=${N8N_PROXY_HOPS:-1}
+      - N8N_WEBHOOK_URL=${N8N_PUBLIC_URL:-http://localhost:5679/}
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+    volumes:
+      - n8n_delsya_data:/home/node/.n8n
+      - ../../backups/delsya:/backups
+      - ../../scripts/backup-container.js:/home/node/.n8n/backup-container.js:ro
+
+volumes:
+  n8n_delsya_data:
+    name: n8n_delsya_data
