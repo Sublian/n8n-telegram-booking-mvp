@@ -177,7 +177,7 @@ Cada cliente necesita:
 - config: `instances/delsya/.env`
 - bot: `@Sublian2Bot`
 - servicio: `Cejas`, 10:00–22:00, 30 min
-- seed: `scripts/seed-delsya.js`
+- seed: `scripts/seed-delsya.js` (`--clientes 20 --citas 120 --resenas 20`)
 - smoke tests: `-Container n8n-delsya`
 
 Multi-negocio en una sola instancia (`negocio_id`, config en BD) es fase 5; no es requisito para la primera venta.

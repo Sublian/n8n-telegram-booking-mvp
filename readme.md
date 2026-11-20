@@ -51,7 +51,7 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md); la operación diar
 - Tarea `n8n-tunnel-watchdog` creada cada 5 minutos, **actualmente desactivada**; para la demo se activa con `Enable-ScheduledTask`/`Start-ScheduledTask`.
 - Onboarding por script (`scripts/onboarding.ps1`) y smoke tests (`scripts/run-smoke-tests.ps1`) disponibles.
 - Data demo: 60 citas (oct–dic 2026) y 10 clientes demo; 2 clientes reales (Cliente Demo y Cliente Demo 2).
-- Instancia **Delsya** (demo) en `127.0.0.1:5679` con bot propio, servicio **Cejas** 10:00–22:00 y 60 citas demo.
+- Instancia **Delsya** (demo) en `127.0.0.1:5679` con bot propio, servicio **Cejas** 10:00–22:00, 20 clientes, 120 citas y 20 reseñas demo.
 - Para **demo**: Quick Tunnel y backup local alcanzan. Para un **cliente que paga** son bloqueantes la URL 24/7 estable y el backup fuera del disco; la purga de demo es obligatoria antes de operar.
 
 ## Arquitectura
@@ -434,7 +434,7 @@ Con URL estable ya se puede publicar el Telegram Trigger de forma permanente.
 ### Datos y casos de prueba actuales
 
 - `scripts/seed-mvp.js` crea **10 clientes demo** (ids 11–20, chats `test-*`), **60 citas** (oct–dic 2026) y **10 reseñas**. No toca clientes reales.
-- `scripts/seed-delsya.js` crea la misma demo para Delsya, con servicio **Cejas** y chats `test-delsya-*`.
+- `scripts/seed-delsya.js` crea la demo de Delsya con servicio **Cejas** y chats `test-delsya-*`; acepta `--clientes`, `--citas` y `--resenas` (por defecto 20/120/20).
 - `scripts/seed-demo-week.js` sigue disponible para una agenda corta de 7 días; `seed-historial.js`, `seed-reactivacion.js` y `seed-seguimiento.js` sirven para pruebas puntuales.
 - `scripts/purge-demo.js` elimina datos demo. `scripts/purge-keep-real.js` conserva ids fijos 1 y 10: **no lo uses si ya incorporaste un cliente real nuevo**.
 - Para la venta se muestra la data demo como ejemplo; antes de operar con un cliente real hay que purgarla.
@@ -780,7 +780,7 @@ Los workflows están versionados en `workflows/`. Para importarlos: **Workflows 
     ├── seed-seguimiento.js       # deja el demo para probar "Más tarde"
     ├── seed-historial.js         # citas de prueba de todo el año
     ├── seed-mvp.js               # 60 citas demo en 3 meses (Oct–Dic)
-    ├── seed-delsya.js            # 60 citas demo para Delsya (Cejas)
+    ├── seed-delsya.js            # 120 citas demo para Delsya (--clientes/--citas)
     ├── seed-full-day.js          # llena un día para probar 🔴 Completo (--cleanup)
     ├── purge-all-business-data.js # limpia una instancia clonada
     ├── set-telegram-token.js     # reemplaza el token de Telegram en una instancia clonada
