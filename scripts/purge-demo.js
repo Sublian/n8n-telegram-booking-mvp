@@ -39,7 +39,7 @@ const inClause = (n) => n ? Array(n).fill('?').join(',') : 'NULL';
 
   if (!APPLY) {
     console.log('\nDRY-RUN: no se borró nada. Ejecuta con --apply para aplicar.');
-    console.log('Se conservan: cliente real Cliente Demo (id 1), citas origen=telegram y config.');
+    console.log('Se conservan: cliente real (id 1), citas origen=telegram y config.');
     db.close();
     return;
   }

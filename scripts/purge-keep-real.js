@@ -14,7 +14,8 @@ const run = (sql, p = []) => new Promise((res, rej) => db.run(sql, p, function (
 const inClause = (n) => n ? Array(n).fill('?').join(',') : 'NULL';
 
 (async () => {
-  const keep = await all(`select id, nombre, chat_id from ${C} where id in (1,10) or nombre in ('Cliente Demo','Cliente Demo 2')`);
+  const KEEP_IDS = (process.env.KEEP_IDS || '1,10').split(',').map((x) => x.trim()).filter(Boolean);
+  const keep = await all(`select id, nombre, chat_id from ${C} where id in (${inClause(KEEP_IDS.length)})`, KEEP_IDS);
   const keepIds = keep.map(x => String(x.id));
   const keepQ = keepIds.length ? inClause(keepIds.length) : 'NULL';
   const others = await all(`select id, nombre, chat_id from ${C} where id not in (${keepQ})`, keepIds);

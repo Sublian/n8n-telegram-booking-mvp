@@ -12,7 +12,7 @@ Reducir el olvido de citas y aumentar la recompra: que cada cliente reciba un re
 - **Modelo inicial:** instalación + soporte mensual, con una instancia por cliente mientras se validan 3–5 negocios.
 - **Multi-negocio:** el MVP es single-tenant. La tabla `negocios`/`negocio_id` y la configuración en BD quedan para la fase de productización (fase 5); no son requisito para la primera venta.
 - **Multi-servicio/multi-profesional:** se evalúa si el prospecto tiene 2–4 sillas; para un unipersonal alcanza el servicio base.
-- **Horario MVP:** 14:00–22:00 (última franja 21:30). El onboarding avisa si se configura otro horario porque el teclado estático todavía no se genera desde la config; eso queda para fase 2.
+- **Horario MVP:** barbería 14:00–22:00; Delsya 10:00–22:00 (agenda específica). El onboarding avisa si se configura otro horario porque el teclado estático todavía no se genera desde la config; eso queda para fase 2.
 
 ## Alcance
 
@@ -22,11 +22,11 @@ Reducir el olvido de citas y aumentar la recompra: que cada cliente reciba un re
 - n8n en Docker con volumen persistente, SQLite y zona horaria `America/Lima`.
 - Data Tables `clientes`, `citas`, `envios`, `conversaciones`, `resenas` y `config`.
 - Bot de Telegram con auto-registro, comandos, reservas, cancelación/reprogramación, confirmación y opt-out.
-- Agenda con 7 días, franjas de 30 min, 14:00–21:30, bloqueo de doble reserva, rechazo del dueño y vistas **Hoy / Semana / Pendientes / Métricas / Mes / Historial**.
+- Agenda con 7 días, franjas de 30 min (barbería 14:00–21:30; Delsya 10:00–21:30), bloqueo de doble reserva, rechazo del dueño y vistas **Hoy / Semana / Pendientes / Métricas / Mes / Historial**.
 - Recordatorios 24 h/2 h, aviso de asistencia, cierre 22:15 y reseñas 1–5.
 - Recompra a 21 días, reactivación 60/90, “Más tarde”/“No por ahora” a 7 días y “No recibir más”.
 - Resumen diario, seguimiento de no respuesta, backups automáticos, watchdog de túnel e idempotencia.
-- Data demo de 60 citas / 10 clientes y scripts de siembra y purga.
+- Data demo: barbería 60 citas / 10 clientes; Delsya 120 / 20; scripts de siembra y purga.
 
 **Fuera de alcance por ahora**
 
@@ -35,6 +35,13 @@ Reducir el olvido de citas y aumentar la recompra: que cada cliente reciba un re
 - Cumpleaños y frecuencia por servicio (fases 4/5).
 
 El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md); la operación diaria, demo, onboarding y migración están en [`RUNBOOK.md`](./RUNBOOK.md).
+
+## Instancias
+
+| Instancia | n8n | Bot | Horario | Servicio | Data demo | Backup |
+|---|---|---|---|---|---|---|
+| Barbería | `5678` | `@SublianBot` | 14:00–22:00 | Corte | 60 citas / 10 clientes / 10 reseñas | `backups/` |
+| Delsya | `5679` | `@Sublian2Bot` | 10:00–22:00 | Cejas | 120 citas / 20 clientes / 20 reseñas | `backups/delsya/` |
 
 ## Estado actual
 
@@ -48,9 +55,9 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md); la operación diar
 - Recompra/reactivación activos; “No por ahora”/“Más tarde” a 7 días; “No recibir más” desactiva `acepta_recordatorios`.
 - Doble reserva bloqueada por índice único parcial `ux_citas_franja_confirmada`; si dos clientes coinciden, el segundo recibe “horario ocupado”.
 - Backup automático diario a las 23:00 dentro de n8n (base + config, retención 7). La tarea `n8n-backup` de Windows está desactivada.
-- Tarea `n8n-tunnel-watchdog` creada cada 5 minutos, **actualmente desactivada**; para la demo se activa con `Enable-ScheduledTask`/`Start-ScheduledTask`.
+- Tarea `n8n-tunnel-watchdog` creada cada 5 minutos para **barbería**, **actualmente desactivada**. Delsya no tiene tarea; usa el watchdog parametrizado o el wrapper async. Los scripts distinguen por puerto y no matan el túnel de la otra instancia.
 - Onboarding por script (`scripts/onboarding.ps1`) y smoke tests (`scripts/run-smoke-tests.ps1`) disponibles.
-- Data demo: 60 citas (oct–dic 2026) y 10 clientes demo; 2 clientes reales (Cliente Demo y Cliente Demo 2).
+- Data demo: barbería 60 citas / 10 clientes; Delsya 120 citas / 20 clientes; 2 clientes reales en barbería.
 - Instancia **Delsya** (demo) en `127.0.0.1:5679` con bot propio, servicio **Cejas** 10:00–22:00, 20 clientes, 120 citas y 20 reseñas demo.
 - Para **demo**: Quick Tunnel y backup local alcanzan. Para un **cliente que paga** son bloqueantes la URL 24/7 estable y el backup fuera del disco; la purga de demo es obligatoria antes de operar.
 
@@ -193,7 +200,7 @@ Pares `clave` / `valor`. Reservada para configuración futura. Hoy el dueño y e
 
 ### `citas`
 
-`cliente_id`, `chat_id`, `nombre`, `fecha` (`yyyy-MM-dd`), `hora_inicio` (`HH:mm`), `hora_fin`, `duracion_min`, `servicio`, `estado` (`confirmada`, `cancelada`, `realizada`, `no_asistio`), `origen`, `created_at`, `recordatorio_24h`, `recordatorio_2h`, `aviso_asistencia`. El flujo de agenda crea citas de 30 min entre las 14:00 y las 21:30; los flags evitan repetir recordatorios y avisos de asistencia.
+`cliente_id`, `chat_id`, `nombre`, `fecha` (`yyyy-MM-dd`), `hora_inicio` (`HH:mm`), `hora_fin`, `duracion_min`, `servicio`, `estado` (`confirmada`, `cancelada`, `realizada`, `no_asistio`), `origen`, `created_at`, `recordatorio_24h`, `recordatorio_2h`, `aviso_asistencia`. El flujo de agenda crea citas de 30 min: barbería 14:00–21:30, Delsya 10:00–21:30; los flags evitan repetir recordatorios y avisos de asistencia.
 
 ### `resenas`
 
@@ -216,6 +223,12 @@ docker logs -f n8n
 
 Abrir `http://localhost:5678` y crear la cuenta local si es la primera vez.
 
+Crear el `.env` local a partir del ejemplo:
+
+```powershell
+Copy-Item .env.example .env
+```
+
 Variables relevantes del `.env`:
 
 ```env
@@ -223,7 +236,7 @@ N8N_PUBLIC_URL=https://tu-tunel.trycloudflare.com/
 N8N_PROXY_HOPS=1
 
 DUENO_CHAT_ID=000000000
-NOMBRE_NEGOCIO=Barbería Sublian
+NOMBRE_NEGOCIO=Barbería Demo
 
 HORA_APERTURA=14:00
 HORA_CIERRE=22:00
@@ -342,31 +355,46 @@ https://api.telegram.org/bot<TU_TOKEN>/getWebhookInfo
 
 ### Reconexión automática (recomendado)
 
-Si el túnel se cae o cambia la URL:
+No ejecutes `reconnect-tunnel.ps1` en primer plano: espera al túnel y a n8n, y bloquea la sesión. Usa el lanzador asíncrono:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\reconnect-tunnel.ps1
+# Barbería
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\reconnect-tunnel-async.ps1 `
+  -Port 5678 -EnvPath .env -ComposeFile docker-compose.yml -Container n8n
+
+# Delsya
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\reconnect-tunnel-async.ps1 `
+  -Port 5679 -EnvPath instances/delsya/.env `
+  -ComposeFile instances/delsya/docker-compose.yml -Container n8n-delsya
 ```
 
-El script detiene `cloudflared`, levanta uno nuevo, actualiza `.env`, recrea n8n y re-registra el webhook de Telegram. Usa la ruta completa del ejecutable, así que no necesitas `cloudflared` en el PATH.
+Devuelve `PID` y `LOG` inmediatamente. El proceso hijo sigue en segundo plano. Para ver el avance:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\instance-status.ps1 `
+  -Port 5679 -EnvPath instances/delsya/.env -Container n8n-delsya
+```
+
+`reconnect-tunnel.ps1` ahora solo detiene el `cloudflared` de la instancia indicada por `-Port`; no mata el túnel de la otra instancia.
 
 ### Vigilancia automática (demo sin VPS)
 
-`scripts/tunnel-watchdog.ps1` revisa `/healthz`; si el túnel está caído, ejecuta `reconnect-tunnel.ps1` solo (crea túnel nuevo, actualiza `.env` y re-registra el webhook). La tarea `n8n-tunnel-watchdog` está creada cada 5 minutos pero **actualmente desactivada**; para la demo se activa así:
+`scripts/tunnel-watchdog.ps1` acepta `-Port`, `-EnvPath`, `-ComposeFile` y `-Container`; revisa local y público, y reconecta solo esa instancia.
+
+La tarea `n8n-tunnel-watchdog` es **solo barbería** y está desactivada. Para Delsya no hay tarea creada:
 
 ```powershell
-Enable-ScheduledTask -TaskName 'n8n-tunnel-watchdog'
-Start-ScheduledTask -TaskName 'n8n-tunnel-watchdog'
+# Barbería
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\tunnel-watchdog.ps1 `
+  -Port 5678 -EnvPath .env -ComposeFile docker-compose.yml -Container n8n
+
+# Delsya
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\tunnel-watchdog.ps1 `
+  -Port 5679 -EnvPath instances/delsya/.env `
+  -ComposeFile instances/delsya/docker-compose.yml -Container n8n-delsya
 ```
 
-Verificar:
-
-```powershell
-Get-ScheduledTask -TaskName 'n8n-tunnel-watchdog' | Format-List TaskName,State
-Get-ScheduledTaskInfo -TaskName 'n8n-tunnel-watchdog' | Format-List LastRunTime,LastTaskResult,NextRunTime
-```
-
-Así una demo local sobrevive a la caída del quick tunnel. Para producción sigue siendo mejor un VPS o un named tunnel con dominio.
+No actives el watchdog de la barbería pensando que cubre Delsya: son procesos y URLs distintos. Para producción sigue siendo mejor un VPS o un named tunnel con dominio.
 
 > Si `cloudflared` no se reconoce en PowerShell, usa la ruta completa:
 > `& "C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel --url http://localhost:5678`
@@ -522,19 +550,33 @@ Luego abre **"Segunda"** en n8n y pulsa **Test workflow** (ya está activa para 
 
 El workflow **"Backup n8n"** corre a las 23:00 dentro del contenedor. Crea `backups/n8n_yyyy-MM-dd_HH-mm-ss/` con `database.sqlite` (`VACUUM INTO`) y `config` (clave de credenciales cifradas), y conserva los últimos 7. No depende de que la sesión de Windows esté desbloqueada.
 
-El respaldo manual sigue disponible:
+El respaldo manual sigue disponible y acepta `-Container`/`-BackupRoot`:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\backup-n8n.ps1
+# Barbería
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\backup-n8n.ps1 `
+  -Container n8n -BackupRoot backups
+
+# Delsya
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\backup-n8n.ps1 `
+  -Container n8n-delsya -BackupRoot backups\delsya
 ```
 
 Restaurar:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\restore-n8n.ps1 -BackupDir .\backups\n8n_...
+# Barbería
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\restore-n8n.ps1 `
+  -BackupDir .\backups\n8n_... -Container n8n
+
+# Delsya
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\restore-n8n.ps1 `
+  -BackupDir .\backups\delsya\n8n_... -Container n8n-delsya
 ```
 
-Tarea de Windows opcional (si la instalas, puedes desactivarla porque el workflow ya cubre el backup):
+Delsya usa su propia carpeta `backups/delsya/`; su workflow **Backup n8n** es una copia independiente. El restore de Delsya no se ha probado aún: hazlo antes de un cliente real.
+
+Tarea de Windows opcional **solo barbería** (Delsya usa su workflow `Backup n8n` y `backups/delsya/`):
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-backup-task.ps1
@@ -639,7 +681,7 @@ Para una instancia nueva o para cambiar la configuración de una existente:
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\onboarding.ps1 `
   -NombreNegocio "Barbería Sublian" `
-  -DuenoChatId 000000000 `
+  -DuenoChatId 123456789 `
   -HoraApertura "14:00" `
   -HoraCierre "22:00" `
   -DuracionServicio 30 `
@@ -650,7 +692,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\onboarding.ps1 `
 - `-DryRun` muestra los valores sin modificar `.env` ni reiniciar n8n.
 - `-PurgeDemo` elimina la data demo al finalizar; úsalo antes de operar con el cliente real.
 - El script actualiza `.env`, recrea n8n y re-registra el webhook. Después revisa la credencial de Telegram y envía `/start` desde el chat del dueño.
-- **Horario soportado:** 14:00–22:00. Si pasas otro horario, el script avisa porque el teclado estático aún muestra 14:00–21:30; en ese caso hay que ajustar `Enviar horarios` o implementar el teclado desde config antes de vender.
+- **Horario soportado por `onboarding.ps1`:** 14:00–22:00 (barbería). Si pasas otro horario, el script avisa porque el teclado estático aún muestra 14:00–21:30.
+- **Delsya no se creó con `onboarding.ps1`:** se clonó la instancia y se usó `agenda-delsya.json` para 10:00–21:30. El onboarding genérico todavía no genera ese teclado.
 - Esta configuración es **por instancia**. La configuración multi-negocio en BD queda para la fase 5.
 
 ## Multi-instancia (para 3–5 clientes)
@@ -676,6 +719,8 @@ docker compose -f .\instances\delsya\docker-compose.yml up -d
 - Config: `instances/delsya/.env`
 - Seed: `scripts/seed-delsya.js`
 - Smoke tests: `scripts/run-smoke-tests.ps1 -Container n8n-delsya`
+- Reconexión sin bloquear: `scripts/reconnect-tunnel-async.ps1 -Port 5679 -EnvPath instances/delsya/.env -ComposeFile instances/delsya/docker-compose.yml -Container n8n-delsya`
+- Estado rápido: `scripts/instance-status.ps1 -Port 5679 -EnvPath instances/delsya/.env -Container n8n-delsya`
 
 ## Smoke tests
 
@@ -712,8 +757,8 @@ Si la respuesta llega después de 48 h, la notificación al dueño se marca como
 - **`409 Conflict: can't use getUpdates while webhook is active`**: el bot tiene webhook. Usa el trigger o ejecuta `deleteWebhook`.
 - **El trigger dispara una sola vez**: en modo prueba escucha una sola petición. Publica el workflow para producción.
 - **Las fechas se ven con hora (`T05:00:00.000Z`)**: es medianoche de Lima en UTC; la fecha es correcta.
-- **Cambió la URL del túnel**: ejecuta `scripts/reconnect-tunnel.ps1`; actualiza `.env`, recrea n8n y re-registra el webhook.
-- **Telegram no recibe nada**: revisa `getWebhookInfo`. Si la URL no es la del túnel actual o hay `pending_update_count`, ejecuta `reconnect-tunnel.ps1` y verifica `/healthz`.
+- **Cambió la URL del túnel**: ejecuta `scripts/reconnect-tunnel-async.ps1` para esa instancia; actualiza `.env`, recrea n8n y re-registra el webhook sin bloquear la sesión.
+- **Telegram no recibe nada**: revisa `getWebhookInfo` y `scripts/instance-status.ps1`. Si la URL no es la del túnel actual o hay `pending_update_count`, lanza el wrapper async y verifica `/healthz`.
 - **El puerto 5678 no responde**: `docker compose ps` y `docker logs n8n`.
 
 ## Seguridad y backups
@@ -721,7 +766,7 @@ Si la respuesta llega después de 48 h, la notificación al dueño se marca como
 - El token del bot solo en **Credentials**.
 - El puerto está publicado en `127.0.0.1`, no en toda la red.
 - El túnel expone n8n a Internet mientras esté activo; ciérralo al terminar y usa una cuenta con contraseña.
-- `.env` no contiene secretos hoy. Si agregas tokens, añade `.env` a `.gitignore`.
+- `.env` está en `.gitignore`; usa `.env.example` como plantilla. Los tokens viven solo en **Credentials** de n8n, nunca en el repo.
 - El workflow **"Backup n8n"** respalda base + config cada día a las 23:00 en `backups/` (retención 7).
 - Respalda también el volumen completo `n8n_data` antes de migrar de máquina.
 
@@ -748,7 +793,8 @@ Los workflows están versionados en `workflows/`. Para importarlos: **Workflows 
 ```text
 .
 ├── docker-compose.yml      # n8n, volumen y variables
-├── .env                    # URL del túnel y proxy hops
+├── .env.example            # plantilla pública (sin datos reales)
+├── .env                    # configuración local (ignorada por Git)
 ├── readme.md               # este documento
 ├── ROADMAP.md              # fases, checkboxes y criterios de aceptación
 ├── RUNBOOK.md              # operación, demo, onboarding, VPS, backup y multi-instancia
@@ -768,8 +814,10 @@ Los workflows están versionados en `workflows/`. Para importarlos: **Workflows 
 │   ├── reactivacion.json      # campaña 60/90 días sin servicio
 │   └── backup-n8n.json        # backup diario 23:00 (base + config)
 └── scripts/
-    ├── reconnect-tunnel.ps1      # reconecta el túnel y re-registra el webhook
-    ├── tunnel-watchdog.ps1       # revisa y reconecta el túnel automáticamente
+    ├── reconnect-tunnel.ps1      # reconecta una instancia (síncrono, para tareas)
+    ├── reconnect-tunnel-async.ps1 # lanza la reconexión sin bloquear la sesión
+    ├── instance-status.ps1       # estado rápido de una instancia
+    ├── tunnel-watchdog.ps1       # revisa y reconecta una instancia
     ├── set-telegram-webhook.js   # setWebhook dinámico (se ejecuta en el contenedor)
     ├── onboarding.ps1            # configura negocio, reinicia n8n y registra webhook
     ├── run-smoke-tests.ps1       # ejecuta smoke tests contra la instancia

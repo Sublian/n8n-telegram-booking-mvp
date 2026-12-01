@@ -5,7 +5,8 @@ const CLIENTES = 'data_table_user_6cstAztCCZ2dwlr5';
 const CITAS = 'data_table_user_zesWyJdC5ADqb28X';
 const ENVIOS = 'data_table_user_3n86UxSky56uR8Ai';
 const RESENAS = 'data_table_user_N8Lqm52p42Ve9SO1';
-const OWNER = String(process.env.DUENO_CHAT_ID || '000000000');
+const OWNER = String(process.env.DEMO_CHAT_ID || process.env.DUENO_CHAT_ID || '').trim();
+if (!OWNER) { console.error('Falta DEMO_CHAT_ID o DUENO_CHAT_ID.'); process.exit(1); }
 const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const shift = (iso, days) => {
   const [y, m, d] = iso.split('-').map(Number);

@@ -1,6 +1,6 @@
 # ROADMAP — Automatización de recordatorios para peluquería (n8n + Telegram)
 
-- **Última actualización:** 2026-11-12
+- **Última actualización:** 2026-11-20
 - **Estado:** MVP funcional y listo para demo/venta. Fases 1, 1.5, 2 y 3 cerradas; Fase 4 implementada en su mayoría; Fase 5 pendiente.
 - **Entorno:** n8n 2.46.6 en Docker, zona horaria `America/Lima`, Data Tables sobre SQLite.
 - **Objetivo:** recordar, agendar, confirmar, cerrar, pedir reseña y recuperar clientes por Telegram.
@@ -16,9 +16,14 @@
 
 ## Estado actual
 
-- n8n corriendo en Docker con volumen persistente `n8n_data`.
+| Instancia | n8n | Bot | Horario | Servicio | Data demo | Backup |
+|---|---|---|---|---|---|---|
+| Barbería | `5678` | `@SublianBot` | 14:00–22:00 | Corte | 60 / 10 / 10 | `backups/` |
+| Delsya | `5679` | `@Sublian2Bot` | 10:00–22:00 | Cejas | 120 / 20 / 20 | `backups/delsya/` |
+
+- n8n corriendo en Docker con volúmenes persistentes `n8n_data` y `n8n_delsya_data`.
 - Bot de Telegram creado y credencial `Telegram account` configurada.
-- Data Table `clientes` con 12 filas: 2 reales (Cliente Demo y Cliente Demo 2) y 10 demo (`es_prueba = 1`, chats `test-*`).
+- Data Table `clientes`: barbería 12 filas (2 reales + 10 demo `test-*`); Delsya 20 demo (`test-delsya-*`).
 - Workflow **"Segunda"**: `Schedule Trigger → Get row(s) → Filtrar vencidos (Code) → Enviar notificacion → Insert row (éxito) / Registrar error → Alertar error → Update row(s) → Resumen lote → Enviar resumen`.
 - Validado: envía recordatorios, registra éxitos/errores, alerta al dueño y resume el lote.
 - Workflow **"Bot Telegram"** (antes "Registro de clientes"): `Telegram Trigger (message + callback_query) → ¿Es callback?`. Rama mensaje: registro con upsert y bienvenida. Rama callback: `answerCallbackQuery → actualizar fecha/opt-out → registrar conversación → responder al cliente → notificar al dueño`.
@@ -35,20 +40,20 @@
 - Comando `/consulta`, `/micita` o `/start` para el cliente: ve su próxima cita y puede cancelar, reprogramar o agendar.
 - Aviso de asistencia a la hora de la cita y `/agenda` con Pendientes / Métricas.
 - Post-servicio: el cliente califica 1–5 al marcar Realizada; promedio en Métricas.
-- Agenda demo de 60 citas en 3 meses (oct–dic 2026) con 10 clientes demo para `/agenda → Mes/Historial`.
+- Agenda demo: barbería 60 citas / 10 clientes; Delsya 120 citas / 20 clientes (oct–dic 2026).
 - Reactivación 60/90 días con botones Sí agendar / Más tarde / No por ahora / No recibir más y registro en `envios`.
 - Seguimiento de "Más tarde" a 7 días con la Segunda (mensaje + resumen al dueño).
 - `/agenda` con **Mes**: resumen del mes actual y detalle por día.
 - `/agenda → Historial`: teclado estático de 12 meses con detalle del mes elegido.
-- Tarea `n8n-tunnel-watchdog` creada cada 5 minutos; **actualmente desactivada**. Para la demo se activa con `Enable-ScheduledTask` + `Start-ScheduledTask`.
+- Tarea `n8n-tunnel-watchdog` es **solo barbería** y está desactivada. Delsya no tiene tarea; usa `tunnel-watchdog.ps1 -Port 5679 ...` o el wrapper async. Los scripts ya distinguen por puerto y no matan el túnel de la otra instancia.
 - Índice único parcial `ux_citas_franja_confirmada` en `citas(fecha, hora_inicio)` para `estado='confirmada'`; `Crear cita` responde “horario ocupado” si dos clientes confirman a la vez.
 - Activos: Bot Telegram, Agenda, Recordatorios de cita, Cierre del dia, Aviso de asistencia, Resumen diario, Segunda, Reactivacion, Seguimiento y Backup n8n.
 - Instancia **Delsya** local (5679) con bot propio, servicio **Cejas** 10:00–22:00, 20 clientes, 120 citas y 20 reseñas demo; smoke tests parametrizados (`-Container n8n-delsya`).
 - Segunda/Reactivacion/Seguimiento activados para el MVP; la data demo no recibe mensajes por los filtros `es_prueba`/`origen='test'`.
 - Backup automático a las 23:00 dentro de n8n (`Backup n8n`), con retención de 7 copias en `backups/`.
 - Recordatorios 24 h / 2 h con **Sí asistiré**; Segunda/Reactivacion con **No recibir más** (`acepta_recordatorios = false`) y "No por ahora" a 7 días.
-- Teclado de horarios **estático** 14:00–21:30; el dinámico de franjas libres se revirtió por fallos de despliegue.
-- Data demo de 60 citas en oct–dic 2026; limpiar antes de producción.
+- Teclado de horarios **estático**: barbería 14:00–21:30; Delsya 10:00–21:30. El dinámico de franjas libres se revirtió por fallos de despliegue.
+- Data demo: barbería 60/10; Delsya 120/20; limpiar antes de producción.
 - n8n 2.46: la versión activa usa la **publicada**; tras cambios directos en la BD hay que publicar/recargar y sincronizar `nodes` + `connections`.
 
 ## Nicho y modelo
@@ -59,8 +64,10 @@
 - [x] Segunda instancia demo: Delsya (Cejas 10:00–22:00) con `seed-delsya.js` y bot propio.
 - [ ] Multi-negocio: `negocio_id` en todas las tablas, configuración en BD y bot por negocio o multi-tenant. Fase 5.
 - [ ] Multi-servicio/multi-profesional: evaluar si el prospecto tiene 2–4 sillas.
-- [ ] Horario: MVP fijo 14:00–22:00; si el cliente necesita otro, ajustar `Enviar horarios` o generar el teclado desde config (fase 2).
-- [ ] Multi-instancia: bot, token, credencial, URL e instancia propios por cliente.
+- [x] Horario: barbería 14:00–22:00; Delsya 10:00–22:00 con `agenda-delsya.json`.
+- [ ] Horario arbitrario: generar el teclado desde config en vez de ajustar `Enviar horarios` por instancia.
+- [x] Multi-instancia Delsya: bot, token, credencial, URL y contenedor propios.
+- [ ] Automatizar el alta de nuevas instancias clonadas (hoy es manual).
 - [ ] VPS/URL estable: bloqueante para un cliente que paga; Quick Tunnel solo para demo.
 - [ ] Backup fuera del disco y restore probado antes del primer cliente que paga.
 
@@ -142,7 +149,7 @@
 
 | id | Caso | Esperado |
 |---|---|---|
-| 1 | Cliente Demo, sin frecuencia | Omitido |
+| 1 | Cliente demo, sin frecuencia | Omitido |
 | 2 | Fabiana, sin frecuencia | Omitido |
 | 3 | Vencido 30 días | Envía, próximo = +30 |
 | 4 | Vence hoy 21 días | Envía, próximo = +21 |
@@ -248,7 +255,7 @@
 - [x] Comando `/ayuda` con solo comandos de cliente; `/agenda` queda oculto para clientes.
 - [x] Evitar varias citas activas por cliente: bloquea al pulsar Agendar/Nueva cita (no al final), oculta el botón cuando ya hay cita y sugiere `/consulta`.
 - [x] Agenda demo fresca (citas de hoy/mañana) y logs de prueba limpios.
-- [x] Tarea `n8n-tunnel-watchdog` creada cada 5 min; **actualmente desactivada**; activar para la demo.
+- [x] Tarea `n8n-tunnel-watchdog` (solo barbería) creada cada 5 min; **actualmente desactivada**. Delsya usa el watchdog parametrizado.
 - [x] Teclado de horarios **estático** 14:00–21:30; si la franja está ocupada, responde "ocupado".
 - [x] Teclado de fechas marca **🔴 Completo** cuando el día no tiene franjas libres.
 - [x] Script `seed-full-day.js` para probar el indicador y limpiar con `--cleanup`.
@@ -289,6 +296,8 @@
 - [ ] Multi-negocio: `negocio_id` en tablas, configuración en BD y aislamiento por cliente.
 - [x] Backup automático local de base + config (workflow `Backup n8n`, retención 7).
 - [ ] Copia del backup fuera del disco y backup del volumen completo. Recomendado antes del primer cliente que paga; sin cliente/VPS, el backup local alcanza para demo.
+- [x] Backup manual parametrizado por contenedor (`backup-n8n.ps1 -Container`) y carpeta separada `backups/delsya/`.
+- [ ] Restore de Delsya probado con `restore-n8n.ps1 -Container n8n-delsya`.
 - [ ] Monitoreo de disponibilidad y alertas de caída.
 - [ ] Gestión de secretos y rotación de tokens.
 - [ ] Evaluar WhatsApp Cloud API (Meta) o Twilio como canal principal en Perú.
@@ -328,4 +337,4 @@
 - [x] Qué hacer cuando el cliente pulsa "Sí": se pide fecha y horario en el chat y se crea la cita.
 - [ ] Mantener el teclado estático o reintentar el dinámico de franjas libres.
 - [ ] Horario del primer cliente: 14:00–22:00 (MVP) vs ajuste de `Enviar horarios` para otro horario.
-- [ ] Limpiar la data demo (60 citas oct–dic 2026, 10 clientes `test-*`) antes de operar con un cliente real.
+- [ ] Limpiar la data demo antes de operar con un cliente real: barbería 60/10 (`test-*`) y Delsya 120/20 (`test-delsya-*`).

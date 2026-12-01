@@ -39,10 +39,24 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-smoke-tests.ps
 Si no hay túnel o cambió la URL:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\reconnect-tunnel.ps1
+# Barbería (no bloqueante)
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\reconnect-tunnel-async.ps1 `
+  -Port 5678 -EnvPath .env -ComposeFile docker-compose.yml -Container n8n
+
+# Delsya (no bloqueante)
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\reconnect-tunnel-async.ps1 `
+  -Port 5679 -EnvPath instances/delsya/.env `
+  -ComposeFile instances/delsya/docker-compose.yml -Container n8n-delsya
 ```
 
-Ese script levanta cloudflared, actualiza `.env`, recrea n8n y re-registra el webhook.
+El wrapper devuelve `PID` y `LOG`; el proceso sigue en segundo plano. Consulta estado:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\instance-status.ps1 `
+  -Port 5679 -EnvPath instances/delsya/.env -Container n8n-delsya
+```
+
+No uses `reconnect-tunnel.ps1` en primer plano: espera al túnel y a n8n y bloquea la sesión. El script síncrono queda para tareas programadas.
 
 Verificar workflows activos:
 
@@ -124,13 +138,25 @@ Backup automático:
 Manual:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\backup-n8n.ps1
+# Barbería
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\backup-n8n.ps1 `
+  -Container n8n -BackupRoot backups
+
+# Delsya
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\backup-n8n.ps1 `
+  -Container n8n-delsya -BackupRoot backups\delsya
 ```
 
 Restore:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\restore-n8n.ps1 -BackupDir .\backups\n8n_...
+# Barbería
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\restore-n8n.ps1 `
+  -BackupDir .\backups\n8n_... -Container n8n
+
+# Delsya
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\restore-n8n.ps1 `
+  -BackupDir .\backups\delsya\n8n_... -Container n8n-delsya
 ```
 
 Prioridad:
@@ -187,16 +213,27 @@ Multi-negocio en una sola instancia (`negocio_id`, config en BD) es fase 5; no e
 ### El bot no responde
 
 ```powershell
-docker ps --filter "name=^/n8n$"
-Invoke-WebRequest http://localhost:5678/healthz -UseBasicParsing
+docker ps --filter "name=^/n8n$" --filter "name=^/n8n-delsya$"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\instance-status.ps1 -Container n8n -Port 5678 -EnvPath .env
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\instance-status.ps1 -Container n8n-delsya -Port 5679 -EnvPath instances/delsya/.env
 docker logs --tail 50 n8n
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\reconnect-tunnel.ps1
+docker logs --tail 50 n8n-delsya
+```
+
+Reconectar la instancia afectada con el wrapper async:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\reconnect-tunnel-async.ps1 `
+  -Port 5679 -EnvPath instances/delsya/.env `
+  -ComposeFile instances/delsya/docker-compose.yml -Container n8n-delsya
 ```
 
 ### El túnel cambió o se cayó
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\reconnect-tunnel.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\reconnect-tunnel-async.ps1 `
+  -Port 5679 -EnvPath instances/delsya/.env `
+  -ComposeFile instances/delsya/docker-compose.yml -Container n8n-delsya
 ```
 
 Luego verifica el webhook:
