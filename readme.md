@@ -1,6 +1,16 @@
 # Recordatorios para peluquería — n8n + Telegram
 
+[![validate](https://github.com/Sublian/n8n-telegram-booking-mvp/actions/workflows/validate.yml/badge.svg)](https://github.com/Sublian/n8n-telegram-booking-mvp/actions/workflows/validate.yml)
+
 Automatización que recuerda a cada cliente su próximo servicio, deja trazabilidad de cada envío y notifica al dueño del negocio. Corre en Docker, en local, y puede probarse "como productiva" con un túnel de Cloudflare.
+
+## En 30 segundos
+
+- **Problema:** citas olvidadas, no-show y clientes que no vuelven.
+- **Solución:** bot de Telegram + n8n para reservar, recordar, confirmar, cerrar, pedir reseña y reactivar clientes.
+- **Stack:** n8n 2.46, Telegram Bot API, Data Tables sobre SQLite, Docker y Cloudflare Tunnel para demo.
+- **Estado:** MVP funcional y demo local; no es un SaaS multi-tenant ni un servicio 24/7.
+- **Seguridad:** sin tokens en el repo; ver [`SECURITY.md`](./SECURITY.md).
 
 ## Meta
 
@@ -57,6 +67,7 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md); la operación diar
 - Backup automático diario a las 23:00 dentro de n8n (base + config, retención 7). La tarea `n8n-backup` de Windows está desactivada.
 - Tarea `n8n-tunnel-watchdog` creada cada 5 minutos para **barbería**, **actualmente desactivada**. Delsya no tiene tarea; usa el watchdog parametrizado o el wrapper async. Los scripts distinguen por puerto y no matan el túnel de la otra instancia.
 - Onboarding por script (`scripts/onboarding.ps1`) y smoke tests (`scripts/run-smoke-tests.ps1`) disponibles.
+- `SECURITY.md` y CI de validación (`scripts/validate-repo.js`) agregados para el repo público.
 - Data demo: barbería 60 citas / 10 clientes; Delsya 120 citas / 20 clientes; 2 clientes reales en barbería.
 - Instancia **Delsya** (demo) en `127.0.0.1:5679` con bot propio, servicio **Cejas** 10:00–22:00, 20 clientes, 120 citas y 20 reseñas demo.
 - Para **demo**: Quick Tunnel y backup local alcanzan. Para un **cliente que paga** son bloqueantes la URL 24/7 estable y el backup fuera del disco; la purga de demo es obligatoria antes de operar.
@@ -798,6 +809,11 @@ Los workflows están versionados en `workflows/`. Para importarlos: **Workflows 
 ├── readme.md               # este documento
 ├── ROADMAP.md              # fases, checkboxes y criterios de aceptación
 ├── RUNBOOK.md              # operación, demo, onboarding, VPS, backup y multi-instancia
+├── SECURITY.md             # política de reporte y manejo de secretos
+├── .github/
+│   ├── dependabot.yml      # actualizaciones semanales de GitHub Actions
+│   └── workflows/
+│       └── validate.yml    # CI: valida workflows JSON y archivos sensibles
 ├── instances/
 │   └── delsya/             # segunda instancia (n8n 5679, Cejas, bot propio)
 ├── workflows/
@@ -822,6 +838,7 @@ Los workflows están versionados en `workflows/`. Para importarlos: **Workflows 
     ├── onboarding.ps1            # configura negocio, reinicia n8n y registra webhook
     ├── run-smoke-tests.ps1       # ejecuta smoke tests contra la instancia
     ├── smoke-tests.js            # pruebas de workflows, índices y callbacks
+    ├── validate-repo.js          # CI: JSON, secretos y archivos sensibles
     ├── seed-test-citas.js        # citas de prueba puntuales
     ├── seed-demo-week.js         # agenda demo de una semana
     ├── seed-reactivacion.js      # cliente demo para 60/90 días

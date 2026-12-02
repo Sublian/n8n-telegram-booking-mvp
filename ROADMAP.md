@@ -61,6 +61,7 @@
 - [x] Primer cliente: barbero o manicurista unipersonal, una silla y un servicio base.
 - [x] Modelo inicial: instalación + soporte mensual; una instancia por cliente mientras se validan 3–5 negocios.
 - [x] Onboarding por script (`scripts/onboarding.ps1`) y smoke tests parametrizados (`-Container`).
+- [x] `SECURITY.md` + CI `validate.yml` que revisa JSON, secretos y archivos sensibles.
 - [x] Segunda instancia demo: Delsya (Cejas 10:00–22:00) con `seed-delsya.js` y bot propio.
 - [ ] Multi-negocio: `negocio_id` en todas las tablas, configuración en BD y bot por negocio o multi-tenant. Fase 5.
 - [ ] Multi-servicio/multi-profesional: evaluar si el prospecto tiene 2–4 sillas.
