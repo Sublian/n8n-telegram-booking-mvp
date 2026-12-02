@@ -2,6 +2,10 @@
 
 [![validate](https://github.com/Sublian/n8n-telegram-booking-mvp/actions/workflows/validate.yml/badge.svg)](https://github.com/Sublian/n8n-telegram-booking-mvp/actions/workflows/validate.yml)
 
+<p align="center">
+  <img src="docs/screenshots/01-hero.webp" alt="Automatización de reservas por Telegram con n8n" width="100%">
+</p>
+
 Automatización que recuerda a cada cliente su próximo servicio, deja trazabilidad de cada envío y notifica al dueño del negocio. Corre en Docker, en local, y puede probarse "como productiva" con un túnel de Cloudflare.
 
 ## En 30 segundos
@@ -53,6 +57,26 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md); la operación diar
 | Barbería | `5678` | `@SublianBot` | 14:00–22:00 | Corte | 60 citas / 10 clientes / 10 reseñas | `backups/` |
 | Delsya | `5679` | `@Sublian2Bot` | 10:00–22:00 | Cejas | 120 citas / 20 clientes / 20 reseñas | `backups/delsya/` |
 
+## Demo visual
+
+Capturas de la demo con datos de prueba. No representan clientes reales.
+
+### Reserva por Telegram
+
+| Inicio | Fechas | Confirmación |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/03-bot-reserva1.webp" width="220" alt="Inicio de reserva por Telegram"> | <img src="docs/screenshots/03-bot-reserva2.webp" width="220" alt="Selección de fecha de la cita"> | <img src="docs/screenshots/03-bot-reserva3.webp" width="220" alt="Confirmación de la cita"> |
+
+### Panel del dueño
+
+| Agenda | Métricas | Mes |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/04-agenda-metricas1.webp" width="220" alt="Menú /agenda del dueño"> | <img src="docs/screenshots/04-agenda-metricas2.webp" width="220" alt="Métricas del negocio"> | <img src="docs/screenshots/04-agenda-metricas3.webp" width="220" alt="Resumen del mes"> |
+
+| Detalle | Historial |
+|:---:|:---:|
+| <img src="docs/screenshots/04-agenda-metricas4.webp" width="220" alt="Detalle de citas del mes"> | <img src="docs/screenshots/04-agenda-metricas5.webp" width="220" alt="Historial de meses"> |
+
 ## Estado actual
 
 - **MVP funcional y listo para demo/venta.** Fases 1, 1.5, 2 y 3 cerradas; Fase 4 implementada en su mayoría; Fase 5 pendiente.
@@ -73,6 +97,10 @@ El detalle y el orden están en [`ROADMAP.md`](./ROADMAP.md); la operación diar
 - Para **demo**: Quick Tunnel y backup local alcanzan. Para un **cliente que paga** son bloqueantes la URL 24/7 estable y el backup fuera del disco; la purga de demo es obligatoria antes de operar.
 
 ## Arquitectura
+
+<p align="center">
+  <img src="docs/screenshots/02-arquitectura.webp" alt="Arquitectura: cliente, n8n, dueño y Data Tables" width="100%">
+</p>
 
 ```text
 Docker (n8n 2.46)
@@ -814,6 +842,7 @@ Los workflows están versionados en `workflows/`. Para importarlos: **Workflows 
 │   ├── dependabot.yml      # actualizaciones semanales de GitHub Actions
 │   └── workflows/
 │       └── validate.yml    # CI: valida workflows JSON y archivos sensibles
+├── docs/screenshots/       # hero, arquitectura y capturas de la demo
 ├── instances/
 │   └── delsya/             # segunda instancia (n8n 5679, Cejas, bot propio)
 ├── workflows/
